@@ -20,17 +20,9 @@
   <script>
     (async () => {
       try {
-        const partPaths = [
-          "/clarivo-feature-explorer.part-1.b64",
-          "/clarivo-feature-explorer.part-2.b64",
-          "/clarivo-feature-explorer.part-3.b64"
-        ];
-        const encodedParts = await Promise.all(partPaths.map(async (path) => {
-          const response = await fetch(path, { cache: "no-store" });
-          if (!response.ok) throw new Error("Could not load Clarivo explorer asset: " + path);
-          return (await response.text()).trim();
-        }));
-        const encoded = encodedParts.join("");
+        const response = await fetch("/clarivo-feature-explorer.html.gz.b64", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load the Clarivo feature explorer source.");
+        const encoded = (await response.text()).trim();
         const compressed = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
         if (!("DecompressionStream" in window)) throw new Error("This browser does not support the compressed page loader.");
         const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
