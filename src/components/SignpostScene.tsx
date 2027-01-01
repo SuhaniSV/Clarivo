@@ -536,8 +536,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       // Keep the existing brightness while making each bulb smaller and more refined.
       const fairyBulbs = [];
       const bulbCount = 56;
-      const bulbGeometry = new THREE.SphereGeometry(0.018, 14, 12);
-      const glowGeometry = new THREE.SphereGeometry(0.045, 12, 10);
+      const bulbGeometry = new THREE.SphereGeometry(0.012, 14, 12);
+      const glowGeometry = new THREE.SphereGeometry(0.032, 12, 10);
       const perimeterWidth = bw * 2;
       const perimeterHeight = bh * 2;
       const perimeterLength = 2 * (perimeterWidth + perimeterHeight);
@@ -877,15 +877,15 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       const desiredDist = currentActiveId
         ? (window.innerWidth >= 1024 ? 10.8 : window.innerWidth >= 640 ? 12.6 : 15.2)
         : hoveredMesh
-          ? targetDist * 0.91 + cameraDolly
+          ? targetDist * 0.72 + cameraDolly
           : targetDist + cameraDolly;
-      camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : 0.035);
+      camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : hoveredMesh ? 0.065 : 0.035);
 
       // Open at 1.5x; selected boards may zoom in slightly further.
       const desiredZoom = currentActiveId
         ? SELECTED_CAMERA_ZOOM
         : hoveredMesh
-          ? 1.88
+          ? 2.35
           : Math.max(MIN_CAMERA_ZOOM, OVERVIEW_CAMERA_ZOOM);
       camera.zoom += (desiredZoom - camera.zoom) * (currentActiveId ? 0.045 : 0.035);
       camera.updateProjectionMatrix();
