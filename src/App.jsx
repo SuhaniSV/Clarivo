@@ -961,11 +961,6 @@ export default function App() {
         />
       )}
 
-      {/* Official Clarivo logo image */}
-      <button type="button" onClick={closeWorkspace} aria-label="Clarivo home" className="clarivo-brand fixed left-4 top-3 z-50 flex items-center justify-center p-0 transition-transform duration-500 hover:scale-[1.03] sm:left-6 sm:top-4">
-        <img src={`${import.meta.env.BASE_URL}clarivo-mark.webp`} alt="CLARIVO — Clarity Before Creation" className="h-[112px] w-[112px] object-contain drop-shadow-[0_8px_24px_rgba(226,184,87,.16)] sm:h-[132px] sm:w-[132px]" />
-      </button>
-
       {/* Floating constellation navigation — no sidebar panel */}
       <nav className="clarivo-constellation-nav fixed left-5 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-3" aria-label="Workspace navigation">
         <span className="clarivo-constellation-label">NAV</span>
@@ -975,7 +970,7 @@ export default function App() {
           return (
             <button key={item.id} type="button" title={item.title} aria-label={item.title} onClick={() => openWorkspace(item.id)}
               className={`clarivo-constellation-bubble group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-bold transition-all duration-300 ${selected ? 'is-active' : ''}`}
-              style={{ '--bubble-accent': item.color, '--bubble-index': index }}>
+              style={{ '--bubble-accent': item.color, '--bubble-border': item.borderHex, '--bubble-bg': item.bgHex, '--bubble-index': index }}>
               {item.num || String(index + 1).padStart(2, '0')}
               <span className="clarivo-constellation-tooltip">{item.title}</span>
             </button>
