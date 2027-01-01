@@ -762,7 +762,11 @@ export default function App() {
         ...DEFAULT_SETTINGS,
         ...parsed,
         profile: { ...DEFAULT_SETTINGS.profile, ...(parsed.profile || {}) },
-        appearance: { ...DEFAULT_SETTINGS.appearance, ...(parsed.appearance || {}) },
+        appearance: {
+          ...DEFAULT_SETTINGS.appearance,
+          ...(parsed.appearance || {}),
+          motionPalette: parsed.appearance?.motionPalette || THEMES[parsed.appearance?.themeId]?.palette || DEFAULT_SETTINGS.appearance.motionPalette,
+        },
       };
     } catch {
       return DEFAULT_SETTINGS;
@@ -1102,7 +1106,7 @@ export default function App() {
               <h2 className="text-3xl sm:text-5xl font-bold text-white">{activeWsMeta.title}</h2>
               <p className="text-sm text-slate-300 mt-3 max-w-md">{activeWsMeta.summary || activeWsMeta.desc}</p>
               {activeModuleStatus && (
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[10px] font-mono">
+                <div className="clarivo-mono mt-5 flex flex-wrap items-center justify-center gap-2 text-[10px]">
                   <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-slate-200">{activeModuleStatus.owner}</span>
                   <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-slate-200">{activeModuleStatus.itemCount} ITEMS</span>
                   <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-amber-200">{activeModuleStatus.pendingCount} PENDING</span>
@@ -1133,11 +1137,11 @@ export default function App() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md border" style={{ color: activeWsMeta.color, borderColor: `${activeWsMeta.color}55` }}>{activeWsMeta.num}</span>
-                      <h2 className="text-lg font-bold text-white">{activeWsMeta.title}</h2>
+                      <h2 className="clarivo-display text-lg text-white">{activeWsMeta.title}</h2>
                     </div>
                     <div className="mt-1 text-[10px] leading-relaxed text-slate-400">{activeWsMeta.summary || activeWsMeta.desc}</div>
                     {activeModuleStatus && (
-                      <div className="mt-1 font-mono text-[9px] text-slate-500">
+                      <div className="clarivo-mono mt-1 text-[9px] text-slate-500">
                         {activeModuleStatus.owner} · {activeModuleStatus.itemCount} ITEMS · {activeModuleStatus.pendingCount} PENDING · {activeModuleStatus.statusLabel} · {activeModuleStatus.lastUpdated}
                       </div>
                     )}
