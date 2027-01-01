@@ -978,18 +978,20 @@ export default function App() {
         />
       )}
 
-      {/* Official full Clarivo logo artwork */}
+      {/* Clarivo brand mark — stable inline fallback until original artwork is re-uploaded */}
       <button
         type="button"
         onClick={closeWorkspace}
         aria-label="Clarivo home"
-        className="clarivo-brand fixed left-4 top-3 z-50 flex items-center justify-center p-0 transition-transform duration-500 hover:scale-[1.04] sm:left-6 sm:top-4"
+        className="clarivo-brand fixed left-4 top-3 z-50 flex items-center gap-3 rounded-2xl px-3 py-2 text-left transition-transform duration-300 hover:scale-[1.03] sm:left-6 sm:top-4"
       >
-        <img
-          src={`${import.meta.env.BASE_URL}clarivo-mark.webp`}
-          alt="CLARIVO — Clarity Before Creation"
-          className="h-[104px] w-[104px] object-contain drop-shadow-[0_8px_24px_rgba(226,184,87,.16)] sm:h-[126px] sm:w-[126px]"
-        />
+        <span className="clarivo-brand-mark flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/40 bg-[#091a27]/90 text-amber-200 shadow-[0_0_28px_rgba(226,184,87,.22)] sm:h-12 sm:w-12">
+          <svg viewBox="0 0 48 48" aria-hidden="true" className="h-7 w-7 sm:h-8 sm:w-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M24 4 28.5 18.5 44 24 28.5 29.5 24 44 19.5 29.5 4 24 19.5 18.5 24 4Z"/><circle cx="24" cy="24" r="5.5"/><path d="m24 18.5 2 5.5-2 5.5-2-5.5 2-5.5Z" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span className="flex flex-col">
+          <span className="clarivo-display text-xl font-bold tracking-[0.08em] text-[#f4f0e8] sm:text-2xl">CLARIVO</span>
+          <span className="clarivo-mono mt-0.5 text-[7px] tracking-[0.22em] text-cyan-100/55 sm:text-[8px]">CLARITY BEFORE CREATION</span>
+        </span>
       </button>
 
       {/* Floating constellation navigation — no sidebar panel */}
