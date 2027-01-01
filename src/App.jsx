@@ -484,7 +484,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
       });
-      const shine = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.96), shineMat);
+      const shine = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.02), shineMat);
       shine.position.set(-2.45, 0, 0.086);
       shine.visible = false;
       shine.renderOrder = 4;
@@ -497,7 +497,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       sparkMesh.position.copy(basePts[0]);
       visualGroup.add(sparkMesh);
 
-      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, offset: 0 };
+      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, offset: 0, pointerX: 0, pointerY: 0 };
     });
 
     // Ambient dust particles
@@ -553,9 +553,19 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       const hits = raycaster.intersectObjects(boards, false);
       if (hits.length > 0) {
         hoveredMesh = hits[0].object;
+        const activePulse = hoveredMesh.userData?.pulse;
+        const localHit = hoveredMesh.worldToLocal(hits[0].point.clone());
+        if (activePulse) {
+          activePulse.pointerX = Math.max(-1, Math.min(1, localHit.x / 2.125));
+          activePulse.pointerY = Math.max(-1, Math.min(1, localHit.y / 0.46));
+        }
         setHoverInfo(hoveredMesh.userData.workspace);
         renderer.domElement.style.cursor = 'pointer';
       } else {
+        if (hoveredMesh?.userData?.pulse) {
+          hoveredMesh.userData.pulse.pointerX = 0;
+          hoveredMesh.userData.pulse.pointerY = 0;
+        }
         hoveredMesh = null;
         setHoverInfo(null);
         renderer.domElement.style.cursor = 'grab';
@@ -620,14 +630,17 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
         const pulse = b.userData.pulse;
         const visual = pulse?.visualGroup;
 
-        // Hover has a spring-like scale, forward lift and a controlled, tactile tilt.
-        const targetScale = isHovered ? 1.32 + Math.sin(t * 7.2 + idx) * 0.014 : isActive ? 1.08 : 1;
+        // Premium magnetic hover: spring scale + a cursor-following 3D card tilt.
+        const pointerX = pulse?.pointerX || 0;
+        const pointerY = pulse?.pointerY || 0;
+        const targetScale = isHovered ? 1.38 + Math.sin(t * 8.2 + idx) * 0.018 : isActive ? 1.08 : 1;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
-          visual.scale.lerp(scaleVec, isHovered ? 0.2 : 0.11);
-          visual.position.z += ((isHovered ? 0.26 : 0) - visual.position.z) * (isHovered ? 0.18 : 0.12);
-          visual.rotation.z += ((isHovered ? -0.025 : 0) - visual.rotation.z) * 0.14;
-          visual.rotation.y += ((isHovered ? Math.sin(t * 3.8 + idx) * 0.045 : 0) - visual.rotation.y) * 0.12;
+          visual.scale.lerp(scaleVec, isHovered ? 0.22 : 0.1);
+          visual.position.z += ((isHovered ? 0.36 : 0) - visual.position.z) * (isHovered ? 0.2 : 0.11);
+          visual.rotation.z += ((isHovered ? -pointerX * 0.045 : 0) - visual.rotation.z) * 0.14;
+          visual.rotation.x += ((isHovered ? pointerY * 0.13 : 0) - visual.rotation.x) * 0.14;
+          visual.rotation.y += ((isHovered ? -pointerX * 0.19 : 0) - visual.rotation.y) * 0.14;
         }
 
         // The post floats gently while the sign itself remains the visual focus.
@@ -645,9 +658,11 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
 
         if (pulse?.boardLight) {
           pulse.boardLight.intensity = isHovered
-            ? 2.7 + Math.sin(t * 8 + idx) * 0.22
-            : isActive ? 1.25 : 0.72;
-          pulse.boardLight.distance = isHovered ? 6.2 : 5.2;
+            ? 3.8 + Math.sin(t * 10 + idx) * 0.3
+            : isActive ? 1.3 : 0.72;
+          pulse.boardLight.distance = isHovered ? 7.2 : 5.2;
+          pulse.boardLight.position.x += ((isHovered ? pointerX * 1.45 : 0) - pulse.boardLight.position.x) * 0.2;
+          pulse.boardLight.position.y += ((isHovered ? pointerY * 0.34 : 0.05) - pulse.boardLight.position.y) * 0.2;
         }
 
         if (pulse?.neonFrame?.material) {
@@ -658,8 +673,8 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
 
         if (pulse?.line?.geometry) {
           const posAttr = pulse.line.geometry.attributes.position;
-          const amp = isHovered ? 0.045 : isActive ? 0.022 : 0.008;
-          const speed = isHovered ? 17 : isActive ? 10 : 5;
+          const amp = isHovered ? 0.065 : isActive ? 0.022 : 0.008;
+          const speed = isHovered ? 23 : isActive ? 10 : 5;
           for (let i = 0; i < posAttr.count; i++) {
             const bp = pulse.basePts[i];
             const jitter = Math.sin(t * speed + i * 1.55 + idx) * amp;
@@ -673,9 +688,9 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
         if (pulse?.shine) {
           pulse.shine.visible = isHovered;
           if (isHovered) {
-            const sweep = (t * 0.62 + idx * 0.17) % 1;
-            pulse.shine.position.x = -2.45 + sweep * 4.9;
-            pulse.shine.material.opacity = 0.7;
+            const sweep = (t * 1.05 + idx * 0.13) % 1;
+            pulse.shine.position.x = -2.7 + sweep * 5.4;
+            pulse.shine.material.opacity = 0.92;
           } else {
             pulse.shine.material.opacity = 0;
             pulse.shine.position.x = -2.45;
@@ -695,7 +710,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
             p0.y + (p1.y - p0.y) * frac,
             p0.z + 0.015
           );
-          const sparkScale = isHovered ? 2.0 + Math.sin(t * 10) * 0.16 : isActive ? 1.3 : 0.9;
+          const sparkScale = isHovered ? 2.45 + Math.sin(t * 13) * 0.22 : isActive ? 1.3 : 0.9;
           pulse.spark.scale.setScalar(sparkScale);
         }
       });
