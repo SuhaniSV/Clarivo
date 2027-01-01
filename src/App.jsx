@@ -1075,14 +1075,14 @@ export default function App() {
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
         <div
-          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] ${isFlipped || isClosing ? 'bg-black/40 backdrop-blur-[4px]' : 'bg-transparent pointer-events-none'}`}
-          style={{ perspective: '1850px', perspectiveOrigin: '50% 46%' }}
+          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] ${isFlipped || isClosing ? 'bg-black/52 backdrop-blur-[7px]' : 'bg-transparent pointer-events-none'}`}
+          style={{ perspective: '1450px', perspectiveOrigin: '54% 48%' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeWorkspace(); }}
         >
           <FlippedModuleCard
             isFlipped={isFlipped}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[920px] h-[82vh] max-h-[820px]"
+            className="relative w-full max-w-[1080px] h-[88vh] max-h-[920px]"
           >
             {/* Front Face */}
             <div
