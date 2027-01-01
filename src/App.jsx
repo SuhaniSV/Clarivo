@@ -531,7 +531,7 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
   const particles = useMemo(
     () =>
       Array.from({ length: 32 }, (_, i) => {
-        const sw = signboardPalette[i % signboardPalette.length];
+        const sw = ['#cbd5e1', '#94a3b8', '#64748b', '#dbe4ea'][i % 4];
         return {
           id: i,
           left: `${(i * 37) % 100}%`,
@@ -539,7 +539,7 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
           size: (i % 3) + 1.6,
           duration: 5 + (i % 6),
           delay: (i % 5) * 0.35,
-          color: sw.color,
+          color: sw,
         };
       }),
     [signboardPalette]
@@ -699,11 +699,11 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
               <span
                 key={w.id}
                 className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: w.color, boxShadow: `0 0 8px ${w.color}` }}
+                style={{ backgroundColor: '#cbd5e1', boxShadow: '0 0 8px rgba(203,213,225,.55)' }}
               />
             ))}
           </div>
-          <div className="text-[11px] font-mono uppercase tracking-[0.28em] text-cyan-200/85">
+          <div className="text-[11px] font-mono uppercase tracking-[0.28em] text-slate-300/85">
             Welcome, {userName || 'Explorer'}
           </div>
           <p className="text-base sm:text-xl font-medium text-slate-100 tracking-tight">
@@ -723,7 +723,7 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
             </div>
             <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
               <span>Initializing workspace</span>
-              <span className="text-cyan-200 font-semibold">{progress}%</span>
+              <span className="text-slate-200 font-semibold">{progress}%</span>
             </div>
           </div>
         </div>
