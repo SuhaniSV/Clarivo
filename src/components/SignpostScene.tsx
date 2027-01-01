@@ -59,8 +59,15 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     scene.fog = new THREE.FogExp2('#080708', 0.022);
     sceneRefs.current = { scene, THREE, refreshModuleTextures: null };
 
-    const getSceneScale = () => (window.innerWidth >= 1024 ? 0.94 : 0.68);
-    const getOverviewDistance = () => (window.innerWidth >= 1024 ? 20.8 : 25.5);
+    // Responsive framing: tablet-sized embeds should not inherit the distant phone camera.
+    const getSceneScale = () => (
+      window.innerWidth >= 1024 ? 1.06 :
+      window.innerWidth >= 640 ? 0.96 : 0.78
+    );
+    const getOverviewDistance = () => (
+      window.innerWidth >= 1024 ? 19.6 :
+      window.innerWidth >= 640 ? 20.8 : 24
+    );
 
     const camera = new THREE.PerspectiveCamera(45, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
     camera.position.set(0.15, 1.35, getOverviewDistance());
@@ -665,7 +672,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     };
     const onWheel = (e) => {
       if (e.target !== renderer.domElement) return;
-      targetDist = Math.max(window.innerWidth >= 1024 ? 18 : 22, Math.min(window.innerWidth >= 1024 ? 29 : 33, targetDist + e.deltaY * 0.008));
+      const minDistance = window.innerWidth >= 1024 ? 16.5 : window.innerWidth >= 640 ? 18 : 21;
+      const maxDistance = window.innerWidth >= 1024 ? 28 : window.innerWidth >= 640 ? 31 : 33;
+      targetDist = Math.max(minDistance, Math.min(maxDistance, targetDist + e.deltaY * 0.008));
       targetRotY += e.deltaY * 0.0012;
     };
     const onResize = () => {
@@ -727,7 +736,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const cameraDolly = cinematicIdle ? Math.sin(t * 0.11 + 0.7) * 0.14 : 0;
       camera.position.x += (orbitX - camera.position.x) * 0.025;
       camera.position.y += (targetCamY + cameraDriftY - camera.position.y) * 0.035;
-      const desiredDist = currentActiveId ? (isDesktop ? 17.2 : 20.5) : targetDist + cameraDolly;
+      const desiredDist = currentActiveId
+        ? (window.innerWidth >= 1024 ? 16.2 : window.innerWidth >= 640 ? 17.8 : 20)
+        : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * 0.035;
       const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
       const lookY = currentActiveId
