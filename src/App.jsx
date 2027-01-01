@@ -978,20 +978,18 @@ export default function App() {
         />
       )}
 
-      {/* Top-left Clarivo wordmark */}
+      {/* Official full Clarivo logo artwork */}
       <button
         type="button"
         onClick={closeWorkspace}
         aria-label="Clarivo home"
-        className="clarivo-brand fixed left-5 top-5 z-50 flex items-center gap-3 rounded-2xl px-3 py-2 text-left transition-transform duration-300 hover:scale-[1.03] sm:left-7 sm:top-6"
+        className="clarivo-brand fixed left-4 top-3 z-50 flex items-center justify-center p-0 transition-transform duration-500 hover:scale-[1.04] sm:left-6 sm:top-4"
       >
-        <span className="clarivo-brand-mark flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-amber-200/35 bg-[#091a27]/90 shadow-[0_0_28px_rgba(226,184,87,.22)] sm:h-13 sm:w-13">
-          <img src="/clarivo-mark.webp" alt="Clarivo gold emblem" className="h-full w-full object-contain scale-[1.12]" />
-        </span>
-        <span className="flex flex-col">
-          <span className="clarivo-display text-xl font-bold tracking-[0.08em] text-[#f4f0e8] sm:text-2xl">CLARIVO</span>
-          <span className="clarivo-mono mt-0.5 text-[7px] tracking-[0.22em] text-cyan-100/55 sm:text-[8px]">CLARITY BEFORE CREATION</span>
-        </span>
+        <img
+          src="/clarivo-mark.webp"
+          alt="CLARIVO — Clarity Before Creation"
+          className="h-[104px] w-[104px] object-contain drop-shadow-[0_8px_24px_rgba(226,184,87,.16)] sm:h-[126px] sm:w-[126px]"
+        />
       </button>
 
       {/* Floating constellation navigation — no sidebar panel */}
