@@ -537,7 +537,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       sparkMesh.position.copy(basePts[0]);
       visualGroup.add(sparkMesh);
 
-      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, haloGroup, haloOuter, haloInner, orbitDots, rippleRings, sideMaterial: sideMat, palette: boardPalette, offset: 0, pointerX: 0, pointerY: 0 };
+      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, haloGroup, haloOuter, haloInner, orbitDots, rippleRings, sideMaterial: sideMat, sideColor: new THREE.Color(boardPalette.badge), palette: boardPalette, offset: 0, pointerX: 0, pointerY: 0 };
     });
 
     sceneRefs.current.refreshModuleTextures = (statuses) => {
@@ -590,6 +590,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const scaleVec = new THREE.Vector3();
+    const focusWhite = new THREE.Color('#ffffff');
+    const focusDim = new THREE.Color('#66737a');
+    const sideFocusDim = new THREE.Color('#344148');
 
     const onPointerDown = (e) => {
       if (e.target !== renderer.domElement) return;
@@ -742,15 +745,14 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
 
         const hasHoverFocus = Boolean(hoveredMesh);
         const dimmed = hasHoverFocus && !isHovered;
-        const focusColor = dimmed ? '#66737a' : '#ffffff';
-        [b.material[4], b.material[5]].forEach((faceMaterial) => {
-          if (!faceMaterial) return;
-          faceMaterial.color.lerp(new THREE.Color(focusColor), 0.16);
-          faceMaterial.emissive.set('#ffffff');
-          faceMaterial.emissiveIntensity = dimmed ? 0.002 : isHovered ? 0.16 : isActive ? 0.055 : 0.018;
-        });
+        const face = b.material[4] || b.material[0];
+        if (face) {
+          face.color.lerp(dimmed ? focusDim : focusWhite, 0.16);
+          face.emissive.set('#ffffff');
+          face.emissiveIntensity = dimmed ? 0.002 : isHovered ? 0.16 : isActive ? 0.055 : 0.018;
+        }
         if (pulse?.sideMaterial) {
-          pulse.sideMaterial.color.lerp(new THREE.Color(dimmed ? '#344148' : (pulse.palette?.badge || '#1f2d33')), 0.14);
+          pulse.sideMaterial.color.lerp(dimmed ? sideFocusDim : pulse.sideColor, 0.14);
           pulse.sideMaterial.emissiveIntensity = dimmed ? 0.025 : isHovered ? 0.24 : 0.12;
         }
 
