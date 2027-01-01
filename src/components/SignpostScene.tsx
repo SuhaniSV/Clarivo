@@ -902,11 +902,22 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
           visual.rotation.y += ((isHovered ? -pointerX * 0.19 : 0) - visual.rotation.y) * 0.14;
         }
 
-        // The post floats gently while the sign itself remains the visual focus.
+        // Continuous bubbly motion: each sign gently bobs, sways and rocks at its own rhythm.
         const boardRoot = visual?.parent;
         if (boardRoot && b.userData?.baseY !== undefined) {
-          const floatOffset = Math.sin(t * 1.45 + (b.userData.phase || idx)) * (isHovered || isActive ? 0.05 : 0.028);
-          boardRoot.position.y += (b.userData.baseY + floatOffset - boardRoot.position.y) * 0.1;
+          const phase = b.userData.phase || idx;
+          const motionBoost = isHovered || isActive ? 1.35 : 1;
+          const floatOffset = (
+            Math.sin(t * 2.05 + phase) * 0.075 +
+            Math.sin(t * 3.15 + phase * 1.7) * 0.025
+          ) * motionBoost;
+          const sideDrift = Math.sin(t * 1.55 + phase * 1.3) * 0.045 * motionBoost;
+          const bubblyRock = Math.sin(t * 1.85 + phase) * 0.022 * motionBoost;
+          const bubblyTilt = Math.cos(t * 2.35 + phase * 1.4) * 0.014 * motionBoost;
+          boardRoot.position.y += (b.userData.baseY + floatOffset - boardRoot.position.y) * 0.085;
+          boardRoot.position.x += (sideDrift - boardRoot.position.x) * 0.075;
+          boardRoot.rotation.z += (bubblyRock - boardRoot.rotation.z) * 0.065;
+          boardRoot.rotation.x += (bubblyTilt - boardRoot.rotation.x) * 0.065;
         }
 
         const hasHoverFocus = Boolean(hoveredMesh);
