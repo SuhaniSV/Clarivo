@@ -86,8 +86,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     scene.add(amberBounce);
 
     const rootGroup = new THREE.Group();
-    const getSceneScale = () => (window.innerWidth >= 1024 ? 1.1 : 0.78);
-    const getOverviewDistance = () => (window.innerWidth >= 1024 ? 18.4 : 22.5);
+    const getSceneScale = () => (window.innerWidth >= 1024 ? 0.94 : 0.68);
+    const getOverviewDistance = () => (window.innerWidth >= 1024 ? 20.8 : 25.5);
     rootGroup.scale.setScalar(getSceneScale());
     scene.add(rootGroup);
 
@@ -664,7 +664,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     };
     const onWheel = (e) => {
       if (e.target !== renderer.domElement) return;
-      targetDist = Math.max(window.innerWidth >= 1024 ? 15 : 18, Math.min(window.innerWidth >= 1024 ? 27 : 31, targetDist + e.deltaY * 0.008));
+      targetDist = Math.max(window.innerWidth >= 1024 ? 18 : 22, Math.min(window.innerWidth >= 1024 ? 29 : 33, targetDist + e.deltaY * 0.008));
       targetRotY += e.deltaY * 0.0012;
     };
     const onResize = () => {
@@ -726,7 +726,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const cameraDolly = cinematicIdle ? Math.sin(t * 0.11 + 0.7) * 0.14 : 0;
       camera.position.x += (orbitX - camera.position.x) * 0.025;
       camera.position.y += (targetCamY + cameraDriftY - camera.position.y) * 0.035;
-      const desiredDist = currentActiveId ? (isDesktop ? 15.5 : 18.5) : targetDist + cameraDolly;
+      const desiredDist = currentActiveId ? (isDesktop ? 17.2 : 20.5) : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * 0.035;
       const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
       const lookY = currentActiveId
@@ -747,7 +747,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         // Premium magnetic hover: spring scale + a cursor-following 3D card tilt.
         const pointerX = pulse?.pointerX || 0;
         const pointerY = pulse?.pointerY || 0;
-        const targetScale = isHovered ? 1.13 + Math.sin(t * 7.2 + idx) * 0.008 : isActive ? 1.04 : 1;
+        const targetScale = isHovered ? 1.08 + Math.sin(t * 7.2 + idx) * 0.006 : isActive ? 1.025 : 1;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
           visual.scale.lerp(scaleVec, isHovered ? 0.22 : 0.1);
