@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Manrope', Inter, ui-sans-serif, system-ui, sans-serif;
   color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -20,9 +20,9 @@ button { cursor:pointer; }
 
 /* Clarivo editorial HUD typography */
 .clarivo-display {
-  font-family: 'Syne', 'Space Grotesk', sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.045em;
+  font-family: 'Space Grotesk', 'Manrope', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
 }
 
 .clarivo-italic-accent {
@@ -76,4 +76,116 @@ button { cursor:pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   .clarivo-dock-enter { animation: none; }
+}
+
+
+/* Clear, readable Clarivo workspace surfaces */
+.clarivo-display {
+  font-family: 'Space Grotesk', 'Manrope', sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.clarivo-workspace-frame {
+  filter: drop-shadow(0 30px 70px rgba(0, 0, 0, .42));
+}
+
+.clarivo-workspace-front {
+  color: #f8fbff;
+}
+
+.clarivo-workspace-backface {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(34, 211, 238, .13), transparent 38%),
+    radial-gradient(ellipse at 94% 100%, rgba(226, 184, 87, .10), transparent 34%),
+    linear-gradient(145deg, rgba(8, 27, 40, .99), rgba(4, 11, 21, .99)) !important;
+  border-color: rgba(148, 213, 232, .24) !important;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+
+.clarivo-workspace-backface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .52;
+  background-image:
+    linear-gradient(rgba(180, 225, 242, .025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(180, 225, 242, .025) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(to bottom, black, transparent 84%);
+}
+
+.clarivo-workspace-topbar {
+  background: linear-gradient(100deg, rgba(9, 33, 47, .98), rgba(7, 18, 31, .97));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+.clarivo-workspace-content {
+  font-family: 'Manrope', Inter, sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #e5edf7;
+  scrollbar-color: rgba(103, 208, 229, .42) rgba(255, 255, 255, .035);
+  scrollbar-width: thin;
+}
+
+.clarivo-workspace-content h1,
+.clarivo-workspace-content h2,
+.clarivo-workspace-content h3,
+.clarivo-workspace-content h4 {
+  font-family: 'Space Grotesk', 'Manrope', sans-serif;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+
+.clarivo-workspace-content p,
+.clarivo-workspace-content label,
+.clarivo-workspace-content input,
+.clarivo-workspace-content textarea,
+.clarivo-workspace-content select,
+.clarivo-workspace-content button {
+  font-family: 'Manrope', Inter, sans-serif;
+}
+
+.clarivo-workspace-content [class~="text-xs"] {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+.clarivo-workspace-content [class~="text-[9px]"],
+.clarivo-workspace-content [class~="text-[10px]"] {
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+}
+
+.clarivo-workspace-content [class~="text-[11px]"] {
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+}
+
+.clarivo-workspace-content input,
+.clarivo-workspace-content textarea,
+.clarivo-workspace-content select {
+  font-size: 13px !important;
+  line-height: 1.5;
+  color: #f5f8fc;
+}
+
+.clarivo-workspace-content input::placeholder,
+.clarivo-workspace-content textarea::placeholder {
+  color: #9aabbd;
+  opacity: 1;
+}
+
+.clarivo-workspace-content button {
+  line-height: 1.45;
+}
+
+@media (max-width: 639px) {
+  .clarivo-workspace-backface { border-radius: 20px !important; }
+  .clarivo-workspace-content { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-workspace-frame { filter: none; }
 }

@@ -1075,18 +1075,18 @@ export default function App() {
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
         <div
-          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] ${isFlipped || isClosing ? 'bg-black/52 backdrop-blur-[7px]' : 'bg-transparent pointer-events-none'}`}
+          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pl-24 lg:pr-10 xl:pr-14 p-3 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] ${isFlipped || isClosing ? 'bg-[#020914]/75 backdrop-blur-[10px]' : 'bg-transparent pointer-events-none'}`}
           style={{ perspective: '1450px', perspectiveOrigin: '54% 48%' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeWorkspace(); }}
         >
           <FlippedModuleCard
             isFlipped={isFlipped}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[1080px] h-[88vh] max-h-[920px]"
+            className="clarivo-workspace-frame relative w-full max-w-[1080px] h-[88vh] max-h-[920px]"
           >
             {/* Front Face */}
             <div
-              className="absolute inset-0 rounded-3xl flex flex-col items-center justify-center p-8 text-center shadow-2xl overflow-hidden"
+              className="clarivo-workspace-front absolute inset-0 rounded-3xl flex flex-col items-center justify-center p-8 text-center shadow-2xl overflow-hidden"
               style={{
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
@@ -1094,17 +1094,18 @@ export default function App() {
                 WebkitTransformStyle: 'preserve-3d',
                 willChange: 'transform',
                 transform: 'rotateY(180deg) translateZ(1px)',
-                background: `linear-gradient(145deg, ${activeWsMeta.bgHex}, #040d10)`,
-                border: `2px solid ${activeWsMeta.color}`,
+                background: `radial-gradient(circle at 50% 24%, ${activeWsMeta.color}30, transparent 42%), linear-gradient(145deg, #102737 0%, #071521 56%, #040a14 100%)`,
+                border: `1px solid ${activeWsMeta.color}99`,
+                boxShadow: `0 0 0 1px ${activeWsMeta.color}22, 0 28px 90px rgba(0,0,0,.62), 0 0 70px ${activeWsMeta.color}18`,
               }}
             >
-              <div className="w-24 h-24 rounded-2xl flex items-center justify-center font-mono text-4xl font-bold text-[#040d10] shadow-xl mb-6" style={{ backgroundColor: activeWsMeta.color }}>
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[26px] flex items-center justify-center font-mono text-3xl sm:text-4xl font-bold text-[#061522] shadow-2xl mb-6 ring-4 ring-white/10" style={{ backgroundColor: activeWsMeta.color }}>
                 {activeWsMeta.num}
               </div>
-              <h2 className="text-3xl sm:text-5xl font-bold text-white">{activeWsMeta.title}</h2>
-              <p className="text-sm text-slate-300 mt-3 max-w-md">{activeWsMeta.summary || activeWsMeta.desc}</p>
+              <h2 className="clarivo-display text-4xl sm:text-6xl font-bold tracking-tight text-white">{activeWsMeta.title}</h2>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">{activeWsMeta.summary || activeWsMeta.desc}</p>
               {activeModuleStatus && (
-                <div className="clarivo-mono mt-5 flex flex-wrap items-center justify-center gap-2 text-[10px]">
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-semibold">
                   <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-slate-200">{activeModuleStatus.owner}</span>
                   <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-slate-200">{activeModuleStatus.itemCount} ITEMS</span>
                   <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-amber-200">{activeModuleStatus.pendingCount} PENDING</span>
@@ -1116,7 +1117,7 @@ export default function App() {
 
             {/* Back Face */}
             <div
-              className="absolute inset-0 rounded-3xl border border-white/15 bg-[#040d10]/94 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100"
+              className="clarivo-workspace-backface absolute inset-0 rounded-3xl border border-white/15 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100"
               style={{
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
@@ -1126,7 +1127,7 @@ export default function App() {
                 transform: 'rotateY(0deg) translateZ(1px)',
               }}
             >
-              <div className="px-4 sm:px-7 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#07161b]/90 shrink-0">
+              <div className="clarivo-workspace-topbar relative z-10 px-4 sm:px-7 py-4 border-b border-cyan-100/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3.5">
                   <button onClick={closeWorkspace} className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/12 border border-white/15 text-xs font-mono text-slate-100 flex items-center gap-1.5">
                     <Icon name="arrowLeft" className="w-3.5 h-3.5" />
@@ -1135,24 +1136,24 @@ export default function App() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md border" style={{ color: activeWsMeta.color, borderColor: `${activeWsMeta.color}55` }}>{activeWsMeta.num}</span>
-                      <h2 className="clarivo-display text-lg text-white">{activeWsMeta.title}</h2>
+                      <h2 className="clarivo-display text-xl sm:text-2xl text-white">{activeWsMeta.title}</h2>
                     </div>
-                    <div className="mt-1 text-[10px] leading-relaxed text-slate-400">{activeWsMeta.summary || activeWsMeta.desc}</div>
+                    <div className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-slate-300">{activeWsMeta.summary || activeWsMeta.desc}</div>
                     {activeModuleStatus && (
-                      <div className="clarivo-mono mt-1 text-[9px] text-slate-500">
+                      <div className="mt-2 text-[11px] font-medium tracking-wide text-slate-400">
                         {activeModuleStatus.owner} · {activeModuleStatus.itemCount} ITEMS · {activeModuleStatus.pendingCount} PENDING · {activeModuleStatus.statusLabel} · {activeModuleStatus.lastUpdated}
                       </div>
                     )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[10px] font-mono text-emerald-300">{saveStatus}</span>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-300/25 text-[11px] font-semibold text-emerald-200">{saveStatus}</span>
                   <button onClick={manualSave} className="px-3.5 py-1.5 rounded-full text-[#040d10] font-semibold text-xs flex items-center gap-1.5" style={{ backgroundColor: activeTheme.accent }}>
                     <Icon name="save" className="w-3.5 h-3.5" /><span>Save</span>
                   </button>
                 </div>
               </div>
-              <div ref={workspaceScrollRef} key={activeWs} className="flex-1 p-5 sm:p-6 overflow-y-auto w-full">
+              <div ref={workspaceScrollRef} key={activeWs} className="clarivo-workspace-content relative z-10 flex-1 p-5 sm:p-7 overflow-y-auto w-full">
                 {activeWs === 'ai' && <WorkspaceAI data={data} setData={setData} logActivity={logActivity} showToast={showToast} onJump={openWorkspace} />}
                 {activeWs === 'requirements' && <WorkspaceRequirements data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
                 {activeWs === 'client' && <WorkspaceClient data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
