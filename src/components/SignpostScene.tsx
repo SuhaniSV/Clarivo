@@ -825,9 +825,16 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         ? (window.innerWidth >= 1024 ? -4.2 : window.innerWidth >= 640 ? -1.25 : 0)
         : 0;
       rootGroup.position.x += (desiredGroupX - rootGroup.position.x) * 0.06;
-      rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.045;
+      // Cursor-parallax makes the complete signpost rod lean and glide in every direction.
+      // Keep the drag rotation as the base, then layer a soft pointer-driven tilt over it.
+      const cursorYaw = pointer.x * (currentActiveId ? 0.075 : 0.16);
+      const cursorPitch = -pointer.y * (currentActiveId ? 0.055 : 0.12);
+      const cursorLift = pointer.y * (currentActiveId ? 0.035 : 0.085);
+      const desiredRootYaw = targetRotY + cursorYaw;
+      rootGroup.rotation.y += (desiredRootYaw - rootGroup.rotation.y) * 0.045;
       const gentleSway = cinematicIdle ? Math.sin(t * 0.21) * 0.009 : 0;
-      rootGroup.rotation.x += (gentleSway - rootGroup.rotation.x) * 0.025;
+      rootGroup.rotation.x += (gentleSway + cursorPitch - rootGroup.rotation.x) * 0.035;
+      rootGroup.position.y += (cursorLift - rootGroup.position.y) * 0.035;
 
       // A slow, almost imperceptible camera orbit and dolly give the signpost a filmed-in-3D feel.
       const orbitX = cinematicIdle ? Math.sin(t * 0.16) * 0.22 : 0;
