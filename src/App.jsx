@@ -1062,6 +1062,7 @@ export default function App() {
                   <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-slate-200">{activeModuleStatus.itemCount} ITEMS</span>
                   <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-amber-200">{activeModuleStatus.pendingCount} PENDING</span>
                   <span className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1.5 text-emerald-200">{activeModuleStatus.statusLabel}</span>
+                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-slate-400">{activeModuleStatus.lastUpdated}</span>
                 </div>
               )}
             </div>
@@ -1092,7 +1093,7 @@ export default function App() {
                     <div className="mt-1 text-[10px] leading-relaxed text-slate-400">{activeWsMeta.summary || activeWsMeta.desc}</div>
                     {activeModuleStatus && (
                       <div className="mt-1 font-mono text-[9px] text-slate-500">
-                        {activeModuleStatus.owner} · {activeModuleStatus.itemCount} ITEMS · {activeModuleStatus.pendingCount} PENDING · {activeModuleStatus.lastUpdated}
+                        {activeModuleStatus.owner} · {activeModuleStatus.itemCount} ITEMS · {activeModuleStatus.pendingCount} PENDING · {activeModuleStatus.statusLabel} · {activeModuleStatus.lastUpdated}
                       </div>
                     )}
                   </div>
