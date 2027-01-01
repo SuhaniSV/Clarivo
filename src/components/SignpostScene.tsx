@@ -683,6 +683,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         onOpenWorkspaceRef.current(hoveredMesh.userData.workspace.id);
       }
     };
+    // Scroll gestures also trigger a spring-like, staggered pop across the signboards.
+    let scrollPopStartedAt = -Infinity;
+    let scrollPopDirection = 1;
+    let scrollPopStrength = 0;
+
     const onWheel = (e) => {
       if (e.target !== renderer.domElement) return;
       // Camera distance is bounded to the same 2x-to-1.75x overview zoom range on every viewport.
@@ -691,6 +696,10 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const maxDistance = overviewDistance * (OVERVIEW_CAMERA_ZOOM / MIN_CAMERA_ZOOM);
       targetDist = Math.max(minDistance, Math.min(maxDistance, targetDist + e.deltaY * 0.008));
       targetRotY += e.deltaY * 0.0012;
+
+      scrollPopStartedAt = performance.now() / 1000;
+      scrollPopDirection = e.deltaY >= 0 ? 1 : -1;
+      scrollPopStrength = Math.max(0.38, Math.min(1, Math.abs(e.deltaY) / 360));
     };
     const onResize = () => {
       rootGroup.scale.setScalar(getSceneScale());
@@ -778,26 +787,40 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       baseGold.rotation.z = t * 0.15;
       baseCyan.rotation.z = -t * 0.12;
 
+      const scrollAge = performance.now() / 1000 - scrollPopStartedAt;
+      const scrollPopActive = scrollAge >= 0 && scrollAge < 1.15 && !currentActiveId;
+
       boards.forEach((b, idx) => {
         const isActive = b.userData?.workspace?.id === currentActiveId;
         const isHovered = b === hoveredMesh;
         const pulse = b.userData.pulse;
         const visual = pulse?.visualGroup;
 
-        // Premium magnetic hover: spring scale + a cursor-following 3D card tilt.
+        // Each board pops in sequence as the user scrolls, with direction-aware staggering.
+        const staggerIndex = scrollPopDirection > 0 ? idx : boards.length - 1 - idx;
+        const popPhase = (scrollAge - staggerIndex * 0.065) / 0.52;
+        const scrollPop = scrollPopActive && popPhase >= 0 && popPhase <= 1
+          ? Math.sin(popPhase * Math.PI) * scrollPopStrength
+          : 0;
+
+        // Premium magnetic hover and scroll-pop spring, with cursor-following 3D tilt.
         const pointerX = pulse?.pointerX || 0;
         const pointerY = pulse?.pointerY || 0;
         const targetScale = isActive
           ? 1.34 + Math.sin(t * 5.2 + idx) * 0.012
-          : isHovered ? 1.08 + Math.sin(t * 7.2 + idx) * 0.006 : 1;
+          : isHovered ? 1.08 + Math.sin(t * 7.2 + idx) * 0.006
+          : 1 + scrollPop * 0.24;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
           visual.scale.lerp(scaleVec, isActive ? 0.15 : isHovered ? 0.22 : 0.1);
-          const targetPopZ = isActive ? 0.92 + Math.sin(t * 3.4 + idx) * 0.025 : isHovered ? 0.18 : 0;
-          visual.position.z += (targetPopZ - visual.position.z) * (isActive ? 0.16 : isHovered ? 0.18 : 0.11);
+          const targetPopZ = isActive
+            ? 0.92 + Math.sin(t * 3.4 + idx) * 0.025
+            : isHovered ? 0.18 : scrollPop * 0.62;
+          visual.position.z += (targetPopZ - visual.position.z) * (isActive ? 0.16 : isHovered ? 0.18 : scrollPop > 0 ? 0.24 : 0.11);
           const focusAge = Math.max(0, t - focusStartedAt);
           const focusRoll = isActive ? Math.sin(Math.min(1, focusAge) * Math.PI) * 0.075 : 0;
-          visual.rotation.z += ((isHovered ? -pointerX * 0.045 : focusRoll) - visual.rotation.z) * (isActive ? 0.11 : 0.14);
+          const scrollTilt = scrollPop * (scrollPopDirection > 0 ? -0.055 : 0.055);
+          visual.rotation.z += ((isHovered ? -pointerX * 0.045 : isActive ? focusRoll : scrollTilt) - visual.rotation.z) * (isActive ? 0.11 : 0.14);
           visual.rotation.x += ((isHovered ? pointerY * 0.13 : isActive ? 0.035 : 0) - visual.rotation.x) * 0.14;
           visual.rotation.y += ((isHovered ? -pointerX * 0.19 : 0) - visual.rotation.y) * 0.14;
         }
@@ -825,7 +848,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         if (pulse?.boardLight) {
           pulse.boardLight.intensity = dimmed ? 0.12 : isHovered
             ? 4.2 + Math.sin(t * 10 + idx) * 0.32
-            : isActive ? 1.3 : 0.72;
+            : isActive ? 1.3 : 0.72 + scrollPop * 1.5;
           pulse.boardLight.distance = isHovered ? 7.2 : 5.2;
           pulse.boardLight.position.x += ((isHovered ? pointerX * 1.45 : 0) - pulse.boardLight.position.x) * 0.2;
           pulse.boardLight.position.y += ((isHovered ? pointerY * 0.34 : 0.05) - pulse.boardLight.position.y) * 0.2;
