@@ -548,7 +548,7 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
   useEffect(() => {
     completedRef.current = false;
     const start = performance.now();
-    const totalDuration = 3900;
+    const totalDuration = 2000;
     let rafId = 0;
     let exitTimer = 0;
     const finish = () => {
@@ -562,14 +562,14 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
       const elapsed = now - start;
       const t = Math.min(1, elapsed / totalDuration);
       setProgress(Math.min(100, Math.round(t * 100)));
-      if (elapsed >= 2500 && elapsed < 3400) setPhase('reveal');
-      if (elapsed >= 3400) setPhase('exit');
+      if (elapsed >= 1250 && elapsed < 1750) setPhase('reveal');
+      if (elapsed >= 1750) setPhase('exit');
       if (t < 1) rafId = requestAnimationFrame(tick);
       else finish();
     };
     rafId = requestAnimationFrame(tick);
     // A hard upper bound prevents the intro from ever trapping the user.
-    const safetyTimer = window.setTimeout(finish, 4600);
+    const safetyTimer = window.setTimeout(finish, 2600);
     return () => {
       cancelAnimationFrame(rafId);
       clearTimeout(exitTimer);
@@ -679,7 +679,7 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
             fontFamily: "'Playfair Display', Georgia, serif",
             backgroundImage: 'linear-gradient(180deg, #f8fafc 0%, #cbd5e1 42%, #7f8b98 68%, #e2e8f0 100%)',
             filter: 'drop-shadow(0 0 30px rgba(203, 213, 225, 0.25))',
-            animation: 'clarivoZoomOutHero 3.9s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            animation: 'clarivoZoomOutHero 2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
             transformStyle: 'preserve-3d',
           }}
         >
