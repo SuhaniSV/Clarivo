@@ -529,15 +529,33 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       pulseLine.position.x = 0;
       visualGroup.add(pulseLine);
 
-      // Warm Diwali fairy lights follow the complete signboard perimeter.
-      // Small alternating amber and warm-white bulbs twinkle independently.
+      // Warm fairy lights use equal physical spacing around the full sign perimeter.
+      // Keep the existing brightness while making each bulb smaller and more refined.
       const fairyBulbs = [];
       const bulbCount = 56;
-      const bulbGeometry = new THREE.SphereGeometry(0.026, 14, 12);
-      const glowGeometry = new THREE.SphereGeometry(0.058, 12, 10);
+      const bulbGeometry = new THREE.SphereGeometry(0.018, 14, 12);
+      const glowGeometry = new THREE.SphereGeometry(0.045, 12, 10);
+      const perimeterWidth = bw * 2;
+      const perimeterHeight = bh * 2;
+      const perimeterLength = 2 * (perimeterWidth + perimeterHeight);
       for (let bulbIndex = 0; bulbIndex < bulbCount; bulbIndex++) {
-        const pointIndex = Math.floor((bulbIndex / bulbCount) * basePts.length);
-        const point = basePts[pointIndex];
+        let distance = (bulbIndex / bulbCount) * perimeterLength;
+        let x = 0;
+        let y = 0;
+        if (distance < perimeterWidth) {
+          x = -bw + distance;
+          y = bh;
+        } else if ((distance -= perimeterWidth) < perimeterHeight) {
+          x = bw;
+          y = bh - distance;
+        } else if ((distance -= perimeterHeight) < perimeterWidth) {
+          x = bw - distance;
+          y = -bh;
+        } else {
+          distance -= perimeterWidth;
+          x = -bw;
+          y = -bh + distance;
+        }
         const warmWhite = bulbIndex % 3 === 0;
         const bulbColor = warmWhite ? '#fff2c7' : '#ffbd55';
         const bulbMaterial = new THREE.MeshBasicMaterial({
@@ -547,7 +565,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
           toneMapped: false,
         });
         const bulb = new THREE.Mesh(bulbGeometry, bulbMaterial);
-        bulb.position.set(point.x, point.y, 0.19);
+        bulb.position.set(x, y, 0.19);
         bulb.renderOrder = 5;
         visualGroup.add(bulb);
 
