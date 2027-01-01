@@ -604,6 +604,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     let focusStartedAt = 0;
     let hoveredMesh = null;
     let ignitionBoard = null;
+    let boardLightsOn = false;
     let ignitionStartedAt = -Infinity;
     let pendingWorkspaceId = null;
     let pendingWorkspaceAt = Infinity;
@@ -684,8 +685,15 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     const onClick = (e) => {
       if (e.target !== renderer.domElement || pendingWorkspaceId) return;
       if (hoveredMesh && hoveredMesh.userData?.workspace) {
-        // Ignite the selected sign first; launch its workspace after the light sweep.
+        // The selected board keeps its lights on after the ignition sweep.
+        // Clicking the same board again from the overview smoothly switches it off.
+        if (hoveredMesh === ignitionBoard && boardLightsOn) {
+          boardLightsOn = false;
+          ignitionStartedAt = clock.getElapsedTime();
+          return;
+        }
         ignitionBoard = hoveredMesh;
+        boardLightsOn = true;
         ignitionStartedAt = clock.getElapsedTime();
         pendingWorkspaceId = hoveredMesh.userData.workspace.id;
         pendingWorkspaceAt = ignitionStartedAt + 0.82;
@@ -819,6 +827,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         const isActive = b.userData?.workspace?.id === currentActiveId;
         const isHovered = b === hoveredMesh;
         const isIgniting = b === ignitionBoard && ignitionActive;
+        const isLit = b === ignitionBoard && boardLightsOn;
         const localIgnition = isIgniting ? ignitionStrength : 0;
         const pulse = b.userData.pulse;
         const visual = pulse?.visualGroup;
@@ -836,8 +845,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         const targetScale = isActive
           ? 1.34 + Math.sin(t * 5.2 + idx) * 0.012
           : isIgniting ? 1.04 + Math.sin(Math.min(1, ignitionAge / 0.82) * Math.PI) * 0.16
-          : isHovered ? 1.08 + Math.sin(t * 7.2 + idx) * 0.006
-          : 1 + scrollPop * 0.24;
+          : isHovered ? 1.12 + Math.sin(t * 7.2 + idx) * 0.006
+          : isLit ? 1.045 : 1 + scrollPop * 0.24;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
           visual.scale.lerp(scaleVec, isActive ? 0.15 : isHovered ? 0.22 : 0.1);
@@ -863,25 +872,26 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         }
 
         const hasHoverFocus = Boolean(hoveredMesh);
-        const dimmed = hasHoverFocus ? (!isHovered && !isIgniting) : Boolean(currentActiveId && !isActive && !isIgniting);
+        const dimmed = hasHoverFocus ? (!isHovered && !isIgniting && !isLit) : Boolean(currentActiveId && !isActive && !isIgniting && !isLit);
         const face = b.material[4] || b.material[0];
         if (face) {
           face.color.lerp(dimmed ? focusDim : focusWhite, 0.16);
-          face.emissive.set(isIgniting ? (pulse?.palette?.glow || '#ffffff') : '#ffffff');
-          face.emissiveIntensity = dimmed ? 0.002 : isIgniting ? 0.28 + localIgnition * 0.82 : isHovered ? 0.16 : isActive ? 0.12 : 0.018;
+          face.emissive.set((isIgniting || isLit) ? (pulse?.palette?.glow || '#ffffff') : '#ffffff');
+          face.emissiveIntensity = dimmed ? 0.002 : isIgniting ? 0.28 + localIgnition * 0.82 : isLit ? 0.34 + Math.sin(t * 2.8 + idx) * 0.035 : isHovered ? 0.2 : isActive ? 0.12 : 0.025;
         }
         if (pulse?.sideMaterial) {
           pulse.sideMaterial.color.lerp(dimmed ? sideFocusDim : pulse.sideColor, 0.14);
-          pulse.sideMaterial.emissiveIntensity = dimmed ? 0.025 : isIgniting ? 0.75 + localIgnition * 0.9 : isHovered ? 0.24 : isActive ? 0.42 : 0.12;
+          pulse.sideMaterial.emissiveIntensity = dimmed ? 0.025 : isIgniting ? 0.75 + localIgnition * 0.9 : isLit ? 0.62 : isHovered ? 0.3 : isActive ? 0.42 : 0.12;
         }
 
         if (pulse?.boardLight) {
           pulse.boardLight.intensity = dimmed ? 0.12 : isIgniting
             ? 5.8 + Math.sin(t * 28 + idx) * 1.15 * localIgnition
+            : isLit ? 3.8 + Math.sin(t * 2.4 + idx) * 0.22
             : isHovered
               ? 4.2 + Math.sin(t * 10 + idx) * 0.32
               : isActive ? 2.2 : 0.72 + scrollPop * 1.5;
-          pulse.boardLight.distance = isIgniting ? 10.5 : isHovered ? 7.2 : 5.2;
+          pulse.boardLight.distance = isIgniting ? 11.5 : isLit ? 9.2 : isHovered ? 7.8 : 6.2;
           pulse.boardLight.position.x += (((isHovered ? pointerX * 1.45 : 0)) - pulse.boardLight.position.x) * 0.2;
           pulse.boardLight.position.y += (((isHovered ? pointerY * 0.34 : 0.05)) - pulse.boardLight.position.y) * 0.2;
         }
@@ -889,6 +899,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         if (pulse?.neonFrame?.material) {
           pulse.neonFrame.material.opacity = dimmed ? 0.08 : isIgniting
             ? 0.72 + localIgnition * 0.55 + Math.sin(t * 30 + idx) * 0.12 * localIgnition
+            : isLit ? 0.92 + Math.sin(t * 3.2 + idx) * 0.045
             : isHovered ? 1 + Math.sin(t * 9 + idx) * 0.05
             : isActive ? 0.92 : 0.38;
         }
