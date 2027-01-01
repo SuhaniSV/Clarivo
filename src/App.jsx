@@ -117,14 +117,12 @@ export default function App() {
     <main id="top">
       <header className="site-header">
         <BrandMark />
-        <div className="header-divider" />
-        <span className="event-label"><span className="event-code">{"</>"}</span> BUILTWITHBOLD</span>
         <nav className="main-nav" aria-label="Main navigation">
-          <a className="nav-active" href="#top">Experience</a>
-          <a href="#modules">Modules</a>
-          <a href="#principles">Principles</a>
+          <a className="nav-active" href="#top">the installation</a>
+          <a href="#modules">all modules</a>
+          <a href="#principles">our approach</a>
         </nav>
-        <a className="header-cta" href="#modules">Explore Clarivo <span>↗</span></a>
+        <a className="header-cta" href="#modules">Start a project <span>↗</span></a>
       </header>
 
       <section className="experience" id="experience">
@@ -132,14 +130,13 @@ export default function App() {
           <SignpostScene onSelect={handleSelect} onStageChange={setActiveStage} descriptions={clientDescriptions} onSaveDescription={handleSaveDescription} />
           <div className="scene-vignette" />
           <div className="hero-copy">
-            <div className="hero-kicker"><span className="kicker-pulse" /> AI REQUIREMENT DISCOVERY PLATFORM</div>
-            <h1>Every idea<br />needs a <em>clear</em><br />direction<span className="heading-period">.</span></h1>
-            <p className="hero-description">From the first client message to a verified project brief. Explore the system that turns vague requests into clear decisions.</p>
+            <div className="hero-kicker"><span className="kicker-pulse" /> CLARIVO / REQUIREMENT INTELLIGENCE</div>
+            <h1>read the<br /><em>signs.</em><span className="heading-period">.</span></h1>
+            <p className="hero-description">Nine signals. One clearer project. Explore how Clarivo turns uncertain client requests into verified decisions.</p>
             <div className="hero-actions">
-              <a className="primary-button" href="#modules">Explore the modules <span>↗</span></a>
-              <a className="quiet-button" href="#principles"><span className="play-icon">▶</span> Our approach</a>
+              <a className="primary-button" href="#modules">Explore the system <span>↗</span></a>
             </div>
-            <div className="hero-footnote"><span className="footnote-line" /> NO ASSUMPTIONS. JUST CLARITY.</div>
+            <div className="hero-footnote"><span className="footnote-line" /> NEVER ASSUME. ALWAYS CLARIFY.</div>
           </div>
 
           <button className="explore-pill" onClick={() => document.getElementById("modules")?.scrollIntoView({ behavior: "smooth" })}>
@@ -148,7 +145,7 @@ export default function App() {
 
           <div className="scene-instruction">
             <span className="mouse-glyph">⌖</span>
-            <span>DRAG TO ROTATE <b>·</b> HOVER TO ADD CLIENT DETAILS</span>
+            <span>DRAG TO ROTATE <b>·</b> HOVER TO INSPECT <b>·</b> CLICK TO OPEN</span>
           </div>
 
           <div className="stage-readout">
@@ -157,7 +154,7 @@ export default function App() {
             <span className="stage-name">{["DISCOVER", "CLARIFY", "ANALYZE", "VERIFY", "GENERATE"][Math.min(activeStage, 4)]}</span>
           </div>
 
-          <div className="scroll-cue"><span /> SCROLL TO MOVE THROUGH THE SYSTEM</div>
+          <div className="scene-tags"><span>THREE.JS</span><i /> <span>9 MODULES</span><i /> <span>NO ASSUMPTIONS</span></div><div className="scroll-cue"><span /> SCROLL TO EXPLORE THE INSTALLATION</div>
         </div>
       </section>
 
