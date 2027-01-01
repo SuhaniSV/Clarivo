@@ -529,6 +529,43 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       pulseLine.position.x = 0;
       visualGroup.add(pulseLine);
 
+      // Warm Diwali fairy lights follow the complete signboard perimeter.
+      // Small alternating amber and warm-white bulbs twinkle independently.
+      const fairyBulbs = [];
+      const bulbCount = 40;
+      const bulbGeometry = new THREE.SphereGeometry(0.043, 12, 10);
+      const glowGeometry = new THREE.SphereGeometry(0.092, 10, 8);
+      for (let bulbIndex = 0; bulbIndex < bulbCount; bulbIndex++) {
+        const pointIndex = Math.floor((bulbIndex / bulbCount) * basePts.length);
+        const point = basePts[pointIndex];
+        const warmWhite = bulbIndex % 3 === 0;
+        const bulbColor = warmWhite ? '#fff2c7' : '#ffbd55';
+        const bulbMaterial = new THREE.MeshBasicMaterial({
+          color: bulbColor,
+          transparent: true,
+          opacity: 0.9,
+          toneMapped: false,
+        });
+        const bulb = new THREE.Mesh(bulbGeometry, bulbMaterial);
+        bulb.position.set(point.x, point.y, 0.115);
+        bulb.renderOrder = 5;
+        visualGroup.add(bulb);
+
+        const glowMaterial = new THREE.MeshBasicMaterial({
+          color: bulbColor,
+          transparent: true,
+          opacity: 0.2,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          toneMapped: false,
+        });
+        const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+        glow.position.copy(bulb.position);
+        glow.renderOrder = 4;
+        visualGroup.add(glow);
+        fairyBulbs.push({ bulb, glow, phase: bulbIndex * 0.72 });
+      }
+
       const shineMat = new THREE.MeshBasicMaterial({
         map: shineTexture,
         transparent: true,
@@ -550,7 +587,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       sparkMesh.position.copy(basePts[0]);
       visualGroup.add(sparkMesh);
 
-      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, haloGroup, haloOuter, haloInner, orbitDots, rippleRings, sideMaterial: sideMat, sideColor: new THREE.Color(boardPalette.badge), palette: boardPalette, offset: 0, pointerX: 0, pointerY: 0 };
+      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, fairyBulbs, boardLight, haloGroup, haloOuter, haloInner, orbitDots, rippleRings, sideMaterial: sideMat, sideColor: new THREE.Color(boardPalette.badge), palette: boardPalette, offset: 0, pointerX: 0, pointerY: 0 };
     });
 
     sceneRefs.current.refreshModuleTextures = (statuses) => {
@@ -903,6 +940,18 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
             : isHovered ? 1 + Math.sin(t * 9 + idx) * 0.05
             : isActive ? 0.92 : 0.38;
         }
+
+        // Gentle asynchronous twinkle keeps the festive bulbs lively without flashing harshly.
+        pulse?.fairyBulbs?.forEach(({ bulb, glow, phase }, bulbIndex) => {
+          const twinkle = 0.62 + (Math.sin(t * 2.15 + phase) + 1) * 0.19;
+          const activationBoost = isIgniting ? 0.22 : isHovered || isLit || isActive ? 0.12 : 0;
+          const brightness = Math.min(1, twinkle + activationBoost);
+          bulb.material.opacity = dimmed ? 0.22 : brightness;
+          glow.material.opacity = dimmed ? 0.045 : 0.12 + brightness * (isIgniting ? 0.42 : 0.24);
+          const size = 0.86 + brightness * 0.28;
+          bulb.scale.setScalar(size);
+          glow.scale.setScalar(0.82 + brightness * 0.5);
+        });
 
         // Hover activation sequence: orbital halo, travelling nodes and expanding ripples.
         if (pulse?.haloGroup) {
