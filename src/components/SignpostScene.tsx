@@ -18,6 +18,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
   const [hoverInfo, setHoverInfo] = useState(null);
   const hoverPillRef = useRef(null);
   const moduleStatusesRef = useRef(moduleStatuses);
+  const onOpenWorkspaceRef = useRef(onOpenWorkspace);
+
+  useEffect(() => {
+    onOpenWorkspaceRef.current = onOpenWorkspace;
+  }, [onOpenWorkspace]);
 
   useEffect(() => {
     moduleStatusesRef.current = moduleStatuses;
@@ -655,7 +660,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     const onClick = (e) => {
       if (e.target !== renderer.domElement) return;
       if (hoveredMesh && hoveredMesh.userData?.workspace) {
-        onOpenWorkspace(hoveredMesh.userData.workspace.id);
+        onOpenWorkspaceRef.current(hoveredMesh.userData.workspace.id);
       }
     };
     const onWheel = (e) => {
@@ -866,7 +871,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       renderer.dispose();
       if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
     };
-  }, [threeReady, onOpenWorkspace]);
+  }, [threeReady]);
 
   return (
     <div className="relative w-full h-full">
