@@ -520,6 +520,8 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState('zoom'); // 'zoom' | 'reveal' | 'exit'
   const completedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   const signboardPalette = useMemo(
     () => WORKSPACES.map((w) => ({ color: w.color, border: w.borderHex, bg: w.bgHex })),
@@ -544,55 +546,36 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
   );
 
   useEffect(() => {
+    completedRef.current = false;
     const start = performance.now();
-    const totalDuration = 4700; // 0-1s oversized, 1-3s zoom-out, 3-4.5s reveal+loading, 4.5-5s exit
+    const totalDuration = 3900;
     let rafId = 0;
     let exitTimer = 0;
-    let doneTimer = 0;
-
+    const finish = () => {
+      if (completedRef.current) return;
+      completedRef.current = true;
+      setProgress(100);
+      setPhase('exit');
+      exitTimer = window.setTimeout(() => onCompleteRef.current?.(), 560);
+    };
     const tick = (now) => {
       const elapsed = now - start;
       const t = Math.min(1, elapsed / totalDuration);
-
-      const rawPct = Math.round(t * 100);
-      const clampedPct = !isInitialized && rawPct > 92 ? 92 : rawPct;
-      setProgress(clampedPct);
-
-      if (elapsed >= 3000 && elapsed < 4450) {
-        setPhase('reveal');
-      } else if (elapsed >= 4450) {
-        setPhase('exit');
-      }
-
-      if (t < 1 || !isInitialized) {
-        rafId = requestAnimationFrame(tick);
-      } else if (!completedRef.current) {
-        completedRef.current = true;
-        setProgress(100);
-        setPhase('exit');
-        exitTimer = window.setTimeout(() => {
-          onComplete();
-        }, 520);
-      }
+      setProgress(Math.min(100, Math.round(t * 100)));
+      if (elapsed >= 2500 && elapsed < 3400) setPhase('reveal');
+      if (elapsed >= 3400) setPhase('exit');
+      if (t < 1) rafId = requestAnimationFrame(tick);
+      else finish();
     };
-
     rafId = requestAnimationFrame(tick);
-
-    doneTimer = window.setTimeout(() => {
-      if (!completedRef.current) {
-        completedRef.current = true;
-        setProgress(100);
-        setPhase('exit');
-        window.setTimeout(onComplete, 500);
-      }
-    }, 5400);
-
+    // A hard upper bound prevents the intro from ever trapping the user.
+    const safetyTimer = window.setTimeout(finish, 4600);
     return () => {
       cancelAnimationFrame(rafId);
       clearTimeout(exitTimer);
-      clearTimeout(doneTimer);
+      clearTimeout(safetyTimer);
     };
-  }, [isInitialized, onComplete]);
+  }, []);
 
   return (
     <div
@@ -601,7 +584,7 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
       }`}
       style={{
         perspective: '1600px',
-        backgroundColor: '#040d10',
+        backgroundColor: '#030812',
       }}
     >
       <style>{`
@@ -651,20 +634,20 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            `radial-gradient(circle at 50% 44%, rgba(34, 211, 238, 0.16), rgba(37, 33, 110, 0.24) 40%, ${theme.bg || '#040d10'} 78%)`,
+            `radial-gradient(ellipse at 50% 48%, rgba(50, 105, 116, 0.22), rgba(12, 35, 47, 0.34) 38%, ${theme.bg || '#030812'} 78%)`,
         }}
       />
       <div
         className="pointer-events-none absolute -left-1/4 top-1/4 w-[140vw] h-32 blur-3xl"
         style={{
-          background: 'linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.34), rgba(129, 140, 248, 0.3), transparent)',
+          background: 'linear-gradient(90deg, transparent, rgba(180, 198, 205, 0.15), rgba(111, 151, 163, 0.2), transparent)',
           animation: 'clarivoStreakA 6.5s ease-in-out infinite',
         }}
       />
       <div
         className="pointer-events-none absolute -right-1/4 bottom-1/4 w-[140vw] h-28 blur-3xl"
         style={{
-          background: 'linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.28), rgba(236, 72, 153, 0.3), transparent)',
+          background: 'linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.12), rgba(203, 213, 225, 0.18), transparent)',
           animation: 'clarivoStreakB 7.8s ease-in-out infinite',
         }}
       />
@@ -694,9 +677,9 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
           className="font-bold uppercase select-none whitespace-nowrap text-[24vw] sm:text-[18vw] lg:text-[13.5vw] leading-none text-transparent bg-clip-text"
           style={{
             fontFamily: "'Playfair Display', Georgia, serif",
-            backgroundImage: 'linear-gradient(110deg, #67e8f9 0%, #818cf8 24%, #f59e0b 48%, #3b82f6 72%, #ec4899 100%)',
-            filter: 'drop-shadow(0 0 42px rgba(129, 140, 248, 0.38))',
-            animation: 'clarivoZoomOutHero 4.95s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            backgroundImage: 'linear-gradient(180deg, #f8fafc 0%, #cbd5e1 42%, #7f8b98 68%, #e2e8f0 100%)',
+            filter: 'drop-shadow(0 0 30px rgba(203, 213, 225, 0.25))',
+            animation: 'clarivoZoomOutHero 3.9s cubic-bezier(0.16, 1, 0.3, 1) forwards',
             transformStyle: 'preserve-3d',
           }}
         >
@@ -733,8 +716,8 @@ function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }
                 className="h-full rounded-full transition-all duration-150"
                 style={{
                   width: `${progress}%`,
-                  background: 'linear-gradient(90deg, #22d3ee, #818cf8, #f59e0b, #3b82f6, #10b981, #ec4899)',
-                  boxShadow: '0 0 18px rgba(129, 140, 248, 0.65)',
+                  background: 'linear-gradient(90deg, #64748b, #e2e8f0, #94a3b8)',
+                  boxShadow: '0 0 18px rgba(203, 213, 225, 0.42)',
                 }}
               />
             </div>
