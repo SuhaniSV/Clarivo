@@ -277,10 +277,17 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
           animation: 'clarivoAtmosphereBreathe 18s ease-in-out infinite alternate',
         }}
       />
+      <img
+        src="/clarivo-animated-atmosphere.svg"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 z-[1] h-full w-full object-cover pointer-events-none select-none"
+        style={{ opacity: 0.82, mixBlendMode: 'screen' }}
+      />
       <BackgroundCanvasBoundary>
         <Canvas
-          className="absolute inset-0"
-          style={{ pointerEvents: 'none' }}
+          className="absolute inset-0 z-[2]"
+          style={{ pointerEvents: 'none', opacity: 0.28 }}
           camera={{ position: [0, 0, 30], fov: 58, near: 0.1, far: 100 }}
           dpr={[1, 1.15]}
           gl={{ alpha: true, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false }}
