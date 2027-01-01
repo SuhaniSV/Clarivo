@@ -957,20 +957,28 @@ export default function App() {
         />
       )}
 
-      {/* Top Glass Navbar */}
+      {/* Top-left Clarivo wordmark */}
+      <button
+        type="button"
+        onClick={closeWorkspace}
+        aria-label="Clarivo home"
+        className="clarivo-brand fixed left-5 top-5 z-50 flex items-center gap-3 rounded-2xl px-3 py-2 text-left transition-transform duration-300 hover:scale-[1.03] sm:left-7 sm:top-6"
+      >
+        <span className="clarivo-brand-mark flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/35 bg-[#091a27]/90 text-2xl font-bold text-amber-200 shadow-[0_0_28px_rgba(226,184,87,.16)] sm:h-12 sm:w-12">
+          C
+        </span>
+        <span className="flex flex-col">
+          <span className="clarivo-display text-xl font-bold tracking-[0.08em] text-[#f4f0e8] sm:text-2xl">CLARIVO</span>
+          <span className="clarivo-mono mt-0.5 text-[7px] tracking-[0.22em] text-cyan-100/55 sm:text-[8px]">CLARITY BEFORE CREATION</span>
+        </span>
+      </button>
+
+      {/* Workspace menu */}
       <header
         className={`fixed top-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 p-1.5 rounded-full backdrop-blur-xl border shadow-2xl max-w-[96vw] transition-colors duration-300 ${
           isLight ? 'bg-white/90 border-slate-300 text-slate-900' : 'bg-[#07161b]/80 border-white/10 text-slate-100'
         }`}
       >
-        <button
-          onClick={closeWorkspace}
-          className="clarivo-display px-3 py-1 rounded-full text-xs tracking-widest"
-          style={{ color: activeTheme.accent }}
-        >
-          CLARIVO
-        </button>
-        <div className={`h-4 w-px ${isLight ? 'bg-slate-300' : 'bg-white/15'}`} />
         <div className="relative">
           <button
             onClick={(e) => { e.stopPropagation(); setDdOpen((o) => !o); setProfileOpen(false); }}

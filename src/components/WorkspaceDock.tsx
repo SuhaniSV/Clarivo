@@ -60,18 +60,6 @@ export default function WorkspaceDock({ modules, statuses, onSelect }) {
       </div>
     </nav>
 
-    <aside
-      aria-label="Workspace guidance"
-      className="fixed right-7 xl:right-12 top-[43vh] z-20 hidden max-w-[210px] rounded-2xl border border-cyan-100/15 bg-[#071522]/65 px-4 py-3.5 shadow-[0_16px_50px_rgba(0,0,0,.22)] backdrop-blur-md xl:block"
-    >
-      <div className="clarivo-mono text-[9px] font-semibold tracking-[0.16em] text-cyan-200/90">
-        WORKSPACES
-      </div>
-      <p className="mt-2 text-[12px] leading-relaxed text-slate-200">
-        Select a number on the left to open its workspace.
-      </p>
-      <div className="mt-3 h-px w-12 bg-gradient-to-r from-cyan-300/70 to-amber-200/70" />
-    </aside>
     </>
   );
 }

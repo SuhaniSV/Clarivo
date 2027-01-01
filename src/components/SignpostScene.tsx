@@ -936,19 +936,18 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
   return (
     <div className="relative h-full w-full overflow-hidden">
       {!activeWorkspace && (
-        <div aria-hidden="true" className="clarivo-hero-watermark pointer-events-none absolute inset-0 z-0 flex items-center">
-          <div className="clarivo-hero-watermark-inner w-full select-none px-[4vw]">
-            <div className="clarivo-mono mb-3 text-[clamp(8px,1vw,13px)] font-semibold uppercase tracking-[0.34em] text-amber-100/35">
-              {projectName} · 8 Interactive Workspaces
+        <div aria-hidden="true" className="clarivo-hero-watermark pointer-events-none absolute inset-0 z-0">
+          <div className="clarivo-hero-watermark-inner">
+            <div className="clarivo-hero-watermark-kicker clarivo-mono">
+              {projectName} · 8 INTERACTIVE WORKSPACES
             </div>
             <div className="clarivo-hero-watermark-title clarivo-display uppercase">
               <span>Read the</span>
               <span className="clarivo-hero-watermark-accent">Signs</span>
             </div>
-            <div className="mt-5 max-w-[min(50vw,560px)] text-[clamp(9px,1vw,13px)] font-medium uppercase tracking-[0.22em] text-slate-200/20">
-              Drag to orbit · Scroll to zoom · Explore the workspaces
-            </div>
           </div>
+          <div className="clarivo-hero-watermark-orbit clarivo-hero-watermark-orbit-one" />
+          <div className="clarivo-hero-watermark-orbit clarivo-hero-watermark-orbit-two" />
         </div>
       )}
 
