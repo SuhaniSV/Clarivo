@@ -123,8 +123,16 @@ function AtmosphereScene({ palette, pointerRef, pulseRef }) {
     if (pulseMaterial.current) pulseMaterial.current.color.set(palette.pulse);
   }, [palette, starMaterial]);
 
+  const ribbonRefs = useRef([]);
+
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
+    ribbonRefs.current.forEach((ribbon, index) => {
+      if (!ribbon) return;
+      ribbon.position.y = Math.sin(t * (0.12 + index * 0.018) + index * 1.7) * 0.42;
+      ribbon.rotation.y = Math.sin(t * 0.1 + index) * 0.035;
+      ribbon.rotation.z = Math.sin(t * 0.08 + index * 1.4) * 0.009;
+    });
     const group = groupRef.current;
     if (group) {
       const pointer = pointerRef.current;
@@ -166,6 +174,7 @@ function AtmosphereScene({ palette, pointerRef, pulseRef }) {
       {ribbonGeometries.map((geometry, index) => (
         <mesh
           key={index}
+          ref={(node) => { ribbonRefs.current[index] = node; }}
           geometry={geometry}
           position={[0, 0, 0]}
           rotation={[0, 0, (index - 1) * 0.012]}
@@ -197,7 +206,6 @@ function AtmosphereScene({ palette, pointerRef, pulseRef }) {
 }
 
 export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
-  const hostRef = useRef(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const pulseRef = useRef({ x: 0, y: 0, startedAt: -100 });
   const palette = ATMOSPHERE_PALETTES[paletteId] || ATMOSPHERE_PALETTES.cyanGold;
@@ -236,7 +244,6 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
 
   return (
     <div
-      ref={hostRef}
       aria-hidden="true"
       className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
       style={{
