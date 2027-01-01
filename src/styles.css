@@ -485,3 +485,18 @@ button { cursor:pointer; }
 @media (prefers-reduced-motion: reduce) {
   .clarivo-main-sidebar { animation: none; }
 }
+
+
+/* Compact numbered rail and top-right profile shortcut */
+.clarivo-main-sidebar { width: 76px; }
+.clarivo-sidebar-link { min-height: 44px; }
+.clarivo-top-profile { animation: clarivoSidebarEnter .8s cubic-bezier(.16,1,.3,1) both; }
+@media (max-width: 767px) {
+  .clarivo-main-sidebar { left: 8px; top: auto; right: 8px; bottom: 8px; width: auto; height: 62px; flex-direction: row; justify-content: center; padding: 5px 8px; border-radius: 20px; }
+  .clarivo-main-sidebar > div:first-child { display: none; }
+  .clarivo-sidebar-scroll { display: flex; width: 100%; flex: 1; flex-direction: row; justify-content: flex-start; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 0 2px; }
+  .clarivo-sidebar-link { min-width: 42px; width: 42px; height: 42px; min-height: 42px; }
+  .clarivo-top-profile { right: 10px; top: 10px; padding: 6px; }
+  .clarivo-top-profile > span:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .clarivo-top-profile { animation: none; } }
