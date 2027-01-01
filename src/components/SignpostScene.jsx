@@ -440,15 +440,21 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
     goldLight.position.set(3.8, 3.2, 3);
     scene.add(goldLight);
 
+    // Rotate the full installation around its central mast.
     const world = new THREE.Group();
     scene.add(world);
 
     const postX = 3.8;
     const desktopFocusX = 1.55;
     let focusX = desktopFocusX;
+    world.position.x = postX;
 
-    addArchitecture(world, postX);
-    const particleField = addParticles(world);
+    const installation = new THREE.Group();
+    installation.position.x = -postX;
+    world.add(installation);
+
+    addArchitecture(installation, postX);
+    const particleField = addParticles(installation);
 
     const boards = [];
     const specs = [
@@ -465,7 +471,7 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
 
     specs.forEach(([id, options]) => {
       const module = modules.find((item) => item.id === id);
-      if (module) createBoard(world, module, options, postX, boards);
+      if (module) createBoard(installation, module, options, postX, boards);
     });
 
     const raycaster = new THREE.Raycaster();
@@ -517,7 +523,7 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
     };
 
     const onPointerDown = (event) => {
-      if (event.pointerType === "touch" || event.button !== 0) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
       dragging = true;
       dragMoved = false;
       lastPointerX = event.clientX;
@@ -526,10 +532,10 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
     };
 
     const onPointerMove = (event) => {
-      if (dragging && event.pointerType !== "touch") {
+      if (dragging) {
         const deltaX = event.clientX - lastPointerX;
         if (Math.abs(deltaX) > 1) dragMoved = true;
-        userOrbit += deltaX * 0.0045;
+        userOrbit += deltaX * 0.009;
         lastPointerX = event.clientX;
         hovered = null;
         setHoveredModuleId(null);
@@ -565,9 +571,9 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
     };
 
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
-    renderer.domElement.addEventListener("pointermove", onPointerMove);
-    renderer.domElement.addEventListener("pointerup", onPointerUp);
-    renderer.domElement.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     renderer.domElement.addEventListener("click", onClick);
     wrapperRef.current?.addEventListener("pointerleave", onScenePointerLeave);
 
@@ -582,7 +588,6 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
         scrub: 1,
         onUpdate: (self) => {
           scrollProgress = self.progress;
-          world.rotation.y = -0.025 + scrollProgress * 0.11;
           world.rotation.z = -scrollProgress * 0.008;
           onStageRef.current?.(Math.min(4, Math.floor(scrollProgress * 5)));
         },
@@ -634,12 +639,11 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       });
 
       // Drag to orbit the installation; subtle idle sway adds depth without spinning constantly.
-      const baseDistance = (isMobile ? 21.5 : 18.4) - scrollProgress * 1.45;
-      const idleOrbit = reducedMotion ? 0 : Math.sin(elapsed * 0.18) * 0.018;
-      const orbitAngle = userOrbit + idleOrbit;
-      camera.position.x = focusX + Math.sin(orbitAngle) * baseDistance;
-      camera.position.z = Math.cos(orbitAngle) * baseDistance;
-      camera.position.y = 0.05 + scrollProgress * 0.18;
+      // Rotate the signpost itself around the centre of its mast.
+      const scrollRotation = -0.025 + scrollProgress * 0.11;
+      const idleRotation = reducedMotion ? 0 : elapsed * 0.065;
+      world.rotation.y = scrollRotation + userOrbit + idleRotation;
+      camera.position.set(focusX, 0.05 + scrollProgress * 0.18, isMobile ? 21.5 : 18.4);
       camera.lookAt(focusX, 0, 0);
       renderer.render(scene, camera);
     };
@@ -652,9 +656,9 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       observer.disconnect();
       stageTrigger?.kill();
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-      renderer.domElement.removeEventListener("pointermove", onPointerMove);
-      renderer.domElement.removeEventListener("pointerup", onPointerUp);
-      renderer.domElement.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       renderer.domElement.removeEventListener("click", onClick);
       wrapperRef.current?.removeEventListener("pointerleave", onScenePointerLeave);
 
