@@ -934,25 +934,28 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
   }, [threeReady]);
 
   return (
-    <div className="relative w-full h-full">
-      <div ref={containerRef} className="w-full h-full" />
+    <div className="relative h-full w-full overflow-hidden">
+      {!activeWorkspace && (
+        <div aria-hidden="true" className="clarivo-hero-watermark pointer-events-none absolute inset-0 z-0 flex items-center">
+          <div className="clarivo-hero-watermark-inner w-full select-none px-[4vw]">
+            <div className="clarivo-mono mb-3 text-[clamp(8px,1vw,13px)] font-semibold uppercase tracking-[0.34em] text-amber-100/35">
+              {projectName} · 8 Interactive Workspaces
+            </div>
+            <div className="clarivo-hero-watermark-title clarivo-display uppercase">
+              <span>Read the</span>
+              <span className="clarivo-hero-watermark-accent">Signs</span>
+            </div>
+            <div className="mt-5 max-w-[min(50vw,560px)] text-[clamp(9px,1vw,13px)] font-medium uppercase tracking-[0.22em] text-slate-200/20">
+              Drag to orbit · Scroll to zoom · Explore the workspaces
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div ref={containerRef} className="relative z-[1] h-full w-full" />
 
       {!activeWorkspace && hoverInfo && (
         <HoverTooltip ref={hoverPillRef} module={hoverInfo} status={moduleStatuses[hoverInfo.id]} />
-      )}
-
-      {!activeWorkspace && (
-        <div className="fixed bottom-6 left-5 sm:bottom-8 sm:left-8 z-20 max-w-sm pointer-events-none">
-          <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#e2b857] mb-2">
-            {projectName} • 8 Interactive Workspaces
-          </div>
-          <h1 className="clarivo-display text-4xl sm:text-5xl text-[#f4f0e8] leading-[0.92]">
-            Read the<br /><span className="clarivo-italic-accent text-[#e2b857]">Signs</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300/80 mt-3 leading-relaxed">
-            Drag to orbit, scroll to zoom, and click any 3D signboard to launch its live project intelligence workspace.
-          </p>
-        </div>
       )}
     </div>
   );
