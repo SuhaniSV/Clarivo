@@ -12,7 +12,7 @@ export default function WorkspaceDock({ modules, statuses, activeId, paletteId =
   return (
     <nav
       aria-label="Quick workspace navigation"
-      className="fixed bottom-4 left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-white/15 bg-[#070b14]/80 p-1.5 shadow-[0_16px_54px_rgba(0,0,0,0.42)] backdrop-blur-2xl"
+      className="fixed bottom-4 left-1/2 z-30 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 overflow-x-auto clarivo-dock-enter rounded-full border border-white/15 bg-[#070b14]/80 p-1.5 shadow-[0_16px_54px_rgba(0,0,0,0.42)] backdrop-blur-2xl"
       style={{ boxShadow: `0 16px 54px rgba(0,0,0,.42), 0 0 28px ${accent}18` }}
     >
       {modules.map((module) => {
@@ -33,7 +33,7 @@ export default function WorkspaceDock({ modules, statuses, activeId, paletteId =
             }}
           >
             <span
-              className="font-mono text-[10px] font-medium tracking-wider transition-colors"
+              className="clarivo-mono text-[10px] font-medium tracking-wider transition-colors"
               style={{ color: isActive ? module.color : '#8d9aa9' }}
             >
               {module.num}
