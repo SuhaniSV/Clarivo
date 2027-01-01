@@ -535,7 +535,7 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       if (dragging) {
         const deltaX = event.clientX - lastPointerX;
         if (Math.abs(deltaX) > 1) dragMoved = true;
-        userOrbit += deltaX * 0.009;
+        userOrbit += deltaX * 0.014;
         lastPointerX = event.clientX;
         hovered = null;
         setHoveredModuleId(null);
@@ -641,7 +641,7 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       // Drag to orbit the installation; subtle idle sway adds depth without spinning constantly.
       // Rotate the signpost itself around the centre of its mast.
       const scrollRotation = -0.025 + scrollProgress * 0.11;
-      const idleRotation = reducedMotion ? 0 : elapsed * 0.065;
+      const idleRotation = reducedMotion ? 0 : elapsed * 0.32;
       world.rotation.y = scrollRotation + userOrbit + idleRotation;
       camera.position.set(focusX, 0.05 + scrollProgress * 0.18, isMobile ? 21.5 : 18.4);
       camera.lookAt(focusX, 0, 0);
