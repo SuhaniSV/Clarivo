@@ -226,6 +226,8 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
     scene.add(amberBounce);
 
     const rootGroup = new THREE.Group();
+    const getSceneScale = () => (window.innerWidth >= 1024 ? 1.25 : 0.96);
+    rootGroup.scale.setScalar(getSceneScale());
     scene.add(rootGroup);
 
     // Central pole + gold collars
@@ -650,6 +652,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       targetRotY += e.deltaY * 0.0012;
     };
     const onResize = () => {
+      rootGroup.scale.setScalar(getSceneScale());
       const w = el.clientWidth || window.innerWidth;
       const h = el.clientHeight || window.innerHeight;
       camera.aspect = w / h;
@@ -709,11 +712,11 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
         // Premium magnetic hover: spring scale + a cursor-following 3D card tilt.
         const pointerX = pulse?.pointerX || 0;
         const pointerY = pulse?.pointerY || 0;
-        const targetScale = isHovered ? 1.38 + Math.sin(t * 8.2 + idx) * 0.018 : isActive ? 1.08 : 1;
+        const targetScale = isHovered ? 1.62 + Math.sin(t * 8.2 + idx) * 0.022 : isActive ? 1.08 : 1;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
           visual.scale.lerp(scaleVec, isHovered ? 0.22 : 0.1);
-          visual.position.z += ((isHovered ? 0.36 : 0) - visual.position.z) * (isHovered ? 0.2 : 0.11);
+          visual.position.z += ((isHovered ? 0.62 : 0) - visual.position.z) * (isHovered ? 0.24 : 0.11);
           visual.rotation.z += ((isHovered ? -pointerX * 0.045 : 0) - visual.rotation.z) * 0.14;
           visual.rotation.x += ((isHovered ? pointerY * 0.13 : 0) - visual.rotation.x) * 0.14;
           visual.rotation.y += ((isHovered ? -pointerX * 0.19 : 0) - visual.rotation.y) * 0.14;
