@@ -158,8 +158,20 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
           </aside>
           <div className="flex-1 p-5 overflow-y-auto text-xs space-y-4">
             {section === 'profile' && (
-              <div className="space-y-3">
-                <h3 className="text-base font-bold text-white">My Profile</h3>
+              <div className="space-y-4">
+                <div className="relative overflow-hidden rounded-2xl border border-amber-200/20 bg-gradient-to-br from-[#123344] via-[#0b1c2b] to-[#111827] p-5">
+                  <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full border border-cyan-200/10" />
+                  <div className="pointer-events-none absolute -right-2 -top-6 h-24 w-24 rounded-full border border-amber-200/15" />
+                  <div className="relative flex items-center gap-4">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-amber-200/45 bg-gradient-to-br from-amber-200 to-[#a96d32] text-2xl font-extrabold text-[#10202a] shadow-[0_0_28px_rgba(226,184,87,.22)]">{settings.profile.fullName.slice(0, 1).toUpperCase()}</div>
+                    <div className="min-w-0">
+                      <div className="clarivo-mono text-[9px] text-cyan-200/65">ACCOUNT IDENTITY</div>
+                      <h3 className="mt-1 truncate text-lg font-bold text-white">My Profile</h3>
+                      <p className="mt-0.5 truncate text-[11px] text-slate-400">Manage your Clarivo identity</p>
+                    </div>
+                  </div>
+                  <div className="relative mt-4 flex items-center gap-2 text-[10px] text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.8)]" /> Local session active</div>
+                </div>
                 <label className="block space-y-1">
                   <span className="text-slate-400">Full Name</span>
                   <input
@@ -972,54 +984,51 @@ export default function App() {
         </span>
       </button>
 
-      {/* Top-Right Profile Avatar & Dropdown */}
-      <div className="fixed top-4 right-4 z-50">
-        <button
-          onClick={(e) => { e.stopPropagation(); setProfileOpen((o) => !o); setDdOpen(false); }}
-          className={`flex items-center gap-2.5 p-1 pr-3 rounded-full backdrop-blur-xl border shadow-2xl transition ${
-            isLight ? 'bg-white/90 hover:bg-white border-slate-300 text-slate-900' : 'bg-[#07161b]/85 hover:bg-[#0c232b] border-white/15 text-white'
-          }`}
-          aria-label="Profile & Settings"
-        >
-          <span className="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs text-[#040d10]" style={{ backgroundColor: activeTheme.accent }}>
-            {settings.profile.fullName.slice(0, 1).toUpperCase()}
-          </span>
-          <span className="hidden sm:inline text-xs font-medium">{settings.profile.fullName.split(' ')[0]}</span>
-        </button>
-
-        {profileOpen && (
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className={`absolute right-0 mt-2 w-56 rounded-2xl backdrop-blur-2xl border p-1.5 shadow-2xl ${
-              isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-[#07161b]/95 border-white/15 text-slate-100'
-            }`}
-          >
-            {SETTINGS_SECTIONS.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => {
-                  setProfileOpen(false);
-                  setActiveSettingsSection(s.id);
-                }}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white/10 transition"
-              >
-                {s.label}
-              </button>
-            ))}
-            <div className="my-1 h-px bg-current/10" />
-            <button
-              onClick={() => {
-                setProfileOpen(false);
-                setLogoutModalOpen(true);
-              }}
-              className="w-full text-left px-3 py-2 rounded-xl text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 transition"
-            >
-              <Icon name="logout" className="w-3.5 h-3.5" />
-              <span>Log Out</span>
-            </button>
+      {/* Left navigation rail */}
+      <aside className="clarivo-main-sidebar fixed left-4 top-24 bottom-4 z-30 flex w-[218px] flex-col overflow-hidden rounded-[26px] border border-cyan-100/10 bg-[#06131f]/82 p-3 text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,.48)] backdrop-blur-2xl">
+        <div className="mb-3 flex items-center justify-between px-2 pt-1">
+          <div>
+            <div className="clarivo-mono text-[9px] tracking-[.24em] text-cyan-200/55">NAVIGATION</div>
+            <div className="mt-1 clarivo-display text-sm text-white">Your workspace</div>
           </div>
-        )}
-      </div>
+          <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,.8)]" />
+        </div>
+        <div className="clarivo-sidebar-scroll flex-1 space-y-1 overflow-y-auto pr-1">
+          {WORKSPACES.map((item, index) => {
+            const selected = activeWs === item.id;
+            const status = moduleStatuses[item.id];
+            return (
+              <button key={item.id} type="button" onClick={() => openWorkspace(item.id)}
+                className={`clarivo-sidebar-link group flex w-full items-center gap-3 rounded-2xl border px-2.5 py-2.5 text-left transition-all duration-300 ${selected ? 'border-amber-200/30 bg-amber-200/[0.10] shadow-[inset_0_0_22px_rgba(226,184,87,.06)]' : 'border-transparent bg-white/[0.025] hover:border-cyan-100/15 hover:bg-white/[0.07]'}`}>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-[11px] font-mono font-bold transition-transform group-hover:scale-105"
+                  style={{ color: item.color, borderColor: `${item.color}55`, backgroundColor: `${item.color}14`, boxShadow: selected ? `0 0 18px ${item.color}20` : 'none' }}>{item.num || String(index + 1).padStart(2, '0')}</span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block truncate text-[11px] font-semibold ${selected ? 'text-amber-100' : 'text-slate-200'}`}>{item.title}</span>
+                  <span className="mt-0.5 block truncate text-[9px] text-slate-500">{status?.statusLabel || 'Open workspace'}</span>
+                </span>
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${selected ? 'bg-amber-200 shadow-[0_0_9px_rgba(226,184,87,.9)]' : 'bg-slate-700 group-hover:bg-cyan-300/70'}`} />
+              </button>
+            );
+          })}
+        </div>
+        <div className="my-3 h-px bg-gradient-to-r from-transparent via-cyan-100/15 to-transparent" />
+        <button type="button" onClick={() => setActiveSettingsSection('profile')}
+          className="clarivo-profile-card group flex w-full items-center gap-3 rounded-2xl border border-amber-200/20 bg-gradient-to-br from-[#102b38]/90 via-[#0a1c2a]/90 to-[#101a2b]/90 p-3 text-left transition-all duration-300 hover:border-amber-200/45 hover:shadow-[0_0_28px_rgba(226,184,87,.12)]">
+          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-amber-200/45 bg-gradient-to-br from-amber-200 to-[#b87935] text-sm font-extrabold text-[#10202a] shadow-[0_0_20px_rgba(226,184,87,.2)]">
+            {settings.profile.fullName.slice(0, 1).toUpperCase()}
+            <span className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-[#0a1c2a] bg-emerald-300" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[11px] font-bold text-white">{settings.profile.fullName}</span>
+            <span className="mt-0.5 block truncate text-[9px] text-cyan-100/55">{settings.profile.email}</span>
+            <span className="mt-1 block text-[8px] font-mono tracking-[.16em] text-amber-200/80">VIEW PROFILE ↗</span>
+          </span>
+          <span className="text-slate-500 transition-transform group-hover:translate-x-0.5">›</span>
+        </button>
+        <button type="button" onClick={() => setLogoutModalOpen(true)} className="mt-2 flex items-center gap-2 rounded-xl px-3 py-2 text-[10px] text-rose-300/75 transition hover:bg-rose-400/10 hover:text-rose-200">
+          <Icon name="logout" className="h-3.5 w-3.5" /> Sign out
+        </button>
+      </aside>
 
       {/* 3D Signpost Canvas */}
       <div className="fixed inset-0 z-10">
@@ -1036,7 +1045,7 @@ export default function App() {
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
         <div
-          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pl-24 lg:pr-10 xl:pr-14 p-3 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] ${isFlipped || isClosing ? 'bg-[#020914]/75 backdrop-blur-[10px]' : 'bg-transparent pointer-events-none'}`}
+          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pl-[250px] lg:pr-10 xl:pr-14 p-3 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] ${isFlipped || isClosing ? 'bg-[#020914]/75 backdrop-blur-[10px]' : 'bg-transparent pointer-events-none'}`}
           style={{ perspective: '1450px', perspectiveOrigin: '54% 48%' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeWorkspace(); }}
         >
