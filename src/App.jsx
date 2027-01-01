@@ -1003,9 +1003,9 @@ export default function App() {
         <div className="clarivo-datetime-time"><span className="clarivo-clock-dot" />{clockNow.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}</div>
       </div>
 
-      {/* Oversized silver CLARIVO watermark behind the signpost scene */}
-      <div className="clarivo-main-watermark" aria-hidden="true">
-        <span>CLARIVO</span>
+      {/* Silver cinematic wallpaper — oversized cropped letterforms, no CLARIVO wordmark */}
+      <div className="clarivo-main-wallpaper" aria-hidden="true">
+        <div className="clarivo-wallpaper-letterforms">ARIV</div>
       </div>
 
       {/* 3D Signpost Canvas */}
