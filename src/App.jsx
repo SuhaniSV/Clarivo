@@ -309,27 +309,45 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       ctx.textBaseline = 'middle';
       ctx.fillText(ws.num, 136, c.height / 2 + 2);
 
-      // Bold deep-ink lettering: no glow or blur, with measured description width.
+      // Strong typographic hierarchy: editorial label, confident title, crisp supporting line.
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = palette.edge;
+      ctx.font = '800 18px "JetBrains Mono", monospace';
+      ctx.fillText('CLARIVO  /  WORKSPACE', 258, 68);
+
       ctx.fillStyle = palette.ink;
-      ctx.font = '800 72px "Space Grotesk", "Inter", sans-serif';
-      ctx.fillText(ws.title, 256, 112);
+      ctx.font = '800 82px "Space Grotesk", "Inter", sans-serif';
+      ctx.letterSpacing = '1.5px';
+      let titleSize = 82;
+      while (ctx.measureText(ws.title).width > 930 && titleSize > 62) {
+        titleSize -= 2;
+        ctx.font = `800 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.26)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeText(ws.title, 256, 151);
+      ctx.fillText(ws.title, 256, 151);
+      ctx.letterSpacing = '0px';
 
       ctx.fillStyle = palette.muted;
-      let descSize = 30;
+      let descSize = 29;
       ctx.font = `600 ${descSize}px "Inter", sans-serif`;
-      while (ctx.measureText(ws.desc).width > 945 && descSize > 21) {
+      while (ctx.measureText(ws.desc).width > 930 && descSize > 21) {
         descSize -= 1;
         ctx.font = `600 ${descSize}px "Inter", sans-serif`;
       }
-      ctx.fillText(ws.desc, 258, 187);
+      ctx.fillText(ws.desc, 258, 211);
 
-      // Fine inner baseline adds a deliberate, crafted sign-system finish.
+      // Short accent rule and a restrained access cue complete the sign typography.
       ctx.fillStyle = palette.edge;
-      ctx.globalAlpha = 0.5;
-      ctx.fillRect(258, 213, 128, 5);
+      ctx.globalAlpha = 0.68;
+      ctx.fillRect(258, 232, 116, 5);
       ctx.globalAlpha = 1;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = palette.edge;
+      ctx.font = '800 17px "JetBrains Mono", monospace';
+      ctx.fillText('EXPLORE  ↗', 1212, 226);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -370,10 +388,10 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
 
       // Subtle glowing outer neon frame
       const neonFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(4.36, 1.02, 0.04),
-        new THREE.MeshBasicMaterial({ color: ws.color, transparent: true, opacity: 0.42 })
+        new THREE.BoxGeometry(4.48, 1.12, 0.045),
+        new THREE.MeshBasicMaterial({ color: ws.color, transparent: true, opacity: 0.24 })
       );
-      neonFrame.position.set(offset, 0, -0.02);
+      neonFrame.position.set(offset, 0, -0.035);
       boardGroup.add(neonFrame);
 
       const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.15), poleMat);
@@ -538,16 +556,16 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       boards.forEach((b, idx) => {
         const isActive = b.userData?.workspace?.id === currentActiveId;
         const isHovered = b === hoveredMesh;
-        const s = isActive ? 1.12 : isHovered ? 1.34 : 1.0 + Math.sin(t * 2.2 + idx * 0.7) * 0.018;
+        const s = isActive ? 1.12 : isHovered ? 1.42 + Math.sin(t * 8.5 + idx) * 0.012 : 1.0 + Math.sin(t * 2.2 + idx * 0.7) * 0.018;
         scaleVec.set(s, s, s);
-        b.scale.lerp(scaleVec, isHovered ? 0.2 : 0.12);\n        b.position.z += ((isHovered ? 0.24 : 0) - b.position.z) * 0.18;
+        b.scale.lerp(scaleVec, isHovered ? 0.24 : 0.12);\n        b.position.z += ((isHovered ? 0.42 : 0) - b.position.z) * (isHovered ? 0.22 : 0.14);\n        b.rotation.z += ((isHovered ? -0.035 : 0) - b.rotation.z) * 0.16;
 
         // Subtle animated vertical float & micro-tilt on boards
         const parent = b.parent;
         if (parent && b.userData?.baseY !== undefined) {
-          const floatOffset = Math.sin(t * 1.8 + (b.userData.phase || idx)) * (isHovered ? 0.12 : 0.035);
+          const floatOffset = Math.sin(t * 1.8 + (b.userData.phase || idx)) * (isHovered ? 0.15 : 0.035);
           parent.position.y += (b.userData.baseY + floatOffset - parent.position.y) * 0.12;
-          const hoverTilt = isHovered ? Math.sin(t * 4.5) * 0.075 : 0;
+          const hoverTilt = isHovered ? Math.sin(t * 5.2) * 0.095 : 0;
           parent.rotation.y += (b.userData.baseRotY + hoverTilt - parent.rotation.y) * 0.12;
         }
 
@@ -561,12 +579,12 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
         // Electric pulse jitter along border + neon frame glow
         const pulse = b.userData.pulse;
         if (pulse?.neonFrame?.material) {
-          pulse.neonFrame.material.opacity = isHovered ? 0.98 : isActive ? 0.72 : 0.24 + Math.sin(t * 3.0 + idx) * 0.06;
+          pulse.neonFrame.material.opacity = isHovered ? 0.78 + Math.sin(t * 9.5 + idx) * 0.14 : isActive ? 0.58 : 0.2 + Math.sin(t * 3.0 + idx) * 0.05;\n          const frameScale = isHovered ? 1.065 + Math.sin(t * 7.5 + idx) * 0.012 : 1;\n          pulse.neonFrame.scale.set(frameScale, frameScale, 1);
         }
         if (pulse?.line?.geometry) {
           const posAttr = pulse.line.geometry.attributes.position;
-          const amp = isHovered ? 0.055 : isActive ? 0.03 : 0.008;
-          const speed = isHovered || isActive ? 16 : 6;
+          const amp = isHovered ? 0.075 : isActive ? 0.03 : 0.008;
+          const speed = isHovered ? 22 : isActive ? 12 : 6;
           for (let i = 0; i < posAttr.count; i++) {
             const bp = pulse.basePts[i];
             const jitter = Math.sin(t * speed + i * 1.65 + idx) * amp;
@@ -588,7 +606,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
             p0.y + (p1.y - p0.y) * frac,
             p0.z + (p1.z - p0.z) * frac
           );
-          const sSpark = isHovered || isActive ? 1.45 : 0.95;
+          const sSpark = isHovered ? 2.15 + Math.sin(t * 12) * 0.18 : isActive ? 1.45 : 0.95;
           pulse.spark.scale.set(sSpark, sSpark, sSpark);
         }
       });
