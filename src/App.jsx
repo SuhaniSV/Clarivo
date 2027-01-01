@@ -1033,7 +1033,7 @@ export default function App() {
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
         <div
-          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pl-[250px] lg:pr-10 xl:pr-14 p-3 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] ${isFlipped || isClosing ? 'bg-[#020914]/75 backdrop-blur-[10px]' : 'bg-transparent pointer-events-none'}`}
+          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pl-[110px] lg:pr-10 xl:pr-14 p-3 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.16,1,0.3,1)] ${isFlipped || isClosing ? 'bg-[#020914]/75 backdrop-blur-[10px]' : 'bg-transparent pointer-events-none'}`}
           style={{ perspective: '1450px', perspectiveOrigin: '54% 48%' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeWorkspace(); }}
         >
