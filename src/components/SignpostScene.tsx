@@ -532,9 +532,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       // Warm Diwali fairy lights follow the complete signboard perimeter.
       // Small alternating amber and warm-white bulbs twinkle independently.
       const fairyBulbs = [];
-      const bulbCount = 40;
-      const bulbGeometry = new THREE.SphereGeometry(0.032, 14, 12);
-      const glowGeometry = new THREE.SphereGeometry(0.075, 12, 10);
+      const bulbCount = 56;
+      const bulbGeometry = new THREE.SphereGeometry(0.026, 14, 12);
+      const glowGeometry = new THREE.SphereGeometry(0.058, 12, 10);
       for (let bulbIndex = 0; bulbIndex < bulbCount; bulbIndex++) {
         const pointIndex = Math.floor((bulbIndex / bulbCount) * basePts.length);
         const point = basePts[pointIndex];
