@@ -1,17 +1,40 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08090d" />
-    <meta name="description" content="Clarivo turns vague client requests into clear, verified and actionable project briefs." />
-    <title>Clarivo — Clarity Before Creation</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050504" />
+  <title>Clarivo — Loading feature explorer</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; background: #050504; color: #f4f0e8; font-family: Inter, Arial, sans-serif; }
+    body { display: grid; place-items: center; }
+    .loader { text-align: center; letter-spacing: .12em; font: 12px monospace; }
+    .loader strong { display: block; margin-bottom: 12px; font: 700 30px Georgia, serif; letter-spacing: .16em; }
+    .loader span { color: #e2a43b; }
+    .error { max-width: 34rem; padding: 24px; color: #fca5a5; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="loader" id="loader"><strong>CLARIVO</strong>LOADING FEATURE EXPLORER <span>…</span></div>
+  <script>
+    (async () => {
+      try {
+        const response = await fetch("/clarivo-feature-explorer.html.gz.b64", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load the Clarivo feature explorer source.");
+        const encoded = (await response.text()).trim();
+        const compressed = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+        if (!("DecompressionStream" in window)) throw new Error("This browser does not support the compressed page loader.");
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+        const html = await new Response(stream).text();
+        document.open();
+        document.write(html);
+        document.close();
+      } catch (error) {
+        document.getElementById("loader").innerHTML = '<div class="error"><strong>Clarivo could not load.</strong><br />' + String(error.message || error) + '</div>';
+        console.error(error);
+      }
+    })();
+  </script>
+</body>
 </html>
