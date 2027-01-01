@@ -3,7 +3,6 @@ import { CLARIVO_MODULES, getModuleLiveStatus } from './data/clarivoModules.ts';
 import SignpostScene from './components/SignpostScene.tsx';
 import FlippedModuleCard from './components/FlippedModuleCard.tsx';
 import AnimatedBackground, { ATMOSPHERE_PALETTES } from './components/AnimatedBackground.tsx';
-import WorkspaceDock from './components/WorkspaceDock.tsx';
 
 
 const STORAGE_KEY = 'clarivo_platform_v1';
@@ -964,50 +963,14 @@ export default function App() {
         aria-label="Clarivo home"
         className="clarivo-brand fixed left-5 top-5 z-50 flex items-center gap-3 rounded-2xl px-3 py-2 text-left transition-transform duration-300 hover:scale-[1.03] sm:left-7 sm:top-6"
       >
-        <span className="clarivo-brand-mark flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/35 bg-[#091a27]/90 text-2xl font-bold text-amber-200 shadow-[0_0_28px_rgba(226,184,87,.16)] sm:h-12 sm:w-12">
-          C
+        <span className="clarivo-brand-mark flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/40 bg-[#091a27]/90 text-amber-200 shadow-[0_0_28px_rgba(226,184,87,.22)] sm:h-12 sm:w-12">
+          <svg viewBox="0 0 48 48" aria-hidden="true" className="h-7 w-7 sm:h-8 sm:w-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M24 4 28.5 18.5 44 24 28.5 29.5 24 44 19.5 29.5 4 24 19.5 18.5 24 4Z"/><circle cx="24" cy="24" r="5.5"/><path d="m24 18.5 2 5.5-2 5.5-2-5.5 2-5.5Z" fill="currentColor" stroke="none"/></svg>
         </span>
         <span className="flex flex-col">
           <span className="clarivo-display text-xl font-bold tracking-[0.08em] text-[#f4f0e8] sm:text-2xl">CLARIVO</span>
           <span className="clarivo-mono mt-0.5 text-[7px] tracking-[0.22em] text-cyan-100/55 sm:text-[8px]">CLARITY BEFORE CREATION</span>
         </span>
       </button>
-
-      {/* Workspace menu */}
-      <header
-        className={`fixed top-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 p-1.5 rounded-full backdrop-blur-xl border shadow-2xl max-w-[96vw] transition-colors duration-300 ${
-          isLight ? 'bg-white/90 border-slate-300 text-slate-900' : 'bg-[#07161b]/80 border-white/10 text-slate-100'
-        }`}
-      >
-        <div className="relative">
-          <button
-            onClick={(e) => { e.stopPropagation(); setDdOpen((o) => !o); setProfileOpen(false); }}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition whitespace-nowrap ${
-              isLight ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-white/10 text-slate-200'
-            }`}
-          >
-            <span>{activeWsMeta ? `${activeWsMeta.num} ${activeWsMeta.short}` : 'Workspaces (08)'}</span>
-            <Icon name="chevronDown" className="w-3.5 h-3.5 opacity-75" />
-          </button>
-          {ddOpen && (
-            <div className={`absolute left-1/2 -translate-x-1/2 mt-2 w-64 rounded-2xl backdrop-blur-2xl border p-1.5 shadow-2xl z-50 ${isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-[#07161b]/95 border-white/15 text-slate-200'}`}>
-              <button onClick={() => { setDdOpen(false); closeWorkspace(); }} className="w-full text-left px-3 py-2 rounded-xl text-xs font-mono hover:bg-black/10" style={{ color: activeTheme.accent }}>
-                ← 3D Signpost Overview
-              </button>
-              <div className="my-1 h-px bg-current/10" />
-              {WORKSPACES.map((ws) => (
-                <button key={ws.id} onClick={() => openWorkspace(ws.id)} className="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between hover:bg-black/10">
-                  <span className="flex items-center gap-2">
-                    <span className="font-mono text-[10px]" style={{ color: ws.color }}>{ws.num}</span>
-                    <span>{ws.title}</span>
-                  </span>
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: ws.color }} />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </header>
 
       {/* Top-Right Profile Avatar & Dropdown */}
       <div className="fixed top-4 right-4 z-50">
@@ -1069,16 +1032,6 @@ export default function App() {
           moduleStatuses={moduleStatuses}
         />
       </div>
-
-      {!activeWs && !showPostLoginLoader && (
-        <WorkspaceDock
-          modules={CLARIVO_MODULES}
-          statuses={moduleStatuses}
-          paletteId={motionPalette}
-          activeId={null}
-          onSelect={openWorkspace}
-        />
-      )}
 
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
