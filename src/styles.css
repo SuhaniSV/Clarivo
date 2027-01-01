@@ -500,3 +500,39 @@ button { cursor:pointer; }
   .clarivo-top-profile > span:last-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .clarivo-top-profile { animation: none; } }
+
+
+/* Dotted festive LED borders for the 3D workspace flashcards */
+.clarivo-workspace-frame {
+  position: relative;
+  isolation: isolate;
+}
+.clarivo-workspace-frame::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: 30;
+  pointer-events: none;
+  border: 2px dotted rgba(246, 210, 139, .82);
+  border-radius: 31px;
+  box-shadow:
+    0 0 10px rgba(226, 184, 87, .24),
+    inset 0 0 8px rgba(34, 211, 238, .10);
+  opacity: .72;
+  animation: clarivoFlashcardDots 2.8s ease-in-out infinite;
+}
+@keyframes clarivoFlashcardDots {
+  0%, 100% {
+    opacity: .48;
+    filter: brightness(.9);
+    box-shadow: 0 0 7px rgba(226,184,87,.18), inset 0 0 5px rgba(34,211,238,.08);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.35);
+    box-shadow: 0 0 17px rgba(226,184,87,.38), 0 0 26px rgba(34,211,238,.10), inset 0 0 9px rgba(34,211,238,.13);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-workspace-frame::after { animation: none; opacity: .8; }
+}
