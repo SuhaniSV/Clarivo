@@ -1,8 +1,8 @@
-# Clarivo — Clarity Before Creation.
+# Clarivo—Clarity Before Creation.
 
 An immersive, interactive landing-page prototype for Clarivo, an AI-powered conversational requirement discovery platform.
 
-## What is included
+What is included
 
 - A cinematic Three.js signpost installation inspired by the supplied visual reference.
 - Nine individually interactive Clarivo module boards.
@@ -12,7 +12,7 @@ An immersive, interactive landing-page prototype for Clarivo, an AI-powered conv
 - Responsive layout and reduced-motion handling.
 - Supporting product-principle sections below the 3D experience.
 
-## Run locally
+Run locally
 
 Requirements: Node.js 18+.
 
