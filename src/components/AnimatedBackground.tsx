@@ -139,7 +139,11 @@ function AtmosphereScene({ palette, pointerRef, pulseRef }) {
     const ring = pulseMesh.current;
     const pulse = pulseRef.current;
     if (ring && pulseMaterial.current) {
-      const age = t - pulse.startedAt;
+      if (pulse.pending) {
+      pulse.startedAt = t;
+      pulse.pending = false;
+    }
+    const age = t - pulse.startedAt;
       if (age >= 0 && age < 1.35) {
         ring.visible = true;
         ring.position.set(pulse.x, pulse.y, 1.8);
