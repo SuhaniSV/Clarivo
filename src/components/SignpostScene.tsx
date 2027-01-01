@@ -6,7 +6,7 @@ import HoverTooltip from './HoverTooltip.tsx';
 /* -------------------------------------------------------------------------- */
 /* 3D SIGNPOST SCENE COMPONENT (Three.js r128)                                */
 /* -------------------------------------------------------------------------- */
-export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '#030812', isLightTheme = false, moduleStatuses = {} }) {
+export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHoverWorkspace, projectName, themeBg = '#030812', isLightTheme = false, moduleStatuses = {} }) {
   const containerRef = useRef(null);
   const activeWsRef = useRef(activeWorkspace);
   const themeBgRef = useRef(themeBg);
@@ -16,10 +16,13 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
   const hoverPillRef = useRef(null);
   const moduleStatusesRef = useRef(moduleStatuses);
   const onOpenWorkspaceRef = useRef(onOpenWorkspace);
+  const onHoverWorkspaceRef = useRef(onHoverWorkspace);
+  const lastHoverIdRef = useRef(null);
 
   useEffect(() => {
     onOpenWorkspaceRef.current = onOpenWorkspace;
-  }, [onOpenWorkspace]);
+    onHoverWorkspaceRef.current = onHoverWorkspace;
+  }, [onOpenWorkspace, onHoverWorkspace]);
 
   useEffect(() => {
     moduleStatusesRef.current = moduleStatuses;
@@ -716,6 +719,10 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
           activePulse.pointerY = Math.max(-1, Math.min(1, localHit.y / 0.46));
         }
         setHoverInfo(hoveredMesh.userData.workspace);
+        if (lastHoverIdRef.current !== hoveredMesh.userData.workspace.id) {
+          lastHoverIdRef.current = hoveredMesh.userData.workspace.id;
+          onHoverWorkspaceRef.current?.(hoveredMesh.userData.workspace);
+        }
         renderer.domElement.style.cursor = 'pointer';
       } else {
         if (hoveredMesh?.userData?.pulse) {
@@ -724,6 +731,10 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         }
         hoveredMesh = null;
         setHoverInfo(null);
+        if (lastHoverIdRef.current !== null) {
+          lastHoverIdRef.current = null;
+          onHoverWorkspaceRef.current?.(null);
+        }
         renderer.domElement.style.cursor = 'grab';
       }
     };
@@ -736,6 +747,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       targetDist = getOverviewDistance();
       setHoverInfo(null);
       hoveredMesh = null;
+      lastHoverIdRef.current = null;
+      onHoverWorkspaceRef.current?.(null);
       renderer.domElement.style.cursor = 'grab';
     };
     const onClick = (e) => {
