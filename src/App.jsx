@@ -803,6 +803,11 @@ export default function App() {
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState('Auto-saved');
   const [toast, setToast] = useState(null);
+  const [clockNow, setClockNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setClockNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const workspaceScrollRef = useRef(null);
   const closeTimerRef = useRef(null);
@@ -1018,6 +1023,13 @@ export default function App() {
           <span className="mt-0.5 block text-[8px] font-mono tracking-[.14em] text-amber-200/75">MY PROFILE ↗</span>
         </span>
       </button>
+
+      {/* Compact live date and time display */}
+      <div className="clarivo-datetime fixed bottom-5 right-5 z-40" aria-label="Current date and time">
+        <div className="clarivo-datetime-day">{clockNow.toLocaleDateString(undefined, { weekday: 'long' })}</div>
+        <div className="clarivo-datetime-date">{clockNow.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}</div>
+        <div className="clarivo-datetime-time"><span className="clarivo-clock-dot" />{clockNow.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}</div>
+      </div>
 
       {/* 3D Signpost Canvas */}
       <div className="fixed inset-0 z-10">
