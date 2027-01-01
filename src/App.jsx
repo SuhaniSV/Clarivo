@@ -337,7 +337,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
       {/* Left Showcase Panel */}
       <div
-        className={`relative overflow-hidden w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-7 sm:p-8 space-y-5 transition-all duration-700 ${
+        className={`relative z-10 overflow-hidden w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-7 sm:p-8 space-y-5 transition-all duration-700 ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
@@ -372,7 +372,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
       {/* Right Auth Card */}
       <div
-        className={`relative overflow-hidden w-full max-w-md rounded-3xl border border-white/15 bg-[#07161b]/90 backdrop-blur-xl p-7 sm:p-8 shadow-2xl transition-all duration-700 delay-100 ${
+        className={`relative z-10 overflow-hidden w-full max-w-md rounded-3xl border border-white/15 bg-[#07161b]/90 backdrop-blur-xl p-7 sm:p-8 shadow-2xl transition-all duration-700 delay-100 ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
         }`}
       >
@@ -941,7 +941,7 @@ export default function App() {
   return (
     <div
       className="relative isolate w-screen h-screen overflow-hidden select-none sm:select-auto transition-colors duration-300"
-      style={{ fontFamily: "'Inter', sans-serif", backgroundColor: '#04060c' }}
+      style={{ fontFamily: "'Inter', sans-serif", backgroundColor: 'transparent' }}
       onClick={() => { setDdOpen(false); setProfileOpen(false); }}
     >
       <AnimatedBackground paletteId={motionPalette} />
