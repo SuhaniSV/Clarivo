@@ -883,15 +883,15 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         const targetScale = isActive
           ? 1.34 + Math.sin(t * 5.2 + idx) * 0.012
           : isIgniting ? 1.04 + Math.sin(Math.min(1, ignitionAge / 0.82) * Math.PI) * 0.16
-          : isHovered ? 1.12 + Math.sin(t * 7.2 + idx) * 0.006
-          : isLit ? 1.045 : 1 + scrollPop * 0.24;
+          : isHovered ? 1.19 + Math.sin(t * 8.5 + idx) * 0.018
+          : isLit ? 1.055 : 1 + Math.sin(t * 1.7 + idx * 0.9) * 0.012 + scrollPop * 0.24;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
           visual.scale.lerp(scaleVec, isActive ? 0.15 : isHovered ? 0.22 : 0.1);
           const targetPopZ = isActive
             ? 0.92 + Math.sin(t * 3.4 + idx) * 0.025
             : isIgniting ? 0.78 * localIgnition
-            : isHovered ? 0.18 : scrollPop * 0.62;
+            : isHovered ? 0.28 + Math.sin(t * 8 + idx) * 0.035 : scrollPop * 0.62;
           visual.position.z += (targetPopZ - visual.position.z) * (isActive ? 0.16 : isIgniting ? 0.26 : isHovered ? 0.18 : scrollPop > 0 ? 0.24 : 0.11);
           const focusAge = Math.max(0, t - focusStartedAt);
           const focusRoll = isActive ? Math.sin(Math.min(1, focusAge) * Math.PI) * 0.075 : 0;
