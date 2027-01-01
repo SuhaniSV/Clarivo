@@ -793,6 +793,7 @@ export default function App() {
   const [showPostLoginLoader, setShowPostLoginLoader] = useState(false);
   const [workspaceInitialized, setWorkspaceInitialized] = useState(false);
   const [activeWs, setActiveWs] = useState(null);
+  const [workspaceIntro, setWorkspaceIntro] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [ddOpen, setDdOpen] = useState(false);
@@ -804,6 +805,7 @@ export default function App() {
 
   const workspaceScrollRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const introTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
 
   const activeTheme = useMemo(
@@ -862,6 +864,8 @@ export default function App() {
     setIsClosing(true);
     setIsFlipped(false);
     clearTimeout(closeTimerRef.current);
+    clearTimeout(introTimerRef.current);
+    setWorkspaceIntro(false);
     closeTimerRef.current = setTimeout(() => {
       setActiveWs(null);
       setIsClosing(false);
@@ -900,19 +904,19 @@ export default function App() {
 
   const openWorkspace = useCallback((id) => {
     clearTimeout(closeTimerRef.current);
+    clearTimeout(introTimerRef.current);
     setIsClosing(false);
     setDdOpen(false);
     setProfileOpen(false);
     if (workspaceScrollRef.current) workspaceScrollRef.current.scrollTop = 0;
     if (activeWs === id && isFlipped) return;
-    if (activeWs && activeWs !== id) {
-      setActiveWs(id);
-      setIsFlipped(true);
-      return;
-    }
+    setWorkspaceIntro(true);
     setActiveWs(id);
     setIsFlipped(false);
-    requestAnimationFrame(() => requestAnimationFrame(() => setIsFlipped(true)));
+    introTimerRef.current = setTimeout(() => {
+      setWorkspaceIntro(false);
+      setIsFlipped(true);
+    }, 1050);
   }, [activeWs, isFlipped]);
 
   const activeWsMeta = WORKSPACES.find((w) => w.id === activeWs);
@@ -1123,6 +1127,13 @@ export default function App() {
               </div>
             </div>
           </FlippedModuleCard>
+          {workspaceIntro && (
+            <div className="clarivo-zone-intro" key={activeWs} aria-hidden="true">
+              <div className="clarivo-zone-intro-line">CLARIVO WORKSPACE / 0{(WORKSPACES.findIndex((item) => item.id === activeWs) + 1)}</div>
+              <div className="clarivo-zone-intro-title">{activeWs === 'client' ? 'CLIENT ZONE' : `${activeWsMeta.title} ZONE`}</div>
+              <div className="clarivo-zone-intro-sub">ENTERING YOUR WORKSPACE</div>
+            </div>
+          )}
         </div>
       )}
 
