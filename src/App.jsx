@@ -6,26 +6,44 @@ import * as THREEJS from 'three';
 /* -------------------------------------------------------------------------- */
 const STORAGE_KEY = 'clarivo_platform_v1';
 const SETTINGS_KEY = 'clarivo_settings_v1';
-
-const THEMES = {
-  midnight: { id: 'midnight', name: 'Midnight Navy', mode: 'dark', bg: '#030812', card: '#07161b', accent: '#e2b857', secondary: '#22d3ee' },
-  dark: { id: 'dark', name: 'Premium Dark', mode: 'dark', bg: '#09090b', card: '#141417', accent: '#d4af37', secondary: '#a1a1aa' },
-  light: { id: 'light', name: 'Light Minimal', mode: 'light', bg: '#f4f6f9', card: '#ffffff', accent: '#0f766e', secondary: '#2563eb' },
-  teal: { id: 'teal', name: 'Ocean Teal', mode: 'dark', bg: '#041418', card: '#08262c', accent: '#2dd4bf', secondary: '#38bdf8' },
-  graphite: { id: 'graphite', name: 'Graphite', mode: 'dark', bg: '#111317', card: '#1c1f26', accent: '#f59e0b', secondary: '#94a3b8' },
-  aurora: { id: 'aurora', name: 'Aurora', mode: 'dark', bg: '#09071a', card: '#14102d', accent: '#a78bfa', secondary: '#34d399' },
-};
+const AUTH_KEY = 'clarivo_auth_v1';
 
 const WORKSPACES = [
-  { id: 'ai', num: '01', title: 'AI INTELLIGENCE', short: 'AI Analysis', color: '#22d3ee', bgHex: '#0a2a33', borderHex: '#22d3ee', desc: 'Heuristic request analyzer, extraction & clarification engine' },
-  { id: 'requirements', num: '02', title: 'REQUIREMENTS', short: 'Requirements', color: '#a78bfa', bgHex: '#1f1538', borderHex: '#a78bfa', desc: 'Requirement management board, duplicate & conflict detection' },
-  { id: 'client', num: '03', title: 'CLIENT ZONE', short: 'Client Zone', color: '#f59e0b', bgHex: '#2e1d08', borderHex: '#f59e0b', desc: 'Client communication, Q&A triage & response conversion' },
-  { id: 'brief', num: '04', title: 'BRIEF STUDIO', short: 'Brief Studio', color: '#3b82f6', bgHex: '#0d2147', borderHex: '#60a5fa', desc: 'Editable 14-section project brief generator & version history' },
-  { id: 'scope', num: '05', title: 'SCOPE LAB', short: 'Scope Lab', color: '#38bdf8', bgHex: '#0a2436', borderHex: '#38bdf8', desc: 'Scope intelligence, dependencies, creep alerts & SRS outline' },
-  { id: 'tasks', num: '06', title: 'TASK STATION', short: 'Task Station', color: '#34d399', bgHex: '#0a2b20', borderHex: '#34d399', desc: 'Deliverables, Kanban board, subtasks & milestone tracking' },
-  { id: 'export', num: '07', title: 'EXPORT HUB', short: 'Export Hub', color: '#818cf8', bgHex: '#171a42', borderHex: '#818cf8', desc: 'Real Blob downloads for briefs, CSVs, SRS & print-to-PDF' },
-  { id: 'analytics', num: '08', title: 'ANALYTICS', short: 'Analytics', color: '#f472b6', bgHex: '#331227', borderHex: '#f472b6', desc: 'Live KPI intelligence, SVG charts & audit activity log' },
+  { id: 'ai', num: '01', title: 'AI INTELLIGENCE', short: 'AI Analysis', color: '#00f5ff', bgHex: '#063b4d', borderHex: '#67e8f9', desc: 'Heuristic request analyzer, extraction & clarification engine' },
+  { id: 'requirements', num: '02', title: 'REQUIREMENTS', short: 'Requirements', color: '#2eff9b', bgHex: '#07472c', borderHex: '#6ee7b7', desc: 'Requirement management board, duplicate & conflict detection' },
+  { id: 'client', num: '03', title: 'CLIENT ZONE', short: 'Client Zone', color: '#ffd000', bgHex: '#4d3604', borderHex: '#fde047', desc: 'Client communication, Q&A triage & response conversion' },
+  { id: 'brief', num: '04', title: 'BRIEF STUDIO', short: 'Brief Studio', color: '#ff9d00', bgHex: '#4f2804', borderHex: '#fdba74', desc: 'Editable 14-section project brief generator & version history' },
+  { id: 'scope', num: '05', title: 'SCOPE LAB', short: 'Scope Lab', color: '#38bdf8', bgHex: '#07355c', borderHex: '#7dd3fc', desc: 'Scope intelligence, dependencies, creep alerts & SRS outline' },
+  { id: 'tasks', num: '06', title: 'TASK STATION', short: 'Task Station', color: '#facc15', bgHex: '#4a3505', borderHex: '#fef08a', desc: 'Deliverables, Kanban board, subtasks & milestone tracking' },
+  { id: 'export', num: '07', title: 'EXPORT HUB', short: 'Export Hub', color: '#34d399', bgHex: '#084735', borderHex: '#a7f3d0', desc: 'Real Blob downloads for briefs, CSVs, SRS & print-to-PDF' },
+  { id: 'analytics', num: '08', title: 'ANALYTICS', short: 'Analytics', color: '#ff4d6d', bgHex: '#4d0d1d', borderHex: '#fda4af', desc: 'Live KPI intelligence, SVG charts & audit activity log' },
 ];
+
+const THEMES = {
+  midnight: { id: 'midnight', name: 'Midnight Navy', bg: '#030812', accent: '#e2b857', secondary: '#22d3ee', mode: 'dark' },
+  dark: { id: 'dark', name: 'Premium Dark', bg: '#09090b', accent: '#f4d28b', secondary: '#a1a1aa', mode: 'dark' },
+  light: { id: 'light', name: 'Light Minimal', bg: '#f1f5f9', accent: '#0f766e', secondary: '#0284c7', mode: 'light' },
+  teal: { id: 'teal', name: 'Ocean Teal', bg: '#041217', accent: '#2dd4bf', secondary: '#38bdf8', mode: 'dark' },
+  graphite: { id: 'graphite', name: 'Graphite', bg: '#111318', accent: '#cbd5e1', secondary: '#94a3b8', mode: 'dark' },
+  aurora: { id: 'aurora', name: 'Aurora', bg: '#060918', accent: '#a78bfa', secondary: '#2dd4bf', mode: 'dark' },
+};
+
+const SETTINGS_SECTIONS = [
+  { id: 'profile', label: 'My Profile' },
+  { id: 'account', label: 'Account Settings' },
+  { id: 'appearance', label: 'Appearance' },
+  { id: 'notifications', label: 'Notifications' },
+  { id: 'ai-prefs', label: 'AI Preferences' },
+  { id: 'shortcuts', label: 'Shortcuts' },
+  { id: 'archived', label: 'Archived Items' },
+  { id: 'help', label: 'Help & Support' },
+  { id: 'about', label: 'About CLARIVO' },
+];
+
+const DEFAULT_SETTINGS = {
+  profile: { fullName: 'Aarav Sharma', username: 'aarav_pm', email: 'aarav@clarivo.app' },
+  appearance: { themeId: 'midnight', bgColor: '' },
+};
 
 const BRIEF_SECTION_KEYS = [
   'Project Overview', 'Objectives', 'Target Audience', 'User Roles',
@@ -34,7 +52,7 @@ const BRIEF_SECTION_KEYS = [
   'Acceptance Criteria', 'Risks and Assumptions', 'Open Questions',
 ];
 
-const VAGUE_WORDS = ['asap', 'modern', 'fast', 'flexible', 'scalable', 'simple', 'easy', 'intuitive', 'seamless', 'user-friendly', 'robust', 'soon', 'tbd', 'somehow', 'nice', 'clean'];
+const VAGUE_WORDS = ['asap', 'modern', 'fast', 'flexible', 'scalable', 'simple', 'easy', 'intuitive', 'seamless', 'user-friendly', 'robust', 'soon', 'tbd'];
 
 function uid(prefix) {
   return `${prefix}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -48,224 +66,82 @@ function formatTime(iso) {
   try {
     return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   } catch {
-    return iso;
+    return String(iso);
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/* INITIAL SEED DATA & DEFAULT SETTINGS                                       */
-/* -------------------------------------------------------------------------- */
 const INITIAL_STATE = {
-  project: {
-    id: 'PRJ-2027-01',
-    name: 'Aurelia Commerce Portal (Demo)',
-    version: '1.2',
-    updatedAt: nowISO(),
-    clientName: 'Elena Vance',
-    clientEmail: 'elena@aurelia-retail.example',
-    isDemo: true,
-  },
-  rawRequestText: `We need a modern public e-commerce website where anyone can browse our luxury homeware catalog and buy products ASAP. Customers should be able to filter by material, add items to a persistent cart, and checkout with Stripe or Apple Pay. Note: Every visitor must log in to see wholesale prices and complete orders. We also want it to be super fast, scalable, and easy to manage from a simple admin dashboard. Target launch is ideally within 8 weeks, though budget and hosting provider are still TBD.`,
+  project: { id: 'PRJ-2027-01', name: 'Aurelia Commerce Portal (Demo)', version: '1.2', updatedAt: nowISO(), clientName: 'Elena Vance', clientEmail: 'elena@aurelia-retail.example' },
+  rawRequestText: `We need a modern public e-commerce website where anyone can browse our luxury homeware catalog and buy products ASAP. Customers should be able to filter by material, add items to a persistent cart, and checkout with Stripe or Apple Pay. Note: Every visitor must log in to see wholesale prices and complete orders. Target launch is ideally within 8 weeks, though budget and hosting provider are still TBD.`,
   requirements: [
-    { id: 'REQ-001', title: 'Public Product Catalog & Filtering', description: 'Allow visitors to browse homeware products and filter by material, category, and availability.', category: 'Functional', priority: 'Critical', status: 'Confirmed', evidenceSource: '"We need a modern public e-commerce website where anyone can browse our luxury homeware catalog"', scope: 'Included', conflictsWith: ['REQ-003'], createdAt: nowISO() },
-    { id: 'REQ-002', title: 'Shopping Cart & Stripe Checkout', description: 'Persistent shopping cart with secure checkout supporting Stripe credit cards and express wallets.', category: 'Functional', priority: 'Critical', status: 'Confirmed', evidenceSource: '"add items to a persistent cart, and checkout with Stripe or Apple Pay"', scope: 'Included', conflictsWith: [], createdAt: nowISO() },
-    { id: 'REQ-003', title: 'Mandatory Login for Price Visibility', description: 'Require authentication before displaying wholesale pricing and enabling checkout.', category: 'Business', priority: 'High', status: 'Unclear', evidenceSource: '"Every visitor must log in to see wholesale prices and complete orders"', scope: 'Undecided', conflictsWith: ['REQ-001'], createdAt: nowISO() },
-    { id: 'REQ-004', title: 'Admin Inventory Dashboard', description: 'Back-office panel for staff to add/edit products, stock counts, and view orders.', category: 'Functional', priority: 'Medium', status: 'Unclear', evidenceSource: '"easy to manage from a simple admin dashboard"', scope: 'Included', conflictsWith: [], createdAt: nowISO() },
-    { id: 'REQ-005', title: 'Performance & Scalability Targets', description: 'Sub-2s page load time and cloud auto-scaling during seasonal drops.', category: 'Non-functional', priority: 'High', status: 'Unclear', evidenceSource: '"We also want it to be super fast, scalable"', scope: 'Included', conflictsWith: [], createdAt: nowISO() },
-    { id: 'REQ-006', title: 'Hosting Provider & Budget Cap', description: 'Define production cloud infrastructure (AWS/Vercel) and approved project budget.', category: 'Technical', priority: 'Critical', status: 'Missing', evidenceSource: '"budget and hosting provider are still TBD"', scope: 'Undecided', conflictsWith: [], createdAt: nowISO() },
-    { id: 'REQ-007', title: 'Mobile Native iOS/Android Apps', description: 'Dedicated mobile apps outside the responsive web portal.', category: 'Technical', priority: 'Low', status: 'Confirmed', evidenceSource: 'Explicitly deferred to Phase 2 during initial scoping.', scope: 'Excluded', conflictsWith: [], createdAt: nowISO() },
+    { id: 'REQ-001', title: 'Public Product Catalog & Filtering', description: 'Allow visitors to browse homeware products and filter by material.', category: 'Functional', priority: 'Critical', status: 'Confirmed', scope: 'Included' },
+    { id: 'REQ-002', title: 'Shopping Cart & Stripe Checkout', description: 'Persistent cart with Stripe credit cards and express wallets.', category: 'Functional', priority: 'Critical', status: 'Confirmed', scope: 'Included' },
+    { id: 'REQ-003', title: 'Mandatory Login for Price Visibility', description: 'Require authentication before displaying wholesale pricing.', category: 'Business', priority: 'High', status: 'Unclear', scope: 'Undecided' },
+    { id: 'REQ-004', title: 'Admin Inventory Dashboard', description: 'Back-office panel for staff to manage products and stock.', category: 'Functional', priority: 'Medium', status: 'Unclear', scope: 'Included' },
+    { id: 'REQ-005', title: 'Hosting Provider & Budget Cap', description: 'Define production cloud infrastructure and approved budget.', category: 'Technical', priority: 'Critical', status: 'Missing', scope: 'Undecided' },
+    { id: 'REQ-006', title: 'Native iOS/Android Apps', description: 'Deferred to Phase 2.', category: 'Technical', priority: 'Low', status: 'Confirmed', scope: 'Excluded' },
   ],
   questions: [
-    { id: 'Q-001', text: 'Should retail prices be visible publicly while wholesale prices require login, or should ALL prices be hidden behind login?', priority: 'Critical', status: 'Pending', answer: '', sourceReqId: 'REQ-003', createdAt: nowISO() },
-    { id: 'Q-002', text: 'Which cloud hosting provider (e.g., Vercel, AWS, GCP) and approximate monthly infra budget do you prefer?', priority: 'Critical', status: 'Pending', answer: '', sourceReqId: 'REQ-006', createdAt: nowISO() },
-    { id: 'Q-003', text: 'Will the admin dashboard require role-based access (e.g., Super Admin vs. Fulfillment Staff)?', priority: 'Important', status: 'Answered', answer: 'Yes, two roles: Owner (full access) and Warehouse Staff (orders & stock only).', sourceReqId: 'REQ-004', createdAt: nowISO() },
+    { id: 'Q-001', text: 'Should retail prices be visible publicly while wholesale prices require login?', priority: 'Critical', status: 'Pending' },
+    { id: 'Q-002', text: 'Which cloud hosting provider (Vercel, AWS, GCP) do you prefer?', priority: 'Critical', status: 'Pending' },
   ],
   messages: [
-    { id: 'MSG-001', sender: 'Client (Elena Vance)', text: 'We are aiming for an 8-week launch window before our autumn homeware collection drops.', timestamp: nowISO() },
-    { id: 'MSG-002', sender: 'Clarivo PM', text: 'Received! I flagged a conflict between the public catalog requirement and mandatory login for pricing. Added Q-001 for quick sign-off.', timestamp: nowISO() },
+    { id: 'MSG-001', sender: 'Client (Elena Vance)', text: 'We are aiming for an 8-week launch window.', timestamp: nowISO() },
   ],
   briefSections: {
-    'Project Overview': 'Aurelia Commerce Portal is a web-based luxury homeware e-commerce platform enabling browsing, persistent cart, and Stripe/Apple Pay checkout.',
-    'Objectives': 'Launch a high-converting web storefront within 8 weeks with reliable order management and clear pricing governance.',
-    'Target Audience': 'Direct-to-consumer luxury homeware buyers and verified wholesale interior designers.',
-    'User Roles': 'Guest Visitor, Registered Retail Customer, Wholesale Buyer, Owner Admin, Warehouse Staff.',
-    'Functional Requirements': '- REQ-001: Public Product Catalog & Filtering\n- REQ-002: Shopping Cart & Stripe Checkout\n- REQ-004: Admin Inventory Dashboard (TO BE CONFIRMED roles)',
-    'Non-functional Requirements': '- REQ-005: Sub-2s load time & responsive mobile-first layout (thresholds TO BE CONFIRMED).',
-    'Technical Requirements': '- Payment: Stripe + Apple Pay\n- Hosting & Database: TO BE CONFIRMED (see Q-002).',
-    'Scope': 'Included: Catalog, Cart, Stripe Checkout, Admin Dashboard.\nExcluded: Native iOS/Android apps (Phase 2).',
-    'Deliverables': 'Design System, Responsive Web Storefront, Checkout Integration, Admin Panel, QA & Launch Runbook.',
-    'Timeline': 'Target 8-week sprint cycle (milestones pending Q-001 and Q-002 resolution).',
-    'Responsibilities': 'Clarivo Team: Architecture, UI/UX, Dev, QA. Client: Product assets, Stripe keys, UAT sign-off.',
-    'Acceptance Criteria': 'Users can filter catalog, add to cart, complete test Stripe payment, and receive order confirmation.',
-    'Risks and Assumptions': 'Risk: Price gating ambiguity (REQ-003) blocks catalog UI. Assumption: Client supplies high-res catalog CSV.',
-    'Open Questions': '- Q-001: Public vs. gated wholesale pricing?\n- Q-002: Hosting provider and budget cap?',
+    'Project Overview': 'Aurelia Commerce Portal is a web-based luxury homeware e-commerce platform.',
+    'Objectives': 'Launch a high-converting storefront within 8 weeks.',
+    'Scope': 'Included: Catalog, Cart, Checkout. Excluded: Native mobile apps.',
   },
-  briefVersions: [{ id: 'VER-1', label: 'v1.0 — Initial Seed Draft', timestamp: nowISO(), snapshot: null }],
   tasks: [
-    { id: 'TSK-001', reqId: 'REQ-001', title: 'Design & Build Product Catalog Grid', description: 'Responsive catalog cards with material and category filters.', owner: 'Maya R.', priority: 'Critical', dueDate: '2027-01-18', status: 'In Progress', dependencies: [], acceptanceCriteria: 'Filters update grid in <200ms with empty-state handling.', subtasks: [{ id: 'ST-1', text: 'Create filter sidebar UI', done: true }, { id: 'ST-2', text: 'Connect search & material facets', done: false }] },
-    { id: 'TSK-002', reqId: 'REQ-002', title: 'Integrate Stripe & Apple Pay Checkout', description: 'Persistent cart sync with Stripe Checkout session & webhooks.', owner: 'Arjun K.', priority: 'Critical', dueDate: '2027-01-25', status: 'Not Started', dependencies: ['TSK-001'], acceptanceCriteria: 'Test card payments succeed and trigger order receipt.', subtasks: [{ id: 'ST-3', text: 'Configure Stripe test keys', done: false }, { id: 'ST-4', text: 'Verify webhook signature', done: false }] },
-    { id: 'TSK-003', reqId: 'REQ-004', title: 'Admin Order & Inventory Table', description: 'CRUD table for products and stock adjustments.', owner: 'Liam T.', priority: 'Medium', dueDate: '2027-02-02', status: 'Review', dependencies: ['TSK-001'], acceptanceCriteria: 'Owner can add/edit SKU; Warehouse role updates stock only.', subtasks: [{ id: 'ST-5', text: 'Role-gated routes', done: true }, { id: 'ST-6', text: 'Stock adjustment modal', done: true }] },
+    { id: 'TSK-001', title: 'Design & Build Product Catalog Grid', status: 'In Progress' },
+    { id: 'TSK-002', title: 'Integrate Stripe & Apple Pay Checkout', status: 'Not Started' },
+    { id: 'TSK-003', title: 'Admin Order & Inventory Table', status: 'Review' },
   ],
   auditLog: [
-    { id: 'LOG-1', workspace: 'SYSTEM', action: 'Initialized local demo project Aurelia Commerce Portal (PRJ-2027-01)', timestamp: nowISO() },
-    { id: 'LOG-2', workspace: '02 REQUIREMENTS', action: 'Flagged conflict between REQ-001 and REQ-003', timestamp: nowISO() },
-    { id: 'LOG-3', workspace: '03 CLIENT ZONE', action: 'Client answered Q-003 (Admin role permissions)', timestamp: nowISO() },
+    { id: 'LOG-1', workspace: 'SYSTEM', action: 'Initialized Aurelia Commerce Portal (PRJ-2027-01)', timestamp: nowISO() },
   ],
 };
 
-const DEFAULT_SETTINGS = {
-  profile: {
-    fullName: 'Aarav Sharma',
-    username: 'aarav.clarivo',
-    email: 'aarav@clarivo.app',
-    phone: '',
-    bio: 'Product Lead turning ambiguous client requests into crisp, actionable project briefs.',
-    location: 'Lucknow, India',
-    language: 'English',
-    timezone: 'Asia/Kolkata (IST)',
-    role: 'Product Manager',
-    interests: 'AI Scoping, SaaS Architecture, UX Strategy',
-    avatarUrl: '',
-    createdAt: '2026-08-14',
-  },
-  security: {
-    twoFactorEnabled: false,
-    sessions: [
-      { id: 'SES-1', device: 'MacBook Pro • Chrome 131', location: 'Lucknow, IN', lastActive: 'Active now', current: true },
-      { id: 'SES-2', device: 'iPhone 16 • Safari', location: 'Lucknow, IN', lastActive: '2 hours ago', current: false },
-    ],
-  },
-  appearance: {
-    themeId: 'midnight',
-    primaryAccent: '#e2b857',
-    bgColor: '#030812',
-    density: 'Comfortable',
-    fontSize: 'Medium',
-    reduceMotion: false,
-  },
-  notifications: {
-    projectUpdates: true,
-    statusChanges: true,
-    deadlines: true,
-    aiCompleted: true,
-    aiSuggestions: true,
-    securityAlerts: true,
-    inApp: true,
-    email: true,
-    dnd: false,
-    quietStart: '22:00',
-    quietEnd: '07:00',
-    sound: true,
-  },
-  ai: {
-    style: 'Professional',
-    length: 'Balanced',
-    creativity: 40,
-    language: 'English',
-    askClarifying: true,
-    structured: true,
-    highlightMissing: true,
-    detectConflicts: true,
-    instructions: 'Always ground recommendations in explicit client evidence and flag vague timelines.',
-  },
-  archived: [
-    { id: 'ARC-1', name: 'Legacy V1 Discovery Notes', type: 'Archived notes', created: '2026-09-02', archived: '2026-11-18' },
-    { id: 'ARC-2', name: 'Phase 2 Mobile App Draft', type: 'Archived briefs', created: '2026-10-11', archived: '2026-12-04' },
-  ],
-};
+function runHeuristicAnalysis(text) {
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 6);
+  const lower = text.toLowerCase();
+  const objectives = sentences.filter((s) => /\b(need|want|aim|goal|launch|build|create)\b/i.test(s));
+  const features = sentences.filter((s) => /\b(catalog|filter|cart|checkout|stripe|pay|dashboard|admin|login)\b/i.test(s));
+  const vagueHits = [];
+  sentences.forEach((s) => VAGUE_WORDS.forEach((w) => {
+    if (new RegExp(`\\b${w}\\b`, 'i').test(s)) vagueHits.push({ word: w, quote: s });
+  }));
+  const contradictions = [];
+  if (/\b(public|anyone)\b/i.test(lower) && /\b(must log in|mandatory login)\b/i.test(lower)) {
+    contradictions.push({ title: 'Public Access vs. Mandatory Login' });
+  }
+  return { sentenceCount: sentences.length, objectives, features, vagueHits, contradictions };
+}
 
-/* -------------------------------------------------------------------------- */
-/* INLINE SVG ICONS                                                           */
-/* -------------------------------------------------------------------------- */
-const Icon = ({ name, className = 'w-4 h-4' }) => {
+function Icon({ name, className = 'w-4 h-4' }) {
   const paths = {
     arrowLeft: <path d="M19 12H5M12 19l-7-7 7-7" />,
-    check: <path d="M20 6L9 17l-5-5" />,
-    plus: <path d="M12 5v14M5 12h14" />,
-    trash: <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />,
-    edit: <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />,
-    alert: <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" />,
-    download: <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />,
     save: <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2zM17 21v-8H7v8M7 3v5h8" />,
-    sparkles: <path d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z" />,
     chevronDown: <path d="M6 9l6 6 6-6" />,
-    upload: <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" />,
-    send: <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />,
-    refresh: <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />,
-    printer: <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z" />,
     close: <path d="M18 6L6 18M6 6l12 12" />,
-    user: <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" />,
     logout: <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />,
   };
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      {paths[name] || paths.sparkles}
+      {paths[name] || paths.close}
     </svg>
   );
-};
-
-/* -------------------------------------------------------------------------- */
-/* HEURISTIC ANALYZER (01 AI INTELLIGENCE)                                    */
-/* -------------------------------------------------------------------------- */
-function runHeuristicAnalysis(text) {
-  const sentences = text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 6);
-  const lower = text.toLowerCase();
-
-  const objectives = sentences.filter((s) => /\b(need|want|aim|goal|launch|build|create|enable)\b/i.test(s)).slice(0, 4);
-  const features = sentences.filter((s) => /\b(catalog|filter|cart|checkout|stripe|pay|dashboard|admin|login|auth|search|report|export|notification|profile|order)\b/i.test(s));
-  const users = [...new Set((text.match(/\b(customers?|visitors?|buyers?|users?|admins?|staff|wholesale|retail|clients?|owners?|managers?|teams?)\b/gi) || []).map((w) => w.toLowerCase()))];
-  const timelines = sentences.filter((s) => /\b(week|month|day|deadline|launch|quarter|q[1-4]|timeline|asap|by\s+\w+)\b/i.test(s));
-
-  const vagueHits = [];
-  sentences.forEach((s) => {
-    VAGUE_WORDS.forEach((w) => {
-      if (new RegExp(`\\b${w}\\b`, 'i').test(s)) vagueHits.push({ word: w, quote: s });
-    });
-  });
-
-  const contradictions = [];
-  if (/\b(public|anyone|guest)\b/i.test(lower) && /\b(must log in|login required|mandatory login|login to see)\b/i.test(lower)) {
-    contradictions.push({
-      title: 'Public Access vs. Mandatory Login',
-      detail: 'The request mentions both public browsing ("anyone can browse") and mandatory login ("must log in to see"). Clarify which pages or prices are gated.',
-    });
-  }
-  if (/\b(simple|minimal|mvp)\b/i.test(lower) && /\b(dashboard|scalable|multi-role|enterprise|apple pay|stripe)\b/i.test(lower)) {
-    contradictions.push({
-      title: 'Simple Scope vs. Feature Depth',
-      detail: 'Request asks for a "simple" build alongside custom admin dashboards and multi-method checkout.',
-    });
-  }
-
-  const missing = [];
-  if (!/\b(\$|usd|inr|eur|budget|cost)\b/i.test(lower) || /\bbudget.*tbd\b/i.test(lower)) missing.push({ topic: 'Budget & Commercial Cap', question: 'What is the approved budget ceiling or phase-1 spend range?' });
-  if (!/\b(aws|gcp|azure|vercel|netlify|heroku|hosting)\b/i.test(lower) || /\bhosting.*tbd\b/i.test(lower)) missing.push({ topic: 'Hosting & Infrastructure', question: 'Which cloud hosting provider and region should be used?' });
-  if (!/\b(gdpr|pci|hipaa|soc2|security|ssl|encryption)\b/i.test(lower)) missing.push({ topic: 'Security & Compliance', question: 'Are there specific compliance requirements (e.g., GDPR, PCI-DSS)?' });
-  if (!/\b(role|permission|rbac|super admin)\b/i.test(lower)) missing.push({ topic: 'Role-Based Permissions', question: 'Which user roles exist and what can each role access?' });
-
-  return {
-    analyzedAt: nowISO(),
-    sentenceCount: sentences.length,
-    objectives,
-    features,
-    users,
-    timelines,
-    vagueHits,
-    contradictions,
-    missing,
-    confirmedCards: features.slice(0, 3).map((q, i) => ({ title: `Candidate Requirement #${i + 1}`, quote: q, status: 'Confirmed' })),
-    unclearCards: vagueHits.slice(0, 3).map((v) => ({ title: `Vague Term: "${v.word}"`, quote: v.quote, status: 'Unclear' })),
-    missingCards: missing.map((m) => ({ title: m.topic, quote: m.question, status: 'Missing' })),
-  };
 }
 
 /* -------------------------------------------------------------------------- */
 /* 3D SIGNPOST SCENE COMPONENT (Three.js r128)                                */
 /* -------------------------------------------------------------------------- */
-function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, isLightTheme }) {
+function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '#030812', isLightTheme = false }) {
   const containerRef = useRef(null);
   const activeWsRef = useRef(activeWorkspace);
-  const sceneRef = useRef(null);
+  const themeBgRef = useRef(themeBg);
+  const sceneRefs = useRef(null);
   const [threeReady] = useState(true);
   const [hoverInfo, setHoverInfo] = useState(null);
   const hoverPillRef = useRef(null);
@@ -274,13 +150,16 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
     activeWsRef.current = activeWorkspace;
   }, [activeWorkspace]);
 
-  // Dynamically update 3D scene background & fog whenever Appearance theme changes
   useEffect(() => {
-    if (!sceneRef.current) return;
-    const col = new THREEJS.Color(themeBg || '#030812');
-    sceneRef.current.background = col;
-    if (sceneRef.current.fog) sceneRef.current.fog.color.copy(col);
+    themeBgRef.current = themeBg;
+    if (sceneRefs.current) {
+      const { scene, THREE } = sceneRefs.current;
+      scene.background = new THREE.Color(themeBg);
+      if (scene.fog) scene.fog.color.set(themeBg);
+    }
   }, [themeBg]);
+
+
 
   useEffect(() => {
     if (!threeReady || !containerRef.current) return;
@@ -295,96 +174,153 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const initialBg = new THREE.Color(themeBg || '#030812');
-    scene.background = initialBg;
-    scene.fog = new THREE.FogExp2(themeBg || '#030812', 0.028);
-    sceneRef.current = scene;
+    scene.background = new THREE.Color('#040d10');
+    scene.fog = new THREE.FogExp2('#040d10', 0.036);
+    sceneRefs.current = { scene, THREE };
 
-    const camera = new THREE.PerspectiveCamera(44, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(45, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
     camera.position.set(0, 1.35, 11.8);
 
-    scene.add(new THREE.AmbientLight('#e2f1ff', 0.42));
-    const keyLight = new THREE.DirectionalLight('#f4d28b', 1.45);
+    scene.add(new THREE.AmbientLight('#c7f9ff', 0.42));
+    const keyLight = new THREE.DirectionalLight('#f4d28b', 1.5);
     keyLight.position.set(7, 10, 9);
     scene.add(keyLight);
     const tealRim = new THREE.DirectionalLight('#22d3ee', 0.95);
     tealRim.position.set(-9, 5, -7);
     scene.add(tealRim);
-    const goldPoint = new THREE.PointLight('#e2b857', 2.4, 24);
-    goldPoint.position.set(2.5, 2.2, 3.8);
-    scene.add(goldPoint);
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // Central Metallic Pole
-    const poleMat = new THREE.MeshStandardMaterial({ color: '#1b262c', metalness: 0.88, roughness: 0.28 });
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 15, 24), poleMat);
+    // Central pole + gold collars
+    const poleMat = new THREE.MeshStandardMaterial({ color: '#1f2d33', metalness: 0.85, roughness: 0.32 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 15, 24), poleMat);
     pole.position.y = 0.2;
     rootGroup.add(pole);
 
-    // Glowing concentric gold & cyan base rings
-    const baseRingGold = new THREE.Mesh(
-      new THREE.TorusGeometry(1.75, 0.035, 12, 64),
-      new THREE.MeshBasicMaterial({ color: '#e2b857', transparent: true, opacity: 0.72 })
-    );
-    baseRingGold.rotation.x = Math.PI / 2;
-    baseRingGold.position.y = -4.25;
-    rootGroup.add(baseRingGold);
-
-    const baseRingCyan = new THREE.Mesh(
-      new THREE.TorusGeometry(2.75, 0.025, 12, 64),
-      new THREE.MeshBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0.42 })
-    );
-    baseRingCyan.rotation.x = Math.PI / 2;
-    baseRingCyan.position.y = -4.25;
-    rootGroup.add(baseRingCyan);
-
-    // Decorative gold rings on pole
     for (let y = -3.6; y <= 4.2; y += 1.05) {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.18, 0.026, 10, 28),
-        new THREE.MeshStandardMaterial({ color: '#e2b857', metalness: 0.92, roughness: 0.2 })
+        new THREE.TorusGeometry(0.17, 0.025, 10, 28),
+        new THREE.MeshStandardMaterial({ color: '#e2b857', metalness: 0.9, roughness: 0.22 })
       );
       ring.rotation.x = Math.PI / 2;
       ring.position.y = y;
       rootGroup.add(ring);
     }
 
+    // Concentric base rings
+    const baseGold = new THREE.Mesh(
+      new THREE.RingGeometry(2.1, 2.22, 64),
+      new THREE.MeshBasicMaterial({ color: '#e2b857', side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+    );
+    baseGold.rotation.x = -Math.PI / 2;
+    baseGold.position.y = -4.2;
+    rootGroup.add(baseGold);
+
+    const baseCyan = new THREE.Mesh(
+      new THREE.RingGeometry(3.2, 3.29, 64),
+      new THREE.MeshBasicMaterial({ color: '#22d3ee', side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+    );
+    baseCyan.rotation.x = -Math.PI / 2;
+    baseCyan.position.y = -4.22;
+    rootGroup.add(baseCyan);
+
+    // Pointed arrow board geometry
+    const makeArrowGeometry = (dir = 1) => {
+      const w = 1.65;
+      const tip = 0.52;
+      const h = 0.38;
+      const shape = new THREE.Shape();
+      if (dir >= 0) {
+        shape.moveTo(-w, -h);
+        shape.lineTo(w, -h);
+        shape.lineTo(w + tip, 0);
+        shape.lineTo(w, h);
+        shape.lineTo(-w, h);
+      } else {
+        shape.moveTo(w, -h);
+        shape.lineTo(-w, -h);
+        shape.lineTo(-w - tip, 0);
+        shape.lineTo(-w, h);
+        shape.lineTo(w, h);
+      }
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
+      geo.center();
+      return geo;
+    };
+
     const makeBoardTex = (ws) => {
       const c = document.createElement('canvas');
-      c.width = 1024;
-      c.height = 240;
+      c.width = 1280;
+      c.height = 280;
       const ctx = c.getContext('2d');
 
+      // Deep dark-tinted board base with subtle workspace gradient
       const bgGrad = ctx.createLinearGradient(0, 0, c.width, c.height);
       bgGrad.addColorStop(0, ws.bgHex);
-      bgGrad.addColorStop(1, '#050912');
+      bgGrad.addColorStop(0.55, '#07161c');
+      bgGrad.addColorStop(1, '#040d10');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, c.width, c.height);
 
-      ctx.strokeStyle = ws.borderHex;
-      ctx.lineWidth = 10;
-      ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
+      // Subtle glass sheen
+      const sheen = ctx.createLinearGradient(0, 0, c.width, 0);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.08)');
+      sheen.addColorStop(0.5, 'rgba(255,255,255,0.01)');
+      sheen.addColorStop(1, 'rgba(255,255,255,0.06)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, c.width, c.height);
 
-      // Rounded number badge
-      ctx.fillStyle = ws.borderHex;
-      ctx.fillRect(36, 44, 128, c.height - 88);
-      ctx.fillStyle = '#040d10';
-      ctx.font = '700 62px "JetBrains Mono", monospace';
+      // Clean double-framed electric border
+      ctx.save();
+      ctx.strokeStyle = ws.color;
+      ctx.lineWidth = 8;
+      ctx.shadowColor = ws.color;
+      ctx.shadowBlur = 26;
+      ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur = 12;
+      ctx.strokeRect(30, 30, c.width - 60, c.height - 60);
+      ctx.restore();
+
+      // Crisp number badge
+      ctx.save();
+      ctx.fillStyle = ws.bgHex;
+      ctx.strokeStyle = ws.borderHex;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = ws.color;
+      ctx.shadowBlur = 18;
+      ctx.fillRect(52, 52, 168, c.height - 104);
+      ctx.strokeRect(52, 52, 168, c.height - 104);
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 84px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(ws.num, 100, c.height / 2 + 2);
+      ctx.shadowColor = ws.color;
+      ctx.shadowBlur = 16;
+      ctx.fillText(ws.num, 136, c.height / 2 + 3);
+      ctx.shadowBlur = 0;
 
-      // Pure white centered title & subtitle
+      // Pure white clean title & description
+      ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 62px "Space Grotesk", "Inter", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(ws.title, 580, 96);
+      ctx.shadowColor = ws.color;
+      ctx.shadowBlur = 22;
+      ctx.font = '700 72px "Space Grotesk", sans-serif';
+      ctx.fillText(ws.title, 256, 110);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.86)';
-      ctx.font = '500 28px "Inter", sans-serif';
-      ctx.fillText(ws.desc.slice(0, 46), 580, 158);
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '500 32px "Inter", sans-serif';
+      ctx.fillText(ws.desc, 256, 186);
+      ctx.shadowBlur = 0;
 
       const tex = new THREE.CanvasTexture(c);
       tex.anisotropy = 8;
@@ -393,9 +329,9 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
 
     const boards = [];
     WORKSPACES.forEach((ws, idx) => {
-      const yPos = 3.2 - idx * 0.92;
+      const yPos = 3.2 - idx * 0.96;
       const angle = idx * 0.78 - 0.35;
-      const offset = idx % 2 === 0 ? 1.65 : -1.65;
+      const offset = idx % 2 === 0 ? 1.88 : -1.88;
 
       const boardGroup = new THREE.Group();
       boardGroup.position.set(0, yPos, 0);
@@ -404,58 +340,80 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
       const tex = makeBoardTex(ws);
       const faceMat = new THREE.MeshStandardMaterial({
         map: tex,
-        emissive: ws.color,
+        emissive: '#ffffff',
         emissiveMap: tex,
-        emissiveIntensity: 0.3,
-        roughness: 0.22,
-        metalness: 0.45,
+        emissiveIntensity: 0.78,
+        roughness: 0.16,
+        metalness: 0.22,
       });
-      const sideMat = new THREE.MeshStandardMaterial({ color: ws.bgHex, emissive: ws.color, emissiveIntensity: 0.18, metalness: 0.7, roughness: 0.3 });
+      const sideMat = new THREE.MeshStandardMaterial({
+        color: ws.bgHex,
+        emissive: ws.color,
+        emissiveIntensity: 0.55,
+        metalness: 0.7,
+        roughness: 0.22,
+      });
 
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(3.65, 0.78, 0.12), [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]);
+      // Slightly larger, cleaner 3D signboard
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(4.25, 0.92, 0.13), [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]);
       mesh.position.x = offset;
-      mesh.userData = { workspace: ws };
+      mesh.userData = { workspace: ws, baseY: yPos, baseRotY: angle, phase: idx * 0.85 };
       boardGroup.add(mesh);
 
-      // Electric pulse border (inner arc + outer glow) around each signboard
-      const bw = 1.88, bh = 0.43, segs = 12;
-      const basePts = [];
-      const pushEdge = (x1, y1, x2, y2) => {
-        for (let i = 0; i < segs; i++) {
-          const u = i / segs;
-          basePts.push([x1 + (x2 - x1) * u, y1 + (y2 - y1) * u]);
-        }
-      };
-      pushEdge(-bw, -bh, bw, -bh);
-      pushEdge(bw, -bh, bw, bh);
-      pushEdge(bw, bh, -bw, bh);
-      pushEdge(-bw, bh, -bw, -bh);
-      const arcPos = new Float32Array((basePts.length + 1) * 3);
-      const arcGeo = new THREE.BufferGeometry();
-      arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
-      const arcMat = new THREE.LineBasicMaterial({ color: '#e0f7ff', transparent: true, opacity: 0.75 });
-      const arcLine = new THREE.Line(arcGeo, arcMat);
-      arcLine.position.z = 0.068;
-      mesh.add(arcLine);
+      // Subtle glowing outer neon frame
+      const neonFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(4.36, 1.02, 0.04),
+        new THREE.MeshBasicMaterial({ color: ws.color, transparent: true, opacity: 0.42 })
+      );
+      neonFrame.position.set(offset, 0, -0.02);
+      boardGroup.add(neonFrame);
 
-      const glowPos = new Float32Array((basePts.length + 1) * 3);
-      const glowGeo = new THREE.BufferGeometry();
-      glowGeo.setAttribute('position', new THREE.BufferAttribute(glowPos, 3));
-      const glowMat = new THREE.LineBasicMaterial({ color: ws.color, transparent: true, opacity: 0.48 });
-      const glowLine = new THREE.Line(glowGeo, glowMat);
-      glowLine.position.z = 0.064;
-      mesh.add(glowLine);
-
-      mesh.userData.electric = { basePts, arcGeo, arcMat, glowGeo, glowMat, seed: idx * 1.73 };
-
-      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.14), poleMat);
-      bracket.position.x = offset > 0 ? 0.15 : -0.15;
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.15), poleMat);
+      bracket.position.x = offset > 0 ? 0.16 : -0.16;
       boardGroup.add(bracket);
 
       rootGroup.add(boardGroup);
       boards.push(mesh);
+
+      // Clean electric border around all four sides
+      const bw = 2.15;
+      const bh = 0.48;
+      const segs = 20;
+      const basePts = [];
+      for (let i = 0; i <= segs; i++) {
+        basePts.push(new THREE.Vector3(-bw + (2 * bw * i) / segs, bh, 0.078));
+      }
+      for (let i = 1; i <= segs; i++) {
+        basePts.push(new THREE.Vector3(bw, bh - (2 * bh * i) / segs, 0.078));
+      }
+      for (let i = 1; i <= segs; i++) {
+        basePts.push(new THREE.Vector3(bw - (2 * bw * i) / segs, -bh, 0.078));
+      }
+      for (let i = 1; i <= segs; i++) {
+        basePts.push(new THREE.Vector3(-bw, -bh + (2 * bh * i) / segs, 0.078));
+      }
+      const pulseGeo = new THREE.BufferGeometry().setFromPoints(basePts.map((p) => p.clone()));
+      const pulseMat = new THREE.LineBasicMaterial({
+        color: ws.borderHex,
+        transparent: true,
+        opacity: 0.96,
+      });
+      const pulseLine = new THREE.Line(pulseGeo, pulseMat);
+      pulseLine.position.x = offset;
+      boardGroup.add(pulseLine);
+
+      // Traveling electric spark node along the perimeter
+      const sparkGeo = new THREE.SphereGeometry(0.055, 10, 10);
+      const sparkMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+      const sparkMesh = new THREE.Mesh(sparkGeo, sparkMat);
+      sparkMesh.position.copy(basePts[0]);
+      sparkMesh.position.x += offset;
+      boardGroup.add(sparkMesh);
+
+      mesh.userData.pulse = { line: pulseLine, basePts, neonFrame, spark: sparkMesh, offset };
     });
 
+    // Ambient dust particles
     const pCount = 220;
     const pGeo = new THREE.BufferGeometry();
     const pPos = new Float32Array(pCount * 3);
@@ -468,8 +426,12 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
     const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: '#e2b857', size: 0.055, transparent: true, opacity: 0.45 }));
     scene.add(dust);
 
-    let isDragging = false, prevX = 0, prevY = 0;
-    let targetRotY = 0, targetCamY = 1.35, targetDist = 11.8;
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+    let targetRotY = 0;
+    let targetCamY = 1.35;
+    let targetDist = 11.8;
     let hoveredMesh = null;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -477,22 +439,29 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
 
     const onPointerDown = (e) => {
       if (e.target !== renderer.domElement) return;
-      isDragging = true; prevX = e.clientX; prevY = e.clientY;
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
     };
+
     const onPointerMove = (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
       if (hoverPillRef.current) {
         hoverPillRef.current.style.left = `${e.clientX}px`;
         hoverPillRef.current.style.top = `${e.clientY}px`;
       }
+
       if (isDragging) {
         targetRotY += (e.clientX - prevX) * 0.008;
         targetCamY = Math.max(-2.6, Math.min(4.6, targetCamY + (e.clientY - prevY) * 0.012));
-        prevX = e.clientX; prevY = e.clientY;
+        prevX = e.clientX;
+        prevY = e.clientY;
         return;
       }
+
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(boards, false);
       if (hits.length > 0) {
@@ -505,15 +474,18 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
         renderer.domElement.style.cursor = 'grab';
       }
     };
+
     const onPointerUp = () => { isDragging = false; };
     const onClick = (e) => {
       if (e.target !== renderer.domElement) return;
-      if (hoveredMesh?.userData?.workspace) onOpenWorkspace(hoveredMesh.userData.workspace.id);
+      if (hoveredMesh && hoveredMesh.userData?.workspace) {
+        onOpenWorkspace(hoveredMesh.userData.workspace.id);
+      }
     };
     const onWheel = (e) => {
       if (e.target !== renderer.domElement) return;
       targetDist = Math.max(7.2, Math.min(16.5, targetDist + e.deltaY * 0.006));
-      targetRotY += e.deltaY * 0.001;
+      targetRotY += e.deltaY * 0.0012;
     };
     const onResize = () => {
       const w = el.clientWidth || window.innerWidth;
@@ -535,78 +507,85 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
-      const damp = 1 - Math.exp(-8 * dt);
+      const t = clock.getElapsedTime();
       const currentActiveId = activeWsRef.current;
       const isDesktop = window.innerWidth >= 1024;
 
-      if (!isDragging && !hoveredMesh) targetRotY += (currentActiveId ? 0.05 : 0.13) * dt;
+      if (!isDragging && !hoveredMesh) {
+        targetRotY += currentActiveId ? 0.0008 : 0.002;
+      }
 
       const desiredGroupX = currentActiveId ? (isDesktop ? -3.8 : 0) : 0;
-      rootGroup.position.x += (desiredGroupX - rootGroup.position.x) * damp;
-      rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * damp;
-      camera.position.y += (targetCamY - camera.position.y) * damp;
+      rootGroup.position.x += (desiredGroupX - rootGroup.position.x) * 0.06;
+      rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.06;
+      camera.position.y += (targetCamY - camera.position.y) * 0.06;
       const desiredDist = currentActiveId ? (isDesktop ? 13.0 : 12.6) : targetDist;
-      camera.position.z += (desiredDist - camera.position.z) * damp;
+      camera.position.z += (desiredDist - camera.position.z) * 0.06;
       camera.lookAt(currentActiveId && isDesktop ? -1.4 : 0, 0.2, 0);
 
       dust.rotation.y = t * 0.015;
-      baseRingGold.rotation.z = t * 0.25;
-      baseRingCyan.rotation.z = -t * 0.18;
+      baseGold.rotation.z = t * 0.15;
+      baseCyan.rotation.z = -t * 0.12;
 
-      boards.forEach((b) => {
+      boards.forEach((b, idx) => {
         const isActive = b.userData?.workspace?.id === currentActiveId;
         const isHovered = b === hoveredMesh;
-        const s = isActive ? 1.16 : isHovered ? 1.32 : 1.0;
+        const s = isActive ? 1.14 : isHovered ? 1.22 : 1.0 + Math.sin(t * 2.2 + idx * 0.7) * 0.02;
         scaleVec.set(s, s, s);
-        b.scale.lerp(scaleVec, damp);
+        b.scale.lerp(scaleVec, 0.14);
 
-        const desiredZ = isActive ? 0.55 : isHovered ? 0.85 : 0;
-        b.position.z += (desiredZ - b.position.z) * damp;
-
-        if (isActive) {
-          b.material[4].emissive.set('#e2b857');
-          b.material[4].emissiveIntensity = 0.72 + Math.sin(t * 2.6) * 0.12;
-        } else {
-          b.material[4].emissive.set(b.userData.workspace.color);
-          b.material[4].emissiveIntensity = isHovered ? 0.65 : 0.28;
+        // Subtle animated vertical float & micro-tilt on boards
+        const parent = b.parent;
+        if (parent && b.userData?.baseY !== undefined) {
+          const floatOffset = Math.sin(t * 1.8 + (b.userData.phase || idx)) * (isHovered ? 0.09 : 0.04);
+          parent.position.y += (b.userData.baseY + floatOffset - parent.position.y) * 0.12;
+          const hoverTilt = isHovered ? Math.sin(t * 4.5) * 0.05 : 0;
+          parent.rotation.y += (b.userData.baseRotY + hoverTilt - parent.rotation.y) * 0.12;
         }
 
-        // Update animated electric pulse arcs around each signboard
-        const elData = b.userData.electric;
-        if (elData) {
-          const { basePts, arcGeo, arcMat, glowGeo, glowMat, seed } = elData;
-          const speed = isHovered ? 18 : isActive ? 11 : 6.5;
-          const amp = isHovered ? 0.055 : isActive ? 0.036 : 0.022;
-          const aArr = arcGeo.attributes.position.array;
-          const gArr = glowGeo.attributes.position.array;
-
-          for (let i = 0; i < basePts.length; i++) {
-            const [bx, by] = basePts[i];
-            const wave =
-              Math.sin(t * speed + i * 0.9 + seed) * 0.55 +
-              Math.sin(t * (speed * 1.9) - i * 1.7 + seed * 2.1) * 0.45;
-            const jx = (Math.abs(by) > 0.4 ? wave * 0.35 : wave) * amp;
-            const jy = (Math.abs(bx) > 1.8 ? wave * 0.35 : wave) * amp;
-            const o = i * 3;
-            aArr[o] = bx + jx;
-            aArr[o + 1] = by + jy;
-            aArr[o + 2] = 0;
-            gArr[o] = bx + jx * 1.6;
-            gArr[o + 1] = by + jy * 1.6;
-            gArr[o + 2] = 0;
+        const mat = b.material[4] || b.material[0];
+        if (mat) {
+          if (isActive) {
+            mat.emissive.set('#ffffff');
+            mat.emissiveIntensity = 1.15 + Math.sin(t * 3.4) * 0.2;
+          } else {
+            mat.emissive.set('#e6fbff');
+            mat.emissiveIntensity = isHovered ? 1.12 : 0.72 + Math.sin(t * 2.4 + idx) * 0.14;
           }
-          const last = basePts.length * 3;
-          aArr[last] = aArr[0]; aArr[last + 1] = aArr[1]; aArr[last + 2] = 0;
-          gArr[last] = gArr[0]; gArr[last + 1] = gArr[1]; gArr[last + 2] = 0;
-          arcGeo.attributes.position.needsUpdate = true;
-          glowGeo.attributes.position.needsUpdate = true;
+        }
 
-          const pulse = 0.5 + 0.5 * Math.sin(t * (isHovered ? 14 : 4.5) + seed);
-          arcMat.opacity = isHovered ? 0.98 : isActive ? 0.85 : 0.42 + pulse * 0.32;
-          glowMat.opacity = isHovered ? 0.92 : isActive ? 0.68 : 0.28 + pulse * 0.24;
-          glowMat.color.set(isActive ? '#e2b857' : b.userData.workspace.color);
+        // Electric pulse jitter along border + neon frame glow
+        const pulse = b.userData.pulse;
+        if (pulse?.neonFrame?.material) {
+          pulse.neonFrame.material.opacity = isHovered || isActive ? 0.85 : 0.36 + Math.sin(t * 3.0 + idx) * 0.12;
+        }
+        if (pulse?.line?.geometry) {
+          const posAttr = pulse.line.geometry.attributes.position;
+          const amp = isHovered || isActive ? 0.042 : 0.012;
+          const speed = isHovered || isActive ? 16 : 6;
+          for (let i = 0; i < posAttr.count; i++) {
+            const bp = pulse.basePts[i];
+            const jitter = Math.sin(t * speed + i * 1.65 + idx) * amp;
+            posAttr.setXYZ(i, bp.x + jitter * 0.35, bp.y + jitter, bp.z);
+          }
+          posAttr.needsUpdate = true;
+          pulse.line.material.opacity = isHovered || isActive ? 1.0 : 0.82;
+        }
+        if (pulse?.spark && pulse?.basePts?.length) {
+          const totalPts = pulse.basePts.length;
+          const travel = ((t * (isHovered || isActive ? 28 : 11) + idx * 9) % totalPts);
+          const i0 = Math.floor(travel) % totalPts;
+          const i1 = (i0 + 1) % totalPts;
+          const frac = travel - Math.floor(travel);
+          const p0 = pulse.basePts[i0];
+          const p1 = pulse.basePts[i1];
+          pulse.spark.position.set(
+            pulse.offset + p0.x + (p1.x - p0.x) * frac,
+            p0.y + (p1.y - p0.y) * frac,
+            p0.z + (p1.z - p0.z) * frac
+          );
+          const sSpark = isHovered || isActive ? 1.45 : 0.95;
+          pulse.spark.scale.set(sSpark, sSpark, sSpark);
         }
       });
 
@@ -629,10 +608,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
 
   return (
     <div className="relative w-full h-full">
-      <div
-        ref={containerRef}
-        className={`w-full h-full transition-opacity duration-500 ${activeWorkspace ? 'opacity-85 lg:opacity-100 pointer-events-auto' : 'opacity-100'}`}
-      />
+      <div ref={containerRef} className="w-full h-full" />
 
       {!activeWorkspace && hoverInfo && (
         <div
@@ -648,17 +624,13 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
       {!activeWorkspace && (
         <div className="fixed bottom-6 left-5 sm:bottom-8 sm:left-8 z-20 max-w-sm pointer-events-none">
           <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#e2b857] mb-2">
-            {projectName} • 8 Interactive Zones
+            {projectName} • 8 Interactive Workspaces
           </div>
-          <h1
-            className={`text-4xl sm:text-5xl font-bold leading-[0.98] ${isLightTheme ? 'text-slate-900' : 'text-[#f4f0e8]'}`}
-            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-          >
-            Explore the<br />
-            <span className={isLightTheme ? 'text-teal-600' : 'text-[#34d399]'}>8 Zones</span>
+          <h1 className="text-4xl sm:text-5xl font-bold text-[#f4f0e8] leading-[0.95]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+            Read the<br />Signs
           </h1>
-          <p className={`text-xs sm:text-sm mt-3 leading-relaxed ${isLightTheme ? 'text-slate-700' : 'text-slate-300/85'}`}>
-            Drag to orbit, scroll to zoom, and click any 3D signboard to open the project intelligence workspace.
+          <p className="text-xs sm:text-sm text-slate-300/80 mt-3 leading-relaxed">
+            Drag to orbit, scroll to zoom, and click any 3D signboard to launch its live project intelligence workspace.
           </p>
         </div>
       )}
@@ -666,404 +638,627 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg, is
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* PROFILE & SETTINGS MODAL (10 Dedicated Sections)                           */
-/* -------------------------------------------------------------------------- */
-const SETTINGS_SECTIONS = [
-  { id: 'profile', label: 'My Profile' },
-  { id: 'account', label: 'Account Settings' },
-  { id: 'appearance', label: 'Appearance' },
-  { id: 'notifications', label: 'Notifications' },
-  { id: 'ai', label: 'AI Preferences' },
-  { id: 'shortcuts', label: 'Shortcuts' },
-  { id: 'archived', label: 'Archived Items' },
-  { id: 'help', label: 'Help & Support' },
-  { id: 'about', label: 'About CLARIVO' },
-];
-
 function ProfileSettingsModal({ section, setSection, settings, setSettings, onClose, showToast, onRequestLogout }) {
   const activeTheme = THEMES[settings.appearance.themeId] || THEMES.midnight;
-  const isLight = activeTheme.mode === 'light';
-  const [profileDraft, setProfileDraft] = useState(settings.profile);
-  const [pwd, setPwd] = useState({ current: '', next: '', confirm: '' });
-  const [ticket, setTicket] = useState({ subject: '', category: 'Bug', desc: '' });
-  const [ticketSent, setTicketSent] = useState(false);
-
-  const applyTheme = (tId) => {
-    const t = THEMES[tId];
-    if (!t) return;
-    setSettings((p) => ({
-      ...p,
-      appearance: { ...p.appearance, themeId: tId, bgColor: t.bg, primaryAccent: t.accent },
-    }));
-    showToast(`Applied ${t.name} theme`);
-  };
-
-  const saveProfile = (e) => {
-    e.preventDefault();
-    if (!profileDraft.email.includes('@') || !profileDraft.username.trim()) {
-      showToast('Please enter a valid username and email.', 'error');
-      return;
-    }
-    setSettings((p) => ({ ...p, profile: profileDraft }));
-    showToast('Profile saved successfully');
-  };
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-4xl h-[80vh] rounded-3xl border shadow-2xl overflow-hidden flex flex-col md:flex-row ${
-          isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-[#07161b]/95 border-white/15 text-slate-100'
-        }`}
+        className="w-full max-w-3xl max-h-[84vh] rounded-3xl border border-white/15 bg-[#07161b] text-slate-100 shadow-2xl overflow-hidden flex flex-col"
       >
-        {/* Left Settings Nav */}
-        <aside className={`w-full md:w-56 p-3 border-b md:border-b-0 md:border-r shrink-0 overflow-y-auto ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-black/25 border-white/10'}`}>
-          <div className="flex items-center justify-between px-2 py-2 mb-2">
-            <span className="text-xs font-mono uppercase tracking-wider opacity-70">Settings</span>
-            <button onClick={onClose} className="md:hidden p-1 opacity-70 hover:opacity-100"><Icon name="close" /></button>
-          </div>
-          <div className="flex md:flex-col gap-1 overflow-x-auto">
+        <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+          <div className="font-bold text-sm tracking-wide">Profile &amp; Settings</div>
+          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-white/10"><Icon name="close" className="w-4 h-4" /></button>
+        </div>
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+          <aside className="w-44 sm:w-52 border-r border-white/10 p-2.5 space-y-1 overflow-y-auto shrink-0">
             {SETTINGS_SECTIONS.map((s) => (
               <button
                 key={s.id}
                 onClick={() => setSection(s.id)}
-                className={`text-left px-3 py-2 rounded-xl text-xs whitespace-nowrap transition ${
-                  section === s.id
-                    ? 'font-semibold'
-                    : isLight ? 'hover:bg-slate-200/70 text-slate-700' : 'hover:bg-white/10 text-slate-300'
-                }`}
-                style={section === s.id ? { backgroundColor: `${activeTheme.accent}26`, color: activeTheme.accent } : undefined}
+                className={`w-full text-left px-3 py-2 rounded-xl text-xs transition ${section === s.id ? 'bg-white/15 text-white font-semibold' : 'text-slate-300 hover:bg-white/5'}`}
               >
                 {s.label}
               </button>
             ))}
             <button
               onClick={onRequestLogout}
-              className="text-left px-3 py-2 rounded-xl text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 mt-2"
+              className="w-full text-left px-3 py-2 rounded-xl text-xs text-rose-400 hover:bg-rose-500/10 mt-2"
             >
-              <Icon name="logout" className="w-3.5 h-3.5" />
-              <span>Log Out</span>
+              Log Out
             </button>
-          </div>
-        </aside>
-
-        {/* Right Panel */}
-        <main className="flex-1 p-5 sm:p-6 overflow-y-auto">
-          <div className="flex items-center justify-between pb-4 mb-5 border-b border-current/10">
-            <h2 className="text-lg font-bold">{SETTINGS_SECTIONS.find((x) => x.id === section)?.label}</h2>
-            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-white/10 transition" aria-label="Close settings">
-              <Icon name="close" />
-            </button>
-          </div>
-
-          {section === 'profile' && (
-            <form onSubmit={saveProfile} className="space-y-4 text-xs">
-              <div className="grid sm:grid-cols-2 gap-3">
-                <label className="space-y-1">
-                  <span className="opacity-70">Full Name</span>
-                  <input value={profileDraft.fullName} onChange={(e) => setProfileDraft({ ...profileDraft, fullName: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                </label>
-                <label className="space-y-1">
-                  <span className="opacity-70">Username</span>
-                  <input value={profileDraft.username} onChange={(e) => setProfileDraft({ ...profileDraft, username: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                </label>
-                <label className="space-y-1">
-                  <span className="opacity-70">Email</span>
-                  <input value={profileDraft.email} onChange={(e) => setProfileDraft({ ...profileDraft, email: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                </label>
-                <label className="space-y-1">
-                  <span className="opacity-70">Role</span>
-                  <input value={profileDraft.role} onChange={(e) => setProfileDraft({ ...profileDraft, role: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                </label>
-                <label className="space-y-1">
-                  <span className="opacity-70">Location</span>
-                  <input value={profileDraft.location} onChange={(e) => setProfileDraft({ ...profileDraft, location: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                </label>
-                <label className="space-y-1">
-                  <span className="opacity-70">Time Zone</span>
-                  <input value={profileDraft.timezone} onChange={(e) => setProfileDraft({ ...profileDraft, timezone: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                </label>
-              </div>
-              <label className="space-y-1 block">
-                <span className="opacity-70">Bio</span>
-                <textarea rows={3} value={profileDraft.bio} onChange={(e) => setProfileDraft({ ...profileDraft, bio: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-              </label>
-              <div className="flex gap-2 pt-2">
-                <button type="submit" className="px-4 py-2 rounded-xl font-semibold text-[#040d10]" style={{ backgroundColor: activeTheme.accent }}>Save Changes</button>
-                <button type="button" onClick={() => setProfileDraft(settings.profile)} className="px-4 py-2 rounded-xl border border-current/20">Cancel</button>
-              </div>
-            </form>
-          )}
-
-          {section === 'appearance' && (
-            <div className="space-y-5">
-              <p className="text-xs opacity-75">Select a theme to apply it immediately across the 3D signpost and all workspaces.</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {Object.values(THEMES).map((t) => {
-                  const selected = settings.appearance.themeId === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      onClick={() => applyTheme(t.id)}
-                      className={`p-3 rounded-2xl border text-left transition ${selected ? 'ring-2' : 'border-current/15 hover:opacity-90'}`}
-                      style={{
-                        backgroundColor: t.bg,
-                        color: t.mode === 'light' ? '#0f172a' : '#f8fafc',
-                        borderColor: selected ? t.accent : undefined,
-                      }}
-                    >
-                      <div className="flex items-center gap-1.5 mb-3">
-                        <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: t.accent }} />
-                        <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: t.secondary }} />
-                      </div>
-                      <div className="text-xs font-semibold">{t.name}</div>
-                      <div className="text-[10px] font-mono opacity-65 capitalize">{t.mode} mode</div>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="flex items-center justify-between pt-3 border-t border-current/10 text-xs">
-                <span>Font Size</span>
-                <select
-                  value={settings.appearance.fontSize}
-                  onChange={(e) => setSettings((p) => ({ ...p, appearance: { ...p.appearance, fontSize: e.target.value } }))}
-                  className="px-3 py-1.5 rounded-xl bg-black/20 border border-current/15"
-                >
-                  <option>Small</option><option>Medium</option><option>Large</option>
-                </select>
-              </div>
-              <button onClick={() => applyTheme('midnight')} className="px-4 py-2 rounded-xl border border-current/20 text-xs">
-                Reset to Default
-              </button>
-            </div>
-          )}
-
-          {section === 'account' && (
-            <div className="space-y-5 text-xs">
-              <div className="space-y-2.5 p-4 rounded-2xl border border-current/10">
-                <h3 className="font-semibold">Change Password</h3>
-                <input type="password" placeholder="Current password" value={pwd.current} onChange={(e) => setPwd({ ...pwd, current: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                <input type="password" placeholder="New password" value={pwd.next} onChange={(e) => setPwd({ ...pwd, next: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                <input type="password" placeholder="Confirm new password" value={pwd.confirm} onChange={(e) => setPwd({ ...pwd, confirm: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                <button
-                  onClick={() => {
-                    if (!pwd.next || pwd.next !== pwd.confirm) return showToast('Passwords do not match', 'error');
-                    setPwd({ current: '', next: '', confirm: '' });
-                    showToast('Password updated locally');
-                  }}
-                  className="px-4 py-2 rounded-xl font-semibold text-[#040d10]"
-                  style={{ backgroundColor: activeTheme.accent }}
-                >
-                  Update Password
-                </button>
-              </div>
-              <div className="p-4 rounded-2xl border border-current/10 flex items-center justify-between">
-                <div>
-                  <div className="font-semibold">Two-Factor Authentication (2FA)</div>
-                  <div className="opacity-70">{settings.security.twoFactorEnabled ? 'Enabled (TOTP)' : 'Not enabled'}</div>
-                </div>
-                <button
-                  onClick={() => {
-                    setSettings((p) => ({ ...p, security: { ...p.security, twoFactorEnabled: !p.security.twoFactorEnabled } }));
-                    showToast('2FA preference updated');
-                  }}
-                  className="px-3.5 py-1.5 rounded-xl border border-current/20"
-                >
-                  {settings.security.twoFactorEnabled ? 'Disable' : 'Enable'}
-                </button>
-              </div>
-              <div className="space-y-2">
-                <div className="font-semibold">Active Sessions</div>
-                {settings.security.sessions.map((s) => (
-                  <div key={s.id} className="p-3 rounded-xl border border-current/10 flex items-center justify-between">                    <div>
-                      <div className="font-medium">{s.device}</div>
-                      <div className="opacity-65">{s.location} • {s.lastActive}</div>
-                    </div>
-                    {!s.current && (
-                      <button
-                        onClick={() => setSettings((p) => ({ ...p, security: { ...p.security, sessions: p.security.sessions.filter((x) => x.id !== s.id) } }))}
-                        className="text-rose-400 hover:underline"
-                      >
-                        Sign out
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {section === 'notifications' && (
-            <div className="space-y-3 text-xs">
-              {[
-                ['projectUpdates', 'Project updates'],
-                ['statusChanges', 'Project status changes'],
-                ['deadlines', 'Deadline reminders'],
-                ['aiCompleted', 'AI processing completed'],
-                ['aiSuggestions', 'AI suggestions available'],
-                ['securityAlerts', 'Security notifications'],
-                ['dnd', 'Do Not Disturb mode'],
-              ].map(([key, label]) => (
-                <label key={key} className="flex items-center justify-between p-3 rounded-xl border border-current/10 cursor-pointer">
-                  <span>{label}</span>
+          </aside>
+          <div className="flex-1 p-5 overflow-y-auto text-xs space-y-4">
+            {section === 'profile' && (
+              <div className="space-y-3">
+                <h3 className="text-base font-bold text-white">My Profile</h3>
+                <label className="block space-y-1">
+                  <span className="text-slate-400">Full Name</span>
                   <input
-                    type="checkbox"
-                    checked={Boolean(settings.notifications[key])}
-                    onChange={(e) => setSettings((p) => ({ ...p, notifications: { ...p.notifications, [key]: e.target.checked } }))}
-                    className="accent-cyan-400"
+                    value={settings.profile.fullName}
+                    onChange={(e) => setSettings((p) => ({ ...p, profile: { ...p.profile, fullName: e.target.value } }))}
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-white"
                   />
                 </label>
-              ))}
-            </div>
-          )}
-
-          {section === 'ai' && (
-            <div className="space-y-4 text-xs">
-              <div className="grid sm:grid-cols-2 gap-3">
-                <label className="space-y-1">
-                  <span className="opacity-70">AI Response Style</span>
-                  <select value={settings.ai.style} onChange={(e) => setSettings((p) => ({ ...p, ai: { ...p.ai, style: e.target.value } }))} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15">
-                    <option>Professional</option><option>Concise</option><option>Detailed</option><option>Creative</option><option>Technical</option><option>Beginner-friendly</option>
-                  </select>
+                <label className="block space-y-1">
+                  <span className="text-slate-400">Email</span>
+                  <input
+                    value={settings.profile.email}
+                    onChange={(e) => setSettings((p) => ({ ...p, profile: { ...p.profile, email: e.target.value } }))}
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-white"
+                  />
                 </label>
-                <label className="space-y-1">
-                  <span className="opacity-70">Language Preference</span>
-                  <select value={settings.ai.language} onChange={(e) => setSettings((p) => ({ ...p, ai: { ...p.ai, language: e.target.value } }))} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15">
-                    <option>English</option><option>Hindi</option><option>Hinglish</option><option>Auto-detect</option>
-                  </select>
-                </label>
-              </div>
-              <label className="space-y-1 block">
-                <span className="opacity-70">Custom AI Instructions</span>
-                <textarea rows={4} value={settings.ai.instructions} onChange={(e) => setSettings((p) => ({ ...p, ai: { ...p.ai, instructions: e.target.value } }))} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-              </label>
-              <button onClick={() => showToast('AI preferences saved')} className="px-4 py-2 rounded-xl font-semibold text-[#040d10]" style={{ backgroundColor: activeTheme.accent }}>
-                Save Instructions
-              </button>
-            </div>
-          )}
-
-          {section === 'shortcuts' && (
-            <div className="space-y-2.5 text-xs">
-              {[
-                ['Ctrl + /', 'Show keyboard shortcuts'],
-                ['Esc', 'Close active workspace or modal'],
-                ['G + D', 'Return to 3D Signpost overview'],
-                ['Ctrl + S', 'Save current project state'],
-              ].map(([keys, desc]) => (
-                <div key={keys} className="flex items-center justify-between p-3 rounded-xl border border-current/10">
-                  <span>{desc}</span>
-                  <kbd className="px-2.5 py-1 rounded-lg bg-black/30 border border-current/20 font-mono text-[11px]">{keys}</kbd>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {section === 'archived' && (
-            <div className="space-y-3 text-xs">
-              {settings.archived.length === 0 ? (
-                <p className="opacity-70">No archived items.</p>
-              ) : (
-                settings.archived.map((item) => (
-                  <div key={item.id} className="p-3.5 rounded-xl border border-current/10 flex items-center justify-between gap-3">
-                    <div>
-                      <div className="font-semibold">{item.name}</div>
-                      <div className="opacity-65">{item.type} • Archived {item.archived}</div>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => {
-                          setSettings((p) => ({ ...p, archived: p.archived.filter((x) => x.id !== item.id) }));
-                          showToast(`Restored ${item.name}`);
-                        }}
-                        className="px-2.5 py-1 rounded-lg border border-current/20"
-                      >
-                        Restore
-                      </button>
-                      <button
-                        onClick={() => {
-                          setSettings((p) => ({ ...p, archived: p.archived.filter((x) => x.id !== item.id) }));
-                          showToast(`Deleted ${item.name}`);
-                        }}
-                        className="px-2.5 py-1 rounded-lg text-rose-400 border border-rose-400/30"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-
-          {section === 'help' && (
-            <div className="space-y-4 text-xs">
-              <div className="p-4 rounded-2xl border border-current/10 space-y-2">
-                <h3 className="font-semibold">Contact Support</h3>
-                <input placeholder="Subject" value={ticket.subject} onChange={(e) => setTicket({ ...ticket, subject: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                <select value={ticket.category} onChange={(e) => setTicket({ ...ticket, category: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15">
-                  <option>Bug</option><option>Feature Request</option><option>Account & Security</option>
-                </select>
-                <textarea rows={3} placeholder="Describe the issue..." value={ticket.desc} onChange={(e) => setTicket({ ...ticket, desc: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-black/20 border border-current/15" />
-                <button
-                  onClick={() => {
-                    if (!ticket.subject.trim()) return showToast('Enter a subject first', 'error');
-                    setTicketSent(true);
-                    showToast('Support ticket submitted');
-                  }}
-                  className="px-4 py-2 rounded-xl font-semibold text-[#040d10]"
-                  style={{ backgroundColor: activeTheme.accent }}
-                >
-                  Submit Ticket
+                <button onClick={() => showToast('Profile saved')} className="px-4 py-2 rounded-xl font-semibold text-[#040d10]" style={{ backgroundColor: activeTheme.accent }}>
+                  Save Profile
                 </button>
-                {ticketSent && <div className="text-emerald-400 font-mono">Ticket received — we will respond shortly.</div>}
               </div>
-            </div>
-          )}
-
-          {section === 'about' && (
-            <div className="space-y-3 text-xs">
-              <div className="text-3xl font-bold" style={{ fontFamily: "'Playfair Display', serif", color: activeTheme.accent }}>CLARIVO</div>
-              <p className="opacity-85 text-sm">Turn Unclear Ideas Into Clear Project Briefs.</p>
-              <div className="p-4 rounded-2xl border border-current/10 space-y-1 font-mono">
-                <div>Workspace Mode: Local Browser Demo</div>
-                <div>Storage Key: {STORAGE_KEY}</div>
-                <div>Modules: 8 Interactive 3D Workspaces</div>
+            )}
+            {section === 'appearance' && (
+              <div className="space-y-3">
+                <h3 className="text-base font-bold text-white">Appearance Themes</h3>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {Object.values(THEMES).map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => {
+                        setSettings((p) => ({ ...p, appearance: { ...p.appearance, themeId: t.id, bgColor: '' } }));
+                        showToast(`Applied ${t.name} theme`);
+                      }}
+                      className={`p-3.5 rounded-2xl border text-left transition ${settings.appearance.themeId === t.id ? 'border-[#e2b857] bg-white/10' : 'border-white/10 bg-black/25 hover:bg-white/5'}`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-semibold text-white">{t.name}</span>
+                        <span className="w-4 h-4 rounded-full border border-white/20" style={{ backgroundColor: t.accent }} />
+                      </div>
+                      <div className="h-6 rounded-lg border border-white/10" style={{ backgroundColor: t.bg }} />
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-        </main>
+            )}
+            {section === 'about' && (
+              <div className="space-y-2">
+                <h3 className="text-base font-bold text-white">About CLARIVO</h3>
+                <p className="text-slate-300">Turn Unclear Ideas Into Clear Project Briefs.</p>
+                <p className="font-mono text-slate-400">Local Interactive Workspace • Browser Storage Persistence</p>
+              </div>
+            )}
+            {section !== 'profile' && section !== 'appearance' && section !== 'about' && (
+              <div className="space-y-2">
+                <h3 className="text-base font-bold text-white capitalize">{section.replace('-', ' ')}</h3>
+                <p className="text-slate-300">Preferences for <strong>{section}</strong> are saved automatically in your browser.</p>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* MAIN APP COMPONENT                                                         */
+/* LOGIN & SIGN-UP PAGE                                                       */
+/* -------------------------------------------------------------------------- */
+function LoginPage({ theme, onAuthSuccess, defaultEmail }) {
+  const isLight = theme.mode === 'light';
+  const [mode, setMode] = useState('login'); // 'login' | 'signup'
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState(defaultEmail || '');
+  const [password, setPassword] = useState('');
+  const [showPwd, setShowPwd] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [error, setError] = useState('');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError('');
+    if (mode === 'signup' && fullName.trim().length < 2) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (!email.includes('@') || !email.includes('.')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+    onAuthSuccess({
+      fullName: mode === 'signup' ? fullName.trim() : null,
+      email: email.trim(),
+      remember,
+    });
+  };
+
+  const handleDemoLogin = () => {
+    onAuthSuccess({
+      fullName: 'Aarav Sharma',
+      email: 'aarav@clarivo.app',
+      remember: true,
+    });
+  };
+
+  const handleOAuthLogin = (provider) => {
+    const profiles = {
+      Google: { fullName: 'Aarav Sharma', email: 'aarav.google@clarivo.app' },
+      Fiverr: { fullName: 'Aarav Freelancer', email: 'aarav.fiverr@clarivo.app' },
+      GitHub: { fullName: 'aarav-dev', email: 'aarav.github@clarivo.app' },
+    };
+    const chosen = profiles[provider] || { fullName: 'Aarav Sharma', email: 'aarav@clarivo.app' };
+    onAuthSuccess({ ...chosen, remember: true });
+  };
+
+  return (
+    <div
+      className={`relative min-h-screen w-full overflow-hidden flex flex-col lg:flex-row items-center justify-center p-4 sm:p-8 gap-6 transition-all duration-700 ${
+        isLight ? 'bg-slate-100 text-slate-900' : 'bg-[#040d10] text-slate-100'
+      }`}
+    >
+      <style>{`
+        @keyframes clarivoFloat {
+          0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+          50% { transform: translate3d(18px, -22px, 0px) scale(1.08); }
+        }
+        @keyframes clarivoSweep {
+          0% { transform: translateX(-140%) skewX(-18deg); }
+          100% { transform: translateX(260%) skewX(-18deg); }
+        }
+      `}</style>
+
+      {/* Ambient Animated Orbs */}
+      <div
+        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full blur-3xl opacity-25"
+        style={{ backgroundColor: theme.secondary, animation: 'clarivoFloat 9s ease-in-out infinite' }}
+      />
+      <div
+        className="pointer-events-none absolute -bottom-28 -right-20 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-20"
+        style={{ backgroundColor: theme.accent, animation: 'clarivoFloat 11s ease-in-out infinite reverse' }}
+      />
+
+      {/* Left Showcase Panel */}
+      <div
+        className={`relative overflow-hidden w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-7 sm:p-8 space-y-5 transition-all duration-700 ${
+          mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+        }`}
+      >
+        <div
+          className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+          style={{ animation: 'clarivoSweep 5.5s ease-in-out infinite' }}
+        />
+        <div className="space-y-1.5 relative">
+          <div
+            className="text-4xl sm:text-5xl font-bold tracking-tight leading-none"
+            style={{ fontFamily: "'Playfair Display', Georgia, serif", color: theme.accent }}
+          >
+            PIXEL PAIR
+          </div>
+          <div className="text-[11px] font-mono uppercase tracking-[0.34em] text-cyan-300/90 py-0.5">
+            PRESENTS
+          </div>
+          <div
+            className="text-4xl sm:text-5xl font-bold tracking-wide leading-none text-white"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            CLARIVO
+          </div>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold leading-tight relative" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+          Turn Unclear Ideas Into Clear Project Briefs.
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed relative">
+          Explore all 8 interactive workspaces on a 3D signpost, detect contradictions, and export client-ready briefs.
+        </p>
+      </div>
+
+      {/* Right Auth Card */}
+      <div
+        className={`relative overflow-hidden w-full max-w-md rounded-3xl border border-white/15 bg-[#07161b]/90 backdrop-blur-xl p-7 sm:p-8 shadow-2xl transition-all duration-700 delay-100 ${
+          mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
+        }`}
+      >
+        <div className="flex items-center gap-2 p-1 rounded-2xl bg-black/40 border border-white/10 mb-6">
+          <button
+            type="button"
+            onClick={() => { setMode('login'); setError(''); }}
+            className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
+              mode === 'login' ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('signup'); setError(''); }}
+            className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
+              mode === 'signup' ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Create Account
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          {mode === 'signup' && (
+            <label className="block space-y-1.5">
+              <span className="text-slate-300 font-medium">Full Name</span>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Aarav Sharma"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+              />
+            </label>
+          )}
+
+          <label className="block space-y-1.5">
+            <span className="text-slate-300 font-medium">Email Address</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@clarivo.app"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+            />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-slate-300 font-medium">Password</span>
+            <div className="relative">
+              <input
+                type={showPwd ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-black/45 border border-white/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPwd((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-[11px] font-mono text-slate-300 hover:text-white hover:bg-white/10"
+              >
+                {showPwd ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </label>
+
+          <div className="flex items-center justify-between pt-0.5">
+            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="rounded border-white/20 bg-black/40"
+              />
+              <span>Remember session</span>
+            </label>
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full py-2.5 rounded-xl font-semibold text-[#040d10] shadow-lg transition hover:brightness-110 active:scale-[0.99]"
+            style={{ backgroundColor: theme.accent }}
+          >
+            {mode === 'login' ? 'Sign In to CLARIVO' : 'Create Account & Enter'}
+          </button>
+        </form>
+
+        <div className="my-5 flex items-center gap-3 text-[10px] font-mono uppercase tracking-widest text-slate-400">
+          <div className="flex-1 h-px bg-white/10" />
+          <span>or continue with</span>
+          <div className="flex-1 h-px bg-white/10" />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 text-xs">
+          <button
+            type="button"
+            onClick={() => handleOAuthLogin('Google')}
+            className="py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/12 border border-white/15 text-white font-medium transition"
+          >
+            Google
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOAuthLogin('Fiverr')}
+            className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-medium transition"
+          >
+            Fiverr
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleDemoLogin}
+          className="mt-3 w-full py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-[11px] font-mono text-slate-300 transition"
+        >
+          Instant Demo Sign-In
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* POST-LOGIN CINEMATIC LOADING SCREEN (0-5s)                                 */
+/* -------------------------------------------------------------------------- */
+function PostLoginCinematicLoader({ theme, userName, isInitialized, onComplete }) {
+  const [progress, setProgress] = useState(0);
+  const [phase, setPhase] = useState('zoom'); // 'zoom' | 'reveal' | 'exit'
+  const completedRef = useRef(false);
+
+  const signboardPalette = useMemo(
+    () => WORKSPACES.map((w) => ({ color: w.color, border: w.borderHex, bg: w.bgHex })),
+    []
+  );
+
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 32 }, (_, i) => {
+        const sw = signboardPalette[i % signboardPalette.length];
+        return {
+          id: i,
+          left: `${(i * 37) % 100}%`,
+          top: `${(i * 53) % 100}%`,
+          size: (i % 3) + 1.6,
+          duration: 5 + (i % 6),
+          delay: (i % 5) * 0.35,
+          color: sw.color,
+        };
+      }),
+    [signboardPalette]
+  );
+
+  useEffect(() => {
+    const start = performance.now();
+    const totalDuration = 4700; // 0-1s oversized, 1-3s zoom-out, 3-4.5s reveal+loading, 4.5-5s exit
+    let rafId = 0;
+    let exitTimer = 0;
+    let doneTimer = 0;
+
+    const tick = (now) => {
+      const elapsed = now - start;
+      const t = Math.min(1, elapsed / totalDuration);
+
+      const rawPct = Math.round(t * 100);
+      const clampedPct = !isInitialized && rawPct > 92 ? 92 : rawPct;
+      setProgress(clampedPct);
+
+      if (elapsed >= 3000 && elapsed < 4450) {
+        setPhase('reveal');
+      } else if (elapsed >= 4450) {
+        setPhase('exit');
+      }
+
+      if (t < 1 || !isInitialized) {
+        rafId = requestAnimationFrame(tick);
+      } else if (!completedRef.current) {
+        completedRef.current = true;
+        setProgress(100);
+        setPhase('exit');
+        exitTimer = window.setTimeout(() => {
+          onComplete();
+        }, 520);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    doneTimer = window.setTimeout(() => {
+      if (!completedRef.current) {
+        completedRef.current = true;
+        setProgress(100);
+        setPhase('exit');
+        window.setTimeout(onComplete, 500);
+      }
+    }, 5400);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(exitTimer);
+      clearTimeout(doneTimer);
+    };
+  }, [isInitialized, onComplete]);
+
+  return (
+    <div
+      className={`fixed inset-0 z-[120] overflow-hidden flex flex-col items-center justify-center text-white transition-all duration-500 ${
+        phase === 'exit' ? 'opacity-0 scale-110 pointer-events-none' : 'opacity-100 scale-100'
+      }`}
+      style={{
+        perspective: '1600px',
+        backgroundColor: '#040d10',
+      }}
+    >
+      <style>{`
+        @keyframes clarivoZoomOutHero {
+          0% {
+            transform: scale(6.4) translateZ(260px);
+            letter-spacing: 0.42em;
+            opacity: 0.92;
+          }
+          22% {
+            transform: scale(5.6) translateZ(210px);
+            letter-spacing: 0.36em;
+            opacity: 1;
+          }
+          65% {
+            transform: scale(1.06) translateZ(24px);
+            letter-spacing: 0.2em;
+            opacity: 1;
+          }
+          92% {
+            transform: scale(1) translateZ(0px);
+            letter-spacing: 0.22em;
+            opacity: 1;
+          }
+          100% {
+            transform: scale(0.72) translateZ(-120px);
+            letter-spacing: 0.26em;
+            opacity: 0;
+          }
+        }
+        @keyframes clarivoStreakA {
+          0%, 100% { transform: translate3d(-12%, -8%, 0) rotate(-14deg) scale(1); opacity: 0.36; }
+          50% { transform: translate3d(10%, 6%, 0) rotate(-10deg) scale(1.14); opacity: 0.68; }
+        }
+        @keyframes clarivoStreakB {
+          0%, 100% { transform: translate3d(12%, 10%, 0) rotate(18deg) scale(1); opacity: 0.32; }
+          50% { transform: translate3d(-10%, -8%, 0) rotate(14deg) scale(1.18); opacity: 0.62; }
+        }
+        @keyframes clarivoDustDrift {
+          0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+          50% { transform: translate3d(10px, -28px, 0); opacity: 0.92; }
+        }
+      `}</style>
+
+      {/* Signboard-Matched Deep Teal/Cosmic Backdrop & Atmospheric Lighting */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            `radial-gradient(circle at 50% 44%, rgba(34, 211, 238, 0.16), rgba(37, 33, 110, 0.24) 40%, ${theme.bg || '#040d10'} 78%)`,
+        }}
+      />
+      <div
+        className="pointer-events-none absolute -left-1/4 top-1/4 w-[140vw] h-32 blur-3xl"
+        style={{
+          background: 'linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.34), rgba(129, 140, 248, 0.3), transparent)',
+          animation: 'clarivoStreakA 6.5s ease-in-out infinite',
+        }}
+      />
+      <div
+        className="pointer-events-none absolute -right-1/4 bottom-1/4 w-[140vw] h-28 blur-3xl"
+        style={{
+          background: 'linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.28), rgba(236, 72, 153, 0.3), transparent)',
+          animation: 'clarivoStreakB 7.8s ease-in-out infinite',
+        }}
+      />
+
+      {/* Signboard-Color Floating Particles */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {particles.map((p) => (
+          <span
+            key={p.id}
+            className="absolute rounded-full"
+            style={{
+              left: p.left,
+              top: p.top,
+              width: `${p.size}px`,
+              height: `${p.size}px`,
+              backgroundColor: p.color,
+              boxShadow: `0 0 14px ${p.color}`,
+              animation: `clarivoDustDrift ${p.duration}s ease-in-out ${p.delay}s infinite`,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Hero CLARIVO Wordmark Matched to 3D Signboard Palette */}
+      <div className="relative z-10 flex flex-col items-center justify-center px-4 text-center">
+        <div
+          className="font-bold uppercase select-none whitespace-nowrap text-[24vw] sm:text-[18vw] lg:text-[13.5vw] leading-none text-transparent bg-clip-text"
+          style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            backgroundImage: 'linear-gradient(110deg, #67e8f9 0%, #818cf8 24%, #f59e0b 48%, #3b82f6 72%, #ec4899 100%)',
+            filter: 'drop-shadow(0 0 42px rgba(129, 140, 248, 0.38))',
+            animation: 'clarivoZoomOutHero 4.95s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            transformStyle: 'preserve-3d',
+          }}
+        >
+          CLARIVO
+        </div>
+
+        {/* Tagline & Progress Reveal (3–4.5s) */}
+        <div
+          className={`mt-8 flex flex-col items-center gap-3.5 transition-all duration-700 ${
+            phase === 'reveal' || phase === 'exit' || progress >= 58
+              ? 'opacity-100 translate-y-0'
+              : 'opacity-0 translate-y-4'
+          }`}
+        >
+          <div className="flex items-center gap-1.5">
+            {WORKSPACES.map((w) => (
+              <span
+                key={w.id}
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: w.color, boxShadow: `0 0 8px ${w.color}` }}
+              />
+            ))}
+          </div>
+          <div className="text-[11px] font-mono uppercase tracking-[0.28em] text-cyan-200/85">
+            Welcome, {userName || 'Explorer'}
+          </div>
+          <p className="text-base sm:text-xl font-medium text-slate-100 tracking-tight">
+            Turning ideas into clear requirements.
+          </p>
+
+          <div className="w-64 sm:w-80 space-y-2 pt-1">
+            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden backdrop-blur-md border border-white/10">
+              <div
+                className="h-full rounded-full transition-all duration-150"
+                style={{
+                  width: `${progress}%`,
+                  background: 'linear-gradient(90deg, #22d3ee, #818cf8, #f59e0b, #3b82f6, #10b981, #ec4899)',
+                  boxShadow: '0 0 18px rgba(129, 140, 248, 0.65)',
+                }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span>Initializing workspace</span>
+              <span className="text-cyan-200 font-semibold">{progress}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* MAIN APP                                                                   */
 /* -------------------------------------------------------------------------- */
 export default function App() {
   const [data, setData] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return INITIAL_STATE;
+      return saved ? { ...INITIAL_STATE, ...JSON.parse(saved) } : INITIAL_STATE;
+    } catch {
+      return INITIAL_STATE;
+    }
   });
 
   const [settings, setSettings] = useState(() => {
     try {
       const saved = localStorage.getItem(SETTINGS_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return DEFAULT_SETTINGS;
+      return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SETTINGS;
+    } catch {
+      return DEFAULT_SETTINGS;
+    }
   });
 
-  const [preloaderPct, setPreloaderPct] = useState(0);
-  const [preloaderDone, setPreloaderDone] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    try {
+      return localStorage.getItem(AUTH_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const [showPostLoginLoader, setShowPostLoginLoader] = useState(false);
+  const [workspaceInitialized, setWorkspaceInitialized] = useState(false);
   const [activeWs, setActiveWs] = useState(null);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -1071,26 +1266,30 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [activeSettingsSection, setActiveSettingsSection] = useState(null);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
-  const [saveStatus, setSaveStatus] = useState('Saved locally');
+  const [saveStatus, setSaveStatus] = useState('Auto-saved');
   const [toast, setToast] = useState(null);
-  const closeTimerRef = useRef(null);
-  const workspaceScrollRef = useRef(null);
 
-  const activeTheme = THEMES[settings.appearance.themeId] || THEMES.midnight;
+  const workspaceScrollRef = useRef(null);
+  const closeTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  const activeTheme = useMemo(
+    () => THEMES[settings.appearance.themeId] || THEMES.midnight,
+    [settings.appearance.themeId]
+  );
   const isLight = activeTheme.mode === 'light';
 
   const showToast = useCallback((msg, type = 'success') => {
     setToast({ msg, type });
-    setTimeout(() => setToast(null), 3200);
+    clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2600);
   }, []);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      setSaveStatus('Saved • ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    } catch {
-      setSaveStatus('Storage full');
-    }
+      setSaveStatus('Auto-saved');
+    } catch {}
   }, [data]);
 
   useEffect(() => {
@@ -1099,43 +1298,43 @@ export default function App() {
     } catch {}
   }, [settings]);
 
+  // Synchronize post-login cinematic loader with real app initialization readiness
   useEffect(() => {
-    const t = setInterval(() => {
-      setPreloaderPct((p) => {
-        const next = p + Math.floor(Math.random() * 18) + 14;
-        if (next >= 100) {
-          clearInterval(t);
-          setTimeout(() => setPreloaderDone(true), 220);
-          return 100;
+    if (!showPostLoginLoader) return;
+    let cancelled = false;
+    const checkReady = async () => {
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
         }
-        return next;
+      } catch {}
+      requestAnimationFrame(() => {
+        if (!cancelled) setWorkspaceInitialized(true);
       });
-    }, 55);
-    return () => clearInterval(t);
-  }, []);
+    };
+    checkReady();
+    return () => {
+      cancelled = true;
+    };
+  }, [showPostLoginLoader]);
 
   const closeWorkspace = useCallback(() => {
-    if (!activeWs || isClosing) return;
+    if (!activeWs) return;
     setIsClosing(true);
     setIsFlipped(false);
     clearTimeout(closeTimerRef.current);
     closeTimerRef.current = setTimeout(() => {
       setActiveWs(null);
       setIsClosing(false);
-    }, 520);
-  }, [activeWs, isClosing]);
+    }, 360);
+  }, [activeWs]);
 
   useEffect(() => {
     const onKey = (e) => {
-      const tag = e.target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'Escape') {
         if (logoutModalOpen) setLogoutModalOpen(false);
         else if (activeSettingsSection) setActiveSettingsSection(null);
         else if (activeWs) closeWorkspace();
-      } else if ((e.ctrlKey || e.metaKey) && e.key === '/') {
-        e.preventDefault();
-        setActiveSettingsSection('shortcuts');
       }
     };
     window.addEventListener('keydown', onKey);
@@ -1179,22 +1378,51 @@ export default function App() {
 
   const activeWsMeta = WORKSPACES.find((w) => w.id === activeWs);
 
+  const handleAuthSuccess = ({ fullName, email, remember }) => {
+    setSettings((p) => ({
+      ...p,
+      profile: {
+        ...p.profile,
+        email: email || p.profile.email,
+        fullName: fullName || p.profile.fullName,
+      },
+    }));
+    setWorkspaceInitialized(false);
+    setShowPostLoginLoader(true);
+    setIsAuthenticated(true);
+    try {
+      if (remember) localStorage.setItem(AUTH_KEY, 'true');
+      else localStorage.removeItem(AUTH_KEY);
+    } catch {}
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <LoginPage
+        theme={activeTheme}
+        defaultEmail={settings.profile.email}
+        onAuthSuccess={handleAuthSuccess}
+      />
+    );
+  }
+
   return (
     <div
       className="relative w-screen h-screen overflow-hidden select-none sm:select-auto transition-colors duration-300"
       style={{ fontFamily: "'Inter', sans-serif", backgroundColor: settings.appearance.bgColor || activeTheme.bg }}
       onClick={() => { setDdOpen(false); setProfileOpen(false); }}
     >
-      {/* Preloader */}
-      {!preloaderDone && (
-        <div className="fixed inset-0 z-[100] bg-[#040d10] flex flex-col items-center justify-center transition-opacity duration-700" style={{ opacity: preloaderPct === 100 ? 0 : 1 }}>
-          <div className="text-4xl sm:text-6xl font-bold tracking-[0.18em] text-[#e2b857]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>CLARIVO</div>
-          <div className="text-[11px] font-mono uppercase tracking-[0.26em] text-cyan-300/75 mt-3">3D Project Intelligence Platform</div>
-          <div className="w-56 h-[2px] bg-white/10 rounded-full overflow-hidden mt-6">
-            <div className="h-full bg-[#e2b857] transition-all duration-150" style={{ width: `${preloaderPct}%` }} />
-          </div>
-          <div className="text-xs font-mono text-slate-400 mt-3">{String(preloaderPct).padStart(3, '0')}%</div>
-        </div>
+      {/* Post-Login Cinematic Brand Reveal & Loading Screen (shown once after login) */}
+      {showPostLoginLoader && (
+        <PostLoginCinematicLoader
+          theme={activeTheme}
+          userName={settings.profile.fullName}
+          isInitialized={workspaceInitialized}
+          onComplete={() => {
+            setShowPostLoginLoader(false);
+            showToast('Signed in successfully');
+          }}
+        />
       )}
 
       {/* Top Glass Navbar */}
@@ -1266,7 +1494,10 @@ export default function App() {
             {SETTINGS_SECTIONS.map((s) => (
               <button
                 key={s.id}
-                onClick={() => { setProfileOpen(false); setActiveSettingsSection(s.id); }}
+                onClick={() => {
+                  setProfileOpen(false);
+                  setActiveSettingsSection(s.id);
+                }}
                 className="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white/10 transition"
               >
                 {s.label}
@@ -1274,8 +1505,11 @@ export default function App() {
             ))}
             <div className="my-1 h-px bg-current/10" />
             <button
-              onClick={() => { setProfileOpen(false); setLogoutModalOpen(true); }}
-              className="w-full text-left px-3 py-2 rounded-xl text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2"
+              onClick={() => {
+                setProfileOpen(false);
+                setLogoutModalOpen(true);
+              }}
+              className="w-full text-left px-3 py-2 rounded-xl text-xs text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 transition"
             >
               <Icon name="logout" className="w-3.5 h-3.5" />
               <span>Log Out</span>
@@ -1328,6 +1562,7 @@ export default function App() {
               <h2 className="text-3xl sm:text-5xl font-bold text-white">{activeWsMeta.title}</h2>
               <p className="text-sm text-slate-300 mt-3 max-w-md">{activeWsMeta.desc}</p>
             </div>
+
             {/* Back Face */}
             <div
               className="absolute inset-0 rounded-3xl border border-white/15 bg-[#040d10]/94 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100"
@@ -1392,6 +1627,10 @@ export default function App() {
               <button
                 onClick={() => {
                   setLogoutModalOpen(false);
+                  setActiveWs(null);
+                  setActiveSettingsSection(null);
+                  setIsAuthenticated(false);
+                  try { localStorage.removeItem(AUTH_KEY); } catch {}
                   showToast('Logged out successfully');
                 }}
                 className="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-semibold"
