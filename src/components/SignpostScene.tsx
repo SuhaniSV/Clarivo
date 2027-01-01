@@ -1,8 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREEJS from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { CLARIVO_MODULES, BOARD_PALETTES } from '../data/clarivoModules.ts';
 import HoverTooltip from './HoverTooltip.tsx';
 
@@ -37,7 +34,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     themeBgRef.current = themeBg;
     if (sceneRefs.current) {
       const { scene, THREE } = sceneRefs.current;
-      scene.background = new THREE.Color(themeBg);
+      scene.background = null;
       if (scene.fog) scene.fog.color.set(themeBg);
     }
   }, [themeBg]);
@@ -49,15 +46,16 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     const THREE = THREEJS;
     const el = containerRef.current;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.15 : 1.5));
     renderer.setSize(el.clientWidth || window.innerWidth, el.clientHeight || window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
+    renderer.setClearColor(0x000000, 0);
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#050506');
+    scene.background = null;
     scene.fog = new THREE.FogExp2('#080708', 0.022);
     sceneRefs.current = { scene, THREE, refreshModuleTextures: null };
 
@@ -65,17 +63,6 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     camera.position.set(0.15, 1.35, 12.5);
 
     // Cinematic street-photography lighting: warm key, soft neutral fill and cool edge separation.
-    const composer = new EffectComposer(renderer);
-    composer.setPixelRatio(renderer.getPixelRatio());
-    composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(el.clientWidth || window.innerWidth, el.clientHeight || window.innerHeight),
-      0.24,
-      0.42,
-      0.88
-    );
-    composer.addPass(bloomPass);
-
     scene.add(new THREE.AmbientLight('#e9e0d7', 0.36));
     const keyLight = new THREE.DirectionalLight('#ffe4c1', 2.05);
     keyLight.position.set(7, 10, 9);
@@ -686,7 +673,6 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      composer.setSize(w, h);
     };
 
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
@@ -883,7 +869,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         }
       });
 
-      composer.render();
+      renderer.render(scene, camera);
     };
     animate();
 
@@ -896,7 +882,6 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       renderer.domElement.removeEventListener('dblclick', onResetView);
       renderer.domElement.removeEventListener('wheel', onWheel);
       window.removeEventListener('resize', onResize);
-      composer.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
     };
