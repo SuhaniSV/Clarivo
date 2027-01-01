@@ -51,6 +51,11 @@ function makeStreetTexture(module, options = {}) {
   return texture;
 }
 
+function lerpAngle(current, target, alpha) {
+  const delta = THREE.MathUtils.euclideanModulo(target - current + Math.PI, Math.PI * 2) - Math.PI;
+  return current + delta * alpha;
+}
+
 function makeDirectionalShape(width, height, direction, shapeType = "arrow") {
   const shape = new THREE.Shape();
   const hw = width / 2;
@@ -125,9 +130,11 @@ function createStreetSign(parent, module, config, interactiveBoards) {
     metalness: 0.78,
     roughness: 0.34,
     emissive: accent,
-    emissiveIntensity: 0.07
+    emissiveIntensity: 0.07,
+    side: THREE.DoubleSide
   });
   const rim = makeFrameMaterial(0x867456);
+  rim.side = THREE.DoubleSide;
 
   const geometry = new THREE.ExtrudeGeometry(makeDirectionalShape(width, height, direction, shape), {
     depth: 0.2,
@@ -191,6 +198,28 @@ function createStreetSign(parent, module, config, interactiveBoards) {
   );
   bracket.position.set(direction * 0.13, y, z - 0.08);
   parent.add(bracket);
+
+  const swivelMaterial = new THREE.MeshStandardMaterial({
+    color: 0x87918a,
+    metalness: 0.96,
+    roughness: 0.2,
+    emissive: accent,
+    emissiveIntensity: 0.12
+  });
+  const swivel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.16, 0.16, 0.12, 24),
+    swivelMaterial
+  );
+  swivel.position.set(-direction * (width * 0.43), 0, -0.12);
+  group.add(swivel);
+  [-1, 1].forEach((side) => {
+    const bolt = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xe4c18a, metalness: 0.94, roughness: 0.18 })
+    );
+    bolt.position.set(-direction * (width * 0.43), side * height * 0.28, 0.31);
+    group.add(bolt);
+  });
 
   const screw = new THREE.Mesh(
     new THREE.SphereGeometry(0.052, 14, 14),
@@ -888,18 +917,40 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       frameId = requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
 
+      // Rotate the installation first, then swivel every sign independently
+      // so its readable face follows the camera instead of disappearing at the back.
+      const autoTurn = reducedMotion || hovered || dragging ? 0 : elapsed * 0.12;
+      pivot.rotation.y = userOrbit + autoTurn;
+
+      const cameraPoint = cameraPath.getPoint(scrollProgress);
+      const targetPoint = targetPath.getPoint(scrollProgress);
+      camera.position.copy(cameraPoint);
+      camera.lookAt(targetPoint);
+
+      const boardWorldPosition = new THREE.Vector3();
+      const toCamera = new THREE.Vector3();
+
       boards.forEach((board) => {
         const active = board === hovered;
         const scale = active ? 1.34 : 1;
-        const z = board.userData.baseZ + (active ? 0.72 : 0);
+        const depth = board.userData.baseZ + (active ? 0.72 : 0);
         const direction = board.userData.direction || 1;
+
         board.scale.lerp(new THREE.Vector3(scale, scale, scale), 0.15);
-        board.position.z = THREE.MathUtils.lerp(board.position.z, z, 0.15);
-        board.rotation.y = THREE.MathUtils.lerp(
-          board.rotation.y,
-          board.userData.baseRotationY + (active ? -direction * 0.07 : 0),
-          0.15
-        );
+        board.position.z = THREE.MathUtils.lerp(board.position.z, depth, 0.15);
+
+        // Find the camera direction in world space and compensate for the mast
+        // rotation. Each sign swivels around its own vertical mounting joint.
+        board.getWorldPosition(boardWorldPosition);
+        toCamera.copy(camera.position).sub(boardWorldPosition);
+        toCamera.y = 0;
+        if (toCamera.lengthSq() > 0.0001) {
+          toCamera.normalize();
+          const worldYaw = Math.atan2(toCamera.x, toCamera.z);
+          const localYaw = worldYaw - pivot.rotation.y + (active ? -direction * 0.025 : 0);
+          board.rotation.y = lerpAngle(board.rotation.y, localYaw, 0.18);
+        }
+
         board.userData.glow.material.opacity = THREE.MathUtils.lerp(
           board.userData.glow.material.opacity,
           active ? 0.24 : 0.035,
@@ -917,14 +968,6 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
         );
       });
 
-      // Give the installation a visible, continuous turn. Pause while a visitor
-      // is inspecting a sign or manually dragging the structure.
-      const autoTurn = reducedMotion || hovered || dragging ? 0 : elapsed * 0.12;
-      pivot.rotation.y = userOrbit + autoTurn;
-      const cameraPoint = cameraPath.getPoint(scrollProgress);
-      const targetPoint = targetPath.getPoint(scrollProgress);
-      camera.position.copy(cameraPoint);
-      camera.lookAt(targetPoint);
       particles.rotation.y = elapsed * 0.0018;
       particles.position.y = Math.sin(elapsed * 0.12) * 0.035;
       renderer.render(scene, camera);
@@ -967,7 +1010,7 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       <canvas
         ref={canvasRef}
         className="signpost-canvas"
-        aria-label="Clarivo street-sign installation. Scroll to move the camera through the scene, drag to rotate, hover to inspect and click a sign."
+        aria-label="Clarivo street-sign installation. Scroll to move the camera, drag to rotate the installation, and each sign swivels to face the camera. Hover to inspect and click a sign."
       />
       {activeModule && (
         <aside className="hover-editor" onPointerDown={(event) => event.stopPropagation()}>
