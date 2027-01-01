@@ -1017,13 +1017,6 @@ export default function App() {
       </div>
 
       {/* Hover title reveal shared by every signpost */}
-      {!activeWs && hoveredSignpost && (
-        <div className="clarivo-signpost-hover-title" key={hoveredSignpost.id} aria-hidden="true">
-          <span className="clarivo-signpost-hover-kicker">EXPLORE WORKSPACE / {hoveredSignpost.num}</span>
-          <span className="clarivo-signpost-hover-name">{hoveredSignpost.title}</span>
-          <span className="clarivo-signpost-hover-hint">CLICK TO ENTER</span>
-        </div>
-      )}
 
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
