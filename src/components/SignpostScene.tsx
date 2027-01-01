@@ -59,6 +59,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     scene.fog = new THREE.FogExp2('#080708', 0.022);
     sceneRefs.current = { scene, THREE, refreshModuleTextures: null };
 
+    const getSceneScale = () => (window.innerWidth >= 1024 ? 0.94 : 0.68);
+    const getOverviewDistance = () => (window.innerWidth >= 1024 ? 20.8 : 25.5);
+
     const camera = new THREE.PerspectiveCamera(45, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
     camera.position.set(0.15, 1.35, getOverviewDistance());
 
@@ -86,8 +89,6 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     scene.add(amberBounce);
 
     const rootGroup = new THREE.Group();
-    const getSceneScale = () => (window.innerWidth >= 1024 ? 0.94 : 0.68);
-    const getOverviewDistance = () => (window.innerWidth >= 1024 ? 20.8 : 25.5);
     rootGroup.scale.setScalar(getSceneScale());
     scene.add(rootGroup);
 
