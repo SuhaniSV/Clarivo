@@ -533,8 +533,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       // Small alternating amber and warm-white bulbs twinkle independently.
       const fairyBulbs = [];
       const bulbCount = 40;
-      const bulbGeometry = new THREE.SphereGeometry(0.043, 12, 10);
-      const glowGeometry = new THREE.SphereGeometry(0.092, 10, 8);
+      const bulbGeometry = new THREE.SphereGeometry(0.072, 14, 12);
+      const glowGeometry = new THREE.SphereGeometry(0.17, 12, 10);
       for (let bulbIndex = 0; bulbIndex < bulbCount; bulbIndex++) {
         const pointIndex = Math.floor((bulbIndex / bulbCount) * basePts.length);
         const point = basePts[pointIndex];
@@ -547,20 +547,21 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
           toneMapped: false,
         });
         const bulb = new THREE.Mesh(bulbGeometry, bulbMaterial);
-        bulb.position.set(point.x, point.y, 0.115);
+        bulb.position.set(point.x, point.y, 0.19);
         bulb.renderOrder = 5;
         visualGroup.add(bulb);
 
         const glowMaterial = new THREE.MeshBasicMaterial({
           color: bulbColor,
           transparent: true,
-          opacity: 0.2,
+          opacity: 0.34,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           toneMapped: false,
         });
         const glow = new THREE.Mesh(glowGeometry, glowMaterial);
         glow.position.copy(bulb.position);
+        glow.position.z -= 0.012;
         glow.renderOrder = 4;
         visualGroup.add(glow);
         fairyBulbs.push({ bulb, glow, phase: bulbIndex * 0.72 });
@@ -943,14 +944,14 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
 
         // Gentle asynchronous twinkle keeps the festive bulbs lively without flashing harshly.
         pulse?.fairyBulbs?.forEach(({ bulb, glow, phase }, bulbIndex) => {
-          const twinkle = 0.62 + (Math.sin(t * 2.15 + phase) + 1) * 0.19;
+          const twinkle = 0.72 + (Math.sin(t * 2.15 + phase) + 1) * 0.14;
           const activationBoost = isIgniting ? 0.22 : isHovered || isLit || isActive ? 0.12 : 0;
           const brightness = Math.min(1, twinkle + activationBoost);
           bulb.material.opacity = dimmed ? 0.22 : brightness;
-          glow.material.opacity = dimmed ? 0.045 : 0.12 + brightness * (isIgniting ? 0.42 : 0.24);
-          const size = 0.86 + brightness * 0.28;
+          glow.material.opacity = dimmed ? 0.12 : 0.28 + brightness * (isIgniting ? 0.48 : 0.34);
+          const size = 0.92 + brightness * 0.22;
           bulb.scale.setScalar(size);
-          glow.scale.setScalar(0.82 + brightness * 0.5);
+          glow.scale.setScalar(0.95 + brightness * 0.55);
         });
 
         // Hover activation sequence: orbital halo, travelling nodes and expanding ripples.
