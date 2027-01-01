@@ -535,9 +535,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       // Warm fairy lights use equal physical spacing around the full sign perimeter.
       // Keep the existing brightness while making each bulb smaller and more refined.
       const fairyBulbs = [];
-      const bulbCount = 76;
-      const bulbGeometry = new THREE.SphereGeometry(0.008, 14, 12);
-      const glowGeometry = new THREE.SphereGeometry(0.021, 12, 10);
+      const bulbCount = 104;
+      const bulbGeometry = new THREE.SphereGeometry(0.007, 14, 12);
+      const glowGeometry = new THREE.SphereGeometry(0.018, 12, 10);
       const perimeterWidth = bw * 2;
       const perimeterHeight = bh * 2;
       const perimeterLength = 2 * (perimeterWidth + perimeterHeight);
