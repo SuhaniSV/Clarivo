@@ -68,11 +68,10 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       window.innerWidth >= 1024 ? 39.5 :
       window.innerWidth >= 640 ? 40 : 42
     );
-    // Pull the camera back enough that the full-height post and all eight boards fit
-    // inside the tighter 2x overview frame on both landscape and portrait screens.
+    // Keep the overview camera close so the signpost starts visibly enlarged at 2x.
     const getOverviewDistance = () => (
-      window.innerWidth >= 1024 ? 52 :
-      window.innerWidth >= 640 ? 47 : 40
+      window.innerWidth >= 1024 ? 20 :
+      window.innerWidth >= 640 ? 21.2 : 24.5
     );
 
     const camera = new THREE.PerspectiveCamera(getCameraFov(), (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
