@@ -112,8 +112,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     scene.add(rootGroup);
 
     // Central pole + gold collars
-    const poleMat = new THREE.MeshStandardMaterial({ color: '#1f2d33', metalness: 0.85, roughness: 0.32 });
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 15, 24), poleMat);
+    const poleMat = new THREE.MeshStandardMaterial({ color: '#263b43', metalness: 0.94, roughness: 0.2 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.22, 15, 40), poleMat);
     pole.position.y = 0.2;
     rootGroup.add(pole);
 
@@ -132,14 +132,14 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
 
     for (let y = -3.6; y <= 4.2; y += 1.05) {
       const collar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.178, 0.178, 0.075, 32, 1, false),
+        new THREE.CylinderGeometry(0.235, 0.235, 0.085, 40, 1, false),
         collarMat
       );
       collar.position.y = y;
       rootGroup.add(collar);
 
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.181, 0.018, 10, 36),
+        new THREE.TorusGeometry(0.239, 0.022, 12, 48),
         collarEdgeMat
       );
       ring.rotation.x = Math.PI / 2;
@@ -147,7 +147,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       rootGroup.add(ring);
 
       const lowerRing = new THREE.Mesh(
-        new THREE.TorusGeometry(0.181, 0.012, 8, 36),
+        new THREE.TorusGeometry(0.239, 0.014, 10, 48),
         collarEdgeMat
       );
       lowerRing.rotation.x = Math.PI / 2;
@@ -163,13 +163,13 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const angle = progress * Math.PI * 2 * 10;
       const y = -7.22 + progress * 14.88;
       helixPoints.push(new THREE.Vector3(
-        Math.cos(angle) * 0.166,
+        Math.cos(angle) * 0.246,
         y,
-        Math.sin(angle) * 0.166
+        Math.sin(angle) * 0.246
       ));
     }
     const rodHelix = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helixPoints), helixSegments, 0.012, 6, false),
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helixPoints), helixSegments, 0.018, 8, false),
       new THREE.MeshStandardMaterial({
         color: '#c6a45f',
         metalness: 0.96,
@@ -191,7 +191,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     });
     for (let y = -6.8; y <= 7.2; y += 0.52) {
       const rivet = new THREE.Mesh(rivetGeometry, rivetMat);
-      rivet.position.set(0, y, 0.17);
+      rivet.position.set(0, y, 0.252);
       rootGroup.add(rivet);
     }
 
@@ -845,13 +845,17 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       // A strong dolly-in makes the selected sign feel like it travels toward the viewer.
       const desiredDist = currentActiveId
         ? (window.innerWidth >= 1024 ? 10.8 : window.innerWidth >= 640 ? 12.6 : 15.2)
-        : targetDist + cameraDolly;
+        : hoveredMesh
+          ? targetDist * 0.91 + cameraDolly
+          : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : 0.035);
 
       // Open at 1.5x; selected boards may zoom in slightly further.
       const desiredZoom = currentActiveId
         ? SELECTED_CAMERA_ZOOM
-        : Math.max(MIN_CAMERA_ZOOM, OVERVIEW_CAMERA_ZOOM);
+        : hoveredMesh
+          ? 1.88
+          : Math.max(MIN_CAMERA_ZOOM, OVERVIEW_CAMERA_ZOOM);
       camera.zoom += (desiredZoom - camera.zoom) * (currentActiveId ? 0.045 : 0.035);
       camera.updateProjectionMatrix();
 
