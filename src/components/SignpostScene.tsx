@@ -686,7 +686,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       if (hoveredMesh && hoveredMesh.userData?.workspace) {
         // Ignite the selected sign first; launch its workspace after the light sweep.
         ignitionBoard = hoveredMesh;
-        ignitionStartedAt = performance.now() / 1000;
+        ignitionStartedAt = clock.getElapsedTime();
         pendingWorkspaceId = hoveredMesh.userData.workspace.id;
         pendingWorkspaceAt = ignitionStartedAt + 0.82;
       }
