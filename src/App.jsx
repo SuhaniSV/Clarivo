@@ -1536,7 +1536,7 @@ export default function App() {
     closeTimerRef.current = setTimeout(() => {
       setActiveWs(null);
       setIsClosing(false);
-    }, 360);
+    }, 780);
   }, [activeWs]);
 
   useEffect(() => {
@@ -1742,8 +1742,8 @@ export default function App() {
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
         <div
-          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 transition-colors duration-500 ${isFlipped && !isClosing ? 'bg-black/35 backdrop-blur-[3px]' : 'bg-transparent pointer-events-none'}`}
-          style={{ perspective: '1600px' }}
+          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] ${isFlipped || isClosing ? 'bg-black/40 backdrop-blur-[4px]' : 'bg-transparent pointer-events-none'}`}
+          style={{ perspective: '1850px', perspectiveOrigin: '50% 46%' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeWorkspace(); }}
         >
           <div
@@ -1751,8 +1751,14 @@ export default function App() {
             className="relative w-full max-w-[920px] h-[82vh] max-h-[820px]"
             style={{
               transformStyle: 'preserve-3d',
-              transform: isFlipped ? 'rotateY(0deg) scale(1)' : 'rotateY(180deg) scale(0.92)',
-              transition: 'transform 560ms cubic-bezier(0.22, 1.08, 0.36, 1)',
+              WebkitTransformStyle: 'preserve-3d',
+              transformOrigin: '50% 50%',
+              willChange: 'transform',
+              backfaceVisibility: 'visible',
+              transform: isFlipped
+                ? 'translateZ(0px) rotateY(0deg) scale(1)'
+                : 'translateZ(-28px) rotateY(180deg) scale(0.95)',
+              transition: 'transform 780ms cubic-bezier(0.65, 0, 0.35, 1)',
             }}
           >
             {/* Front Face */}
@@ -1761,7 +1767,10 @@ export default function App() {
               style={{
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
-                transform: 'rotateY(180deg)',
+                transformStyle: 'preserve-3d',
+                WebkitTransformStyle: 'preserve-3d',
+                willChange: 'transform',
+                transform: 'rotateY(180deg) translateZ(1px)',
                 background: `linear-gradient(145deg, ${activeWsMeta.bgHex}, #040d10)`,
                 border: `2px solid ${activeWsMeta.color}`,
               }}
@@ -1776,7 +1785,14 @@ export default function App() {
             {/* Back Face */}
             <div
               className="absolute inset-0 rounded-3xl border border-white/15 bg-[#040d10]/94 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100"
-              style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(0deg)' }}
+              style={{
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
+                transformStyle: 'preserve-3d',
+                WebkitTransformStyle: 'preserve-3d',
+                willChange: 'transform',
+                transform: 'rotateY(0deg) translateZ(1px)',
+              }}
             >
               <div className="px-4 sm:px-7 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#07161b]/90 shrink-0">
                 <div className="flex items-center gap-3.5">
