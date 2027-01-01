@@ -986,7 +986,7 @@ export default function App() {
         className="clarivo-brand fixed left-4 top-3 z-50 flex items-center justify-center p-0 transition-transform duration-500 hover:scale-[1.04] sm:left-6 sm:top-4"
       >
         <img
-          src="/clarivo-mark.webp"
+          src={`${import.meta.env.BASE_URL}clarivo-mark.webp`}
           alt="CLARIVO — Clarity Before Creation"
           className="h-[104px] w-[104px] object-contain drop-shadow-[0_8px_24px_rgba(226,184,87,.16)] sm:h-[126px] sm:w-[126px]"
         />
