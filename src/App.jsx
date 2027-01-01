@@ -19,6 +19,17 @@ const WORKSPACES = [
   { id: 'analytics', num: '08', title: 'ANALYTICS', short: 'Analytics', color: '#ff4d6d', bgHex: '#4d0d1d', borderHex: '#fda4af', desc: 'Live KPI intelligence, SVG charts & audit activity log' },
 ];
 
+const BOARD_PALETTES = {
+  ai: { top: '#e4fbfa', bottom: '#a8e5e3', ink: '#07343a', muted: '#28545a', edge: '#087b82', badge: '#075a63' },
+  requirements: { top: '#e7f8ed', bottom: '#b4e8c8', ink: '#103b28', muted: '#315c45', edge: '#168251', badge: '#105d3a' },
+  client: { top: '#fff6df', bottom: '#f4d995', ink: '#4a3109', muted: '#70531f', edge: '#a16b0b', badge: '#754b08' },
+  brief: { top: '#fff0e5', bottom: '#f7c7a5', ink: '#51280f', muted: '#76503a', edge: '#b65c22', badge: '#884015' },
+  scope: { top: '#eaf5ff', bottom: '#b9dcfa', ink: '#0d3455', muted: '#355d7e', edge: '#2878b6', badge: '#1a5689' },
+  tasks: { top: '#fff9d9', bottom: '#f1df91', ink: '#493806', muted: '#70602b', edge: '#9b7714', badge: '#75580c' },
+  export: { top: '#e4f8f0', bottom: '#afe4ce', ink: '#0c3f31', muted: '#315e4e', edge: '#168164', badge: '#105d49' },
+  analytics: { top: '#ffedf1', bottom: '#f3c0cb', ink: '#551c2d', muted: '#79404f', edge: '#ad3e5d', badge: '#822c46' },
+};
+
 const THEMES = {
   midnight: { id: 'midnight', name: 'Midnight Navy', bg: '#030812', accent: '#e2b857', secondary: '#22d3ee', mode: 'dark' },
   dark: { id: 'dark', name: 'Premium Dark', bg: '#09090b', accent: '#f4d28b', secondary: '#a1a1aa', mode: 'dark' },
@@ -251,78 +262,77 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
     };
 
     const makeBoardTex = (ws) => {
+      const palette = BOARD_PALETTES[ws.id] || BOARD_PALETTES.ai;
       const c = document.createElement('canvas');
       c.width = 1280;
       c.height = 280;
       const ctx = c.getContext('2d');
 
-      // Deep dark-tinted board base with subtle workspace gradient
+      // Premium enamel-like workspace colour with a bright centre and soft edge falloff.
       const bgGrad = ctx.createLinearGradient(0, 0, c.width, c.height);
-      bgGrad.addColorStop(0, ws.bgHex);
-      bgGrad.addColorStop(0.55, '#07161c');
-      bgGrad.addColorStop(1, '#040d10');
+      bgGrad.addColorStop(0, palette.top);
+      bgGrad.addColorStop(0.54, palette.top);
+      bgGrad.addColorStop(1, palette.bottom);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, c.width, c.height);
 
-      // Subtle glass sheen
-      const sheen = ctx.createLinearGradient(0, 0, c.width, 0);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.08)');
-      sheen.addColorStop(0.5, 'rgba(255,255,255,0.01)');
-      sheen.addColorStop(1, 'rgba(255,255,255,0.06)');
+      // Restrained satin highlight so the text stays crisp.
+      const sheen = ctx.createLinearGradient(0, 0, 0, c.height);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.38)');
+      sheen.addColorStop(0.46, 'rgba(255,255,255,0.04)');
+      sheen.addColorStop(1, 'rgba(7,25,35,0.06)');
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, c.width, c.height);
 
-      // Clean double-framed electric border
+      // Defined coloured frame: crisp edges instead of a heavy neon bloom.
       ctx.save();
-      ctx.strokeStyle = ws.color;
-      ctx.lineWidth = 8;
-      ctx.shadowColor = ws.color;
-      ctx.shadowBlur = 26;
+      ctx.strokeStyle = palette.edge;
+      ctx.lineWidth = 9;
       ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.5;
-      ctx.shadowColor = '#ffffff';
-      ctx.shadowBlur = 12;
-      ctx.strokeRect(30, 30, c.width - 60, c.height - 60);
+      ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 32, c.width - 64, c.height - 64);
       ctx.restore();
 
-      // Crisp number badge
+      // Dark number plaque for instant contrast.
       ctx.save();
-      ctx.fillStyle = ws.bgHex;
-      ctx.strokeStyle = ws.borderHex;
+      ctx.fillStyle = palette.badge;
+      ctx.strokeStyle = palette.edge;
       ctx.lineWidth = 4;
-      ctx.shadowColor = ws.color;
-      ctx.shadowBlur = 18;
       ctx.fillRect(52, 52, 168, c.height - 104);
       ctx.strokeRect(52, 52, 168, c.height - 104);
       ctx.restore();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '700 84px "JetBrains Mono", monospace';
+      ctx.font = '800 84px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.shadowColor = ws.color;
-      ctx.shadowBlur = 16;
-      ctx.fillText(ws.num, 136, c.height / 2 + 3);
-      ctx.shadowBlur = 0;
+      ctx.fillText(ws.num, 136, c.height / 2 + 2);
 
-      // Pure white clean title & description
+      // Bold deep-ink lettering: no glow or blur, with measured description width.
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = ws.color;
-      ctx.shadowBlur = 22;
-      ctx.font = '700 72px "Space Grotesk", sans-serif';
-      ctx.fillText(ws.title, 256, 110);
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = palette.ink;
+      ctx.font = '800 72px "Space Grotesk", "Inter", sans-serif';
+      ctx.fillText(ws.title, 256, 112);
 
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '500 32px "Inter", sans-serif';
-      ctx.fillText(ws.desc, 256, 186);
-      ctx.shadowBlur = 0;
+      ctx.fillStyle = palette.muted;
+      let descSize = 30;
+      ctx.font = `600 ${descSize}px "Inter", sans-serif`;
+      while (ctx.measureText(ws.desc).width > 945 && descSize > 21) {
+        descSize -= 1;
+        ctx.font = `600 ${descSize}px "Inter", sans-serif`;
+      }
+      ctx.fillText(ws.desc, 258, 187);
+
+      // Fine inner baseline adds a deliberate, crafted sign-system finish.
+      ctx.fillStyle = palette.edge;
+      ctx.globalAlpha = 0.5;
+      ctx.fillRect(258, 213, 128, 5);
+      ctx.globalAlpha = 1;
 
       const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
       return tex;
     };
@@ -338,20 +348,18 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       boardGroup.rotation.y = angle;
 
       const tex = makeBoardTex(ws);
+      const boardPalette = BOARD_PALETTES[ws.id] || BOARD_PALETTES.ai;
       const faceMat = new THREE.MeshStandardMaterial({
         map: tex,
-        emissive: '#ffffff',
-        emissiveMap: tex,
-        emissiveIntensity: 0.78,
-        roughness: 0.16,
-        metalness: 0.22,
+        roughness: 0.34,
+        metalness: 0.08,
       });
       const sideMat = new THREE.MeshStandardMaterial({
-        color: ws.bgHex,
-        emissive: ws.color,
-        emissiveIntensity: 0.55,
-        metalness: 0.7,
-        roughness: 0.22,
+        color: boardPalette.edge,
+        emissive: boardPalette.edge,
+        emissiveIntensity: 0.16,
+        metalness: 0.42,
+        roughness: 0.3,
       });
 
       // Slightly larger, cleaner 3D signboard
@@ -530,38 +538,34 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       boards.forEach((b, idx) => {
         const isActive = b.userData?.workspace?.id === currentActiveId;
         const isHovered = b === hoveredMesh;
-        const s = isActive ? 1.14 : isHovered ? 1.22 : 1.0 + Math.sin(t * 2.2 + idx * 0.7) * 0.02;
+        const s = isActive ? 1.12 : isHovered ? 1.34 : 1.0 + Math.sin(t * 2.2 + idx * 0.7) * 0.018;
         scaleVec.set(s, s, s);
-        b.scale.lerp(scaleVec, 0.14);
+        b.scale.lerp(scaleVec, isHovered ? 0.2 : 0.12);\n        b.position.z += ((isHovered ? 0.24 : 0) - b.position.z) * 0.18;
 
         // Subtle animated vertical float & micro-tilt on boards
         const parent = b.parent;
         if (parent && b.userData?.baseY !== undefined) {
-          const floatOffset = Math.sin(t * 1.8 + (b.userData.phase || idx)) * (isHovered ? 0.09 : 0.04);
+          const floatOffset = Math.sin(t * 1.8 + (b.userData.phase || idx)) * (isHovered ? 0.12 : 0.035);
           parent.position.y += (b.userData.baseY + floatOffset - parent.position.y) * 0.12;
-          const hoverTilt = isHovered ? Math.sin(t * 4.5) * 0.05 : 0;
+          const hoverTilt = isHovered ? Math.sin(t * 4.5) * 0.075 : 0;
           parent.rotation.y += (b.userData.baseRotY + hoverTilt - parent.rotation.y) * 0.12;
         }
 
         const mat = b.material[4] || b.material[0];
         if (mat) {
-          if (isActive) {
-            mat.emissive.set('#ffffff');
-            mat.emissiveIntensity = 1.15 + Math.sin(t * 3.4) * 0.2;
-          } else {
-            mat.emissive.set('#e6fbff');
-            mat.emissiveIntensity = isHovered ? 1.12 : 0.72 + Math.sin(t * 2.4 + idx) * 0.14;
-          }
+          // Keep the enamel lettering dark and readable; add only a restrained hover lift.
+          mat.emissive.set('#ffffff');
+          mat.emissiveIntensity = isHovered ? 0.16 : isActive ? 0.07 : 0.025;
         }
 
         // Electric pulse jitter along border + neon frame glow
         const pulse = b.userData.pulse;
         if (pulse?.neonFrame?.material) {
-          pulse.neonFrame.material.opacity = isHovered || isActive ? 0.85 : 0.36 + Math.sin(t * 3.0 + idx) * 0.12;
+          pulse.neonFrame.material.opacity = isHovered ? 0.98 : isActive ? 0.72 : 0.24 + Math.sin(t * 3.0 + idx) * 0.06;
         }
         if (pulse?.line?.geometry) {
           const posAttr = pulse.line.geometry.attributes.position;
-          const amp = isHovered || isActive ? 0.042 : 0.012;
+          const amp = isHovered ? 0.055 : isActive ? 0.03 : 0.008;
           const speed = isHovered || isActive ? 16 : 6;
           for (let i = 0; i < posAttr.count; i++) {
             const bp = pulse.basePts[i];
@@ -569,7 +573,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
             posAttr.setXYZ(i, bp.x + jitter * 0.35, bp.y + jitter, bp.z);
           }
           posAttr.needsUpdate = true;
-          pulse.line.material.opacity = isHovered || isActive ? 1.0 : 0.82;
+          pulse.line.material.opacity = isHovered ? 1.0 : isActive ? 0.94 : 0.72;
         }
         if (pulse?.spark && pulse?.basePts?.length) {
           const totalPts = pulse.basePts.length;
