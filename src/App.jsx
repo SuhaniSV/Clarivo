@@ -793,6 +793,7 @@ export default function App() {
   const [showPostLoginLoader, setShowPostLoginLoader] = useState(false);
   const [workspaceInitialized, setWorkspaceInitialized] = useState(false);
   const [activeWs, setActiveWs] = useState(null);
+  const [hoveredSignpost, setHoveredSignpost] = useState(null);
   const [workspaceIntro, setWorkspaceIntro] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -1027,12 +1028,22 @@ export default function App() {
         <SignpostScene
           activeWorkspace={activeWs}
           onOpenWorkspace={openWorkspace}
+          onHoverWorkspace={setHoveredSignpost}
           projectName={data.project.name}
           themeBg={settings.appearance.bgColor || activeTheme.bg}
           isLightTheme={isLight}
           moduleStatuses={moduleStatuses}
         />
       </div>
+
+      {/* Hover title reveal shared by every signpost */}
+      {!activeWs && hoveredSignpost && (
+        <div className="clarivo-signpost-hover-title" key={hoveredSignpost.id} aria-hidden="true">
+          <span className="clarivo-signpost-hover-kicker">EXPLORE WORKSPACE / {hoveredSignpost.num}</span>
+          <span className="clarivo-signpost-hover-name">{hoveredSignpost.title}</span>
+          <span className="clarivo-signpost-hover-hint">CLICK TO ENTER</span>
+        </div>
+      )}
 
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
