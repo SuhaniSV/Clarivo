@@ -748,9 +748,6 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       if (module) createStreetSign(installation, module, config, boards);
     });
 
-    const briefModule = modules.find((item) => item.id === "project-brief");
-    if (briefModule) createFramedBrief(installation, briefModule, boards);
-
     const noAssumptionsModule = modules.find((item) => item.id === "missing");
     if (noAssumptionsModule) createRoundBadge(installation, noAssumptionsModule, boards);
 
