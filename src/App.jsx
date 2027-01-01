@@ -989,26 +989,22 @@ export default function App() {
         </span>
       </button>
 
-      {/* Compact numbered navigation rail */}
-      <aside className="clarivo-main-sidebar fixed left-4 top-24 bottom-4 z-30 flex w-[76px] flex-col items-center overflow-hidden rounded-[24px] border border-cyan-100/10 bg-[#06131f]/82 px-2 py-3 text-slate-100 shadow-[0_24px_80px_rgba(0,0,0,.48)] backdrop-blur-2xl">
-        <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-xl border border-cyan-100/10 bg-white/[0.04]">
-          <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,.8)]" />
-        </div>
-        <div className="clarivo-sidebar-scroll flex w-full flex-1 flex-col items-center gap-2 overflow-y-auto">
-          {WORKSPACES.map((item, index) => {
-            const selected = activeWs === item.id;
-            const status = moduleStatuses[item.id];
-            return (
-              <button key={item.id} type="button" title={item.title} aria-label={item.title} onClick={() => openWorkspace(item.id)}
-                className={`clarivo-sidebar-link group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border font-mono text-[12px] font-bold transition-all duration-300 ${selected ? 'border-amber-200/40 bg-amber-200/[0.13] text-amber-100 shadow-[0_0_22px_rgba(226,184,87,.12)]' : 'border-white/[0.06] bg-white/[0.035] text-slate-300 hover:border-cyan-100/20 hover:bg-white/[0.08]'}`}
-                style={{ '--rail-accent': item.color }}>
-                {item.num || String(index + 1).padStart(2, '0')}
-                {selected && <span className="absolute -right-0.5 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(226,184,87,.8)]" />}
-              </button>
-            );
-          })}
-        </div>
-      </aside>
+      {/* Floating constellation navigation — no sidebar panel */}
+      <nav className="clarivo-constellation-nav fixed left-5 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-3" aria-label="Workspace navigation">
+        <span className="clarivo-constellation-label">NAV</span>
+        <span className="clarivo-constellation-line" aria-hidden="true" />
+        {WORKSPACES.map((item, index) => {
+          const selected = activeWs === item.id;
+          return (
+            <button key={item.id} type="button" title={item.title} aria-label={item.title} onClick={() => openWorkspace(item.id)}
+              className={`clarivo-constellation-bubble group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-bold transition-all duration-300 ${selected ? 'is-active' : ''}`}
+              style={{ '--bubble-accent': item.color, '--bubble-index': index }}>
+              {item.num || String(index + 1).padStart(2, '0')}
+              <span className="clarivo-constellation-tooltip">{item.title}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Profile shortcut — top right */}
       <button type="button" onClick={() => setActiveSettingsSection('profile')}
