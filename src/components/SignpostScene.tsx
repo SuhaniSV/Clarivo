@@ -60,7 +60,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     sceneRefs.current = { scene, THREE, refreshModuleTextures: null };
 
     const camera = new THREE.PerspectiveCamera(45, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
-    camera.position.set(0.15, 1.35, 12.5);
+    camera.position.set(0.15, 1.35, getOverviewDistance());
 
     // Cinematic street-photography lighting: warm key, soft neutral fill and cool edge separation.
     scene.add(new THREE.AmbientLight('#e9e0d7', 0.36));
@@ -86,7 +86,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     scene.add(amberBounce);
 
     const rootGroup = new THREE.Group();
-    const getSceneScale = () => (window.innerWidth >= 1024 ? 1.34 : 1.0);
+    const getSceneScale = () => (window.innerWidth >= 1024 ? 1.1 : 0.78);
+    const getOverviewDistance = () => (window.innerWidth >= 1024 ? 18.4 : 22.5);
     rootGroup.scale.setScalar(getSceneScale());
     scene.add(rootGroup);
 
@@ -578,7 +579,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     let targetRotY = 0;
     let targetCamY = 1.35;
     let targetLookY = 0.2;
-    let targetDist = 11.8;
+    let targetDist = getOverviewDistance();
     let lastFocusedId = null;
     let hoveredMesh = null;
     const raycaster = new THREE.Raycaster();
@@ -650,7 +651,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       if (e.target !== renderer.domElement || activeWsRef.current) return;
       targetRotY = 0;
       targetCamY = 1.35;
-      targetDist = 11.8;
+      targetDist = getOverviewDistance();
       setHoverInfo(null);
       hoveredMesh = null;
       renderer.domElement.style.cursor = 'grab';
@@ -663,7 +664,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     };
     const onWheel = (e) => {
       if (e.target !== renderer.domElement) return;
-      targetDist = Math.max(7.2, Math.min(16.5, targetDist + e.deltaY * 0.006));
+      targetDist = Math.max(window.innerWidth >= 1024 ? 15 : 18, Math.min(window.innerWidth >= 1024 ? 27 : 31, targetDist + e.deltaY * 0.008));
       targetRotY += e.deltaY * 0.0012;
     };
     const onResize = () => {
@@ -720,12 +721,12 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       rootGroup.rotation.x += (gentleSway - rootGroup.rotation.x) * 0.025;
 
       // A slow, almost imperceptible camera orbit and dolly give the signpost a filmed-in-3D feel.
-      const orbitX = cinematicIdle ? Math.sin(t * 0.16) * 0.46 : 0;
+      const orbitX = cinematicIdle ? Math.sin(t * 0.16) * 0.22 : 0;
       const cameraDriftY = cinematicIdle ? Math.sin(t * 0.13) * 0.16 : 0;
-      const cameraDolly = cinematicIdle ? Math.sin(t * 0.11 + 0.7) * 0.28 : 0;
+      const cameraDolly = cinematicIdle ? Math.sin(t * 0.11 + 0.7) * 0.14 : 0;
       camera.position.x += (orbitX - camera.position.x) * 0.025;
       camera.position.y += (targetCamY + cameraDriftY - camera.position.y) * 0.035;
-      const desiredDist = currentActiveId ? (isDesktop ? 13.0 : 12.6) : targetDist + cameraDolly;
+      const desiredDist = currentActiveId ? (isDesktop ? 15.5 : 18.5) : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * 0.035;
       const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
       const lookY = currentActiveId
@@ -746,11 +747,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         // Premium magnetic hover: spring scale + a cursor-following 3D card tilt.
         const pointerX = pulse?.pointerX || 0;
         const pointerY = pulse?.pointerY || 0;
-        const targetScale = isHovered ? 1.62 + Math.sin(t * 8.2 + idx) * 0.022 : isActive ? 1.08 : 1;
+        const targetScale = isHovered ? 1.13 + Math.sin(t * 7.2 + idx) * 0.008 : isActive ? 1.04 : 1;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
           visual.scale.lerp(scaleVec, isHovered ? 0.22 : 0.1);
-          visual.position.z += ((isHovered ? 0.62 : 0) - visual.position.z) * (isHovered ? 0.24 : 0.11);
+          visual.position.z += ((isHovered ? 0.18 : 0) - visual.position.z) * (isHovered ? 0.18 : 0.11);
           visual.rotation.z += ((isHovered ? -pointerX * 0.045 : 0) - visual.rotation.z) * 0.14;
           visual.rotation.x += ((isHovered ? pointerY * 0.13 : 0) - visual.rotation.x) * 0.14;
           visual.rotation.y += ((isHovered ? -pointerX * 0.19 : 0) - visual.rotation.y) * 0.14;
@@ -759,7 +760,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         // The post floats gently while the sign itself remains the visual focus.
         const boardRoot = visual?.parent;
         if (boardRoot && b.userData?.baseY !== undefined) {
-          const floatOffset = Math.sin(t * 1.65 + (b.userData.phase || idx)) * (isHovered ? 0.085 : 0.035);
+          const floatOffset = Math.sin(t * 1.45 + (b.userData.phase || idx)) * (isHovered ? 0.05 : 0.028);
           boardRoot.position.y += (b.userData.baseY + floatOffset - boardRoot.position.y) * 0.1;
         }
 
