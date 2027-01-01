@@ -371,3 +371,85 @@ button { cursor:pointer; }
   .clarivo-hero-watermark-title > span,
   .clarivo-hero-watermark-orbit { animation: none; }
 }
+
+
+/* Premium Clarivo polish — preserve the existing navy, teal and warm-gold identity */
+.clarivo-brand {
+  border-color: rgba(226, 184, 87, .27);
+  background: linear-gradient(135deg, rgba(5, 17, 28, .90), rgba(9, 29, 40, .76));
+  box-shadow: 0 14px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.09);
+  transition: border-color .35s ease, box-shadow .35s ease, transform .45s cubic-bezier(.2,.8,.2,1);
+}
+.clarivo-brand:hover {
+  border-color: rgba(246, 210, 139, .55);
+  box-shadow: 0 0 0 1px rgba(226,184,87,.10), 0 0 34px rgba(226,184,87,.16), 0 16px 48px rgba(0,0,0,.32);
+}
+.clarivo-brand-mark {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(246,210,139,.55) !important;
+  background: linear-gradient(145deg, rgba(13,38,50,.96), rgba(5,15,25,.94)) !important;
+  box-shadow: 0 0 24px rgba(226,184,87,.22), inset 0 1px 0 rgba(255,255,255,.16);
+  transition: box-shadow .35s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.clarivo-brand:hover .clarivo-brand-mark {
+  transform: rotate(-8deg) scale(1.055);
+  box-shadow: 0 0 34px rgba(226,184,87,.34), 0 0 12px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.clarivo-brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: -30% auto -30% -65%;
+  width: 42%;
+  transform: skewX(-22deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent);
+  transition: left .7s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.clarivo-brand:hover .clarivo-brand-mark::after { left: 135%; }
+.clarivo-brand .clarivo-display {
+  text-shadow: 0 0 22px rgba(226,184,87,.10);
+  letter-spacing: .095em;
+}
+.clarivo-workspace-frame {
+  filter: drop-shadow(0 34px 82px rgba(0,0,0,.48)) drop-shadow(0 0 28px rgba(34,211,238,.055));
+}
+.clarivo-workspace-backface {
+  background:
+    radial-gradient(ellipse at 9% 0%, rgba(34,211,238,.16), transparent 40%),
+    radial-gradient(ellipse at 94% 100%, rgba(226,184,87,.12), transparent 36%),
+    linear-gradient(145deg, rgba(8,27,40,.92), rgba(4,11,21,.91)) !important;
+  backdrop-filter: blur(22px) saturate(125%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  border-color: rgba(148,213,232,.30) !important;
+  box-shadow: 0 30px 100px rgba(0,0,0,.52), inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 50px rgba(34,211,238,.025);
+}
+.clarivo-workspace-topbar {
+  background: linear-gradient(100deg, rgba(9,33,47,.91), rgba(7,18,31,.88));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.clarivo-workspace-content > * {
+  animation: clarivoPanelRise .55s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes clarivoPanelRise {
+  from { opacity: 0; transform: translate3d(0,10px,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+.clarivo-workspace-content button,
+.clarivo-workspace-content input,
+.clarivo-workspace-content textarea,
+.clarivo-workspace-content select {
+  transition: border-color .25s ease, background-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.clarivo-workspace-content button:hover {
+  box-shadow: 0 7px 22px rgba(0,0,0,.16);
+}
+@media (max-width: 639px) {
+  .clarivo-brand { left: 10px; top: 10px; max-width: calc(100vw - 76px); }
+  .clarivo-brand .clarivo-display { font-size: .95rem; }
+  .clarivo-brand .clarivo-mono { letter-spacing: .12em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-brand, .clarivo-brand-mark, .clarivo-workspace-content > * { animation: none; transition: none; }
+}
