@@ -462,7 +462,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
           transparent: true,
           opacity: 0.08,
         });
-        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), dotMaterial);
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), dotMaterial);
         haloGroup.add(dot);
         orbitDots.push(dot);
       }
@@ -491,7 +491,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
 
       // Two tiny luminous markers make the top edge read like an illuminated sign.
       const markerMaterial = new THREE.MeshBasicMaterial({ color: boardPalette.glow });
-      const markerGeometry = new THREE.SphereGeometry(0.035, 10, 10);
+      const markerGeometry = new THREE.SphereGeometry(0.026, 10, 10);
       [-1.98, 1.98].forEach((x) => {
         const marker = new THREE.Mesh(markerGeometry, markerMaterial);
         marker.position.set(x, 0.48, 0.09);
@@ -535,9 +535,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       // Warm fairy lights use equal physical spacing around the full sign perimeter.
       // Keep the existing brightness while making each bulb smaller and more refined.
       const fairyBulbs = [];
-      const bulbCount = 56;
-      const bulbGeometry = new THREE.SphereGeometry(0.012, 14, 12);
-      const glowGeometry = new THREE.SphereGeometry(0.032, 12, 10);
+      const bulbCount = 76;
+      const bulbGeometry = new THREE.SphereGeometry(0.008, 14, 12);
+      const glowGeometry = new THREE.SphereGeometry(0.021, 12, 10);
       const perimeterWidth = bw * 2;
       const perimeterHeight = bh * 2;
       const perimeterLength = 2 * (perimeterWidth + perimeterHeight);
