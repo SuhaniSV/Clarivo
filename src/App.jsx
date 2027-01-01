@@ -191,24 +191,39 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(el.clientWidth || window.innerWidth, el.clientHeight || window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.12;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#040d10');
-    scene.fog = new THREE.FogExp2('#040d10', 0.036);
+    scene.background = new THREE.Color('#050506');
+    scene.fog = new THREE.FogExp2('#080708', 0.022);
     sceneRefs.current = { scene, THREE };
 
     const camera = new THREE.PerspectiveCamera(45, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
-    camera.position.set(0, 1.35, 11.8);
+    camera.position.set(0.15, 1.35, 12.5);
 
-    scene.add(new THREE.AmbientLight('#e6fffb', 0.58));
-    const keyLight = new THREE.DirectionalLight('#fff2d0', 1.9);
+    // Cinematic street-photography lighting: warm key, soft neutral fill and cool edge separation.
+    scene.add(new THREE.AmbientLight('#e9e0d7', 0.36));
+    const keyLight = new THREE.DirectionalLight('#ffe4c1', 2.05);
     keyLight.position.set(7, 10, 9);
     scene.add(keyLight);
-    const tealRim = new THREE.DirectionalLight('#70f5ff', 1.25);
-    tealRim.position.set(-9, 5, -7);
-    scene.add(tealRim);
+    const coolRim = new THREE.DirectionalLight('#9aa8c4', 0.78);
+    coolRim.position.set(-9, 5, -7);
+    scene.add(coolRim);
+
+    const warmSpot = new THREE.SpotLight('#ffd09a', 18, 34, Math.PI / 5, 0.72, 1.25);
+    warmSpot.position.set(5.5, 8.5, 8);
+    warmSpot.target.position.set(0, 0, 0);
+    scene.add(warmSpot, warmSpot.target);
+
+    const edgeSpot = new THREE.SpotLight('#aab8d4', 8, 30, Math.PI / 4.5, 0.78, 1.35);
+    edgeSpot.position.set(-8, 5.5, -4.5);
+    edgeSpot.target.position.set(0, 0.5, 0);
+    scene.add(edgeSpot, edgeSpot.target);
+
+    const amberBounce = new THREE.PointLight('#ffb875', 0.85, 18, 2);
+    amberBounce.position.set(-5, 1.8, 4);
+    scene.add(amberBounce);
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
@@ -551,7 +566,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
     });
 
     // Ambient dust particles
-    const pCount = 220;
+    const pCount = 260;
     const pGeo = new THREE.BufferGeometry();
     const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
@@ -560,7 +575,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       pPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
     }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: '#e2b857', size: 0.055, transparent: true, opacity: 0.45 }));
+    const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: '#d7b98f', size: 0.04, transparent: true, opacity: 0.26 }));
     scene.add(dust);
 
     let isDragging = false;
@@ -658,17 +673,28 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       const currentActiveId = activeWsRef.current;
       const isDesktop = window.innerWidth >= 1024;
 
+      const cinematicIdle = !isDragging && !hoveredMesh && !currentActiveId;
       if (!isDragging && !hoveredMesh) {
-        targetRotY += currentActiveId ? 0.0008 : 0.002;
+        targetRotY += currentActiveId ? 0.00035 : 0.00072;
       }
 
       const desiredGroupX = currentActiveId ? (isDesktop ? -3.8 : 0) : 0;
       rootGroup.position.x += (desiredGroupX - rootGroup.position.x) * 0.06;
-      rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.06;
-      camera.position.y += (targetCamY - camera.position.y) * 0.06;
-      const desiredDist = currentActiveId ? (isDesktop ? 13.0 : 12.6) : targetDist;
-      camera.position.z += (desiredDist - camera.position.z) * 0.06;
-      camera.lookAt(currentActiveId && isDesktop ? -1.4 : 0, 0.2, 0);
+      rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.045;
+      const gentleSway = cinematicIdle ? Math.sin(t * 0.21) * 0.009 : 0;
+      rootGroup.rotation.x += (gentleSway - rootGroup.rotation.x) * 0.025;
+
+      // A slow, almost imperceptible camera orbit and dolly give the signpost a filmed-in-3D feel.
+      const orbitX = cinematicIdle ? Math.sin(t * 0.16) * 0.46 : 0;
+      const cameraDriftY = cinematicIdle ? Math.sin(t * 0.13) * 0.16 : 0;
+      const cameraDolly = cinematicIdle ? Math.sin(t * 0.11 + 0.7) * 0.28 : 0;
+      camera.position.x += (orbitX - camera.position.x) * 0.025;
+      camera.position.y += (targetCamY + cameraDriftY - camera.position.y) * 0.035;
+      const desiredDist = currentActiveId ? (isDesktop ? 13.0 : 12.6) : targetDist + cameraDolly;
+      camera.position.z += (desiredDist - camera.position.z) * 0.035;
+      const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
+      const lookY = 0.2 + (cinematicIdle ? Math.sin(t * 0.12) * 0.09 : 0);
+      camera.lookAt(lookX, lookY, 0);
 
       dust.rotation.y = t * 0.015;
       baseGold.rotation.z = t * 0.15;
