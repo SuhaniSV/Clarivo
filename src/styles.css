@@ -805,3 +805,134 @@ button { cursor:pointer; }
   .clarivo-top-profile > span:first-child { animation: none; }
   .clarivo-top-profile, .clarivo-top-profile > span:first-child { transition: none; }
 }
+
+
+/* Refined navigation rail — lighter visual hierarchy, depth and elegant active states. */
+.clarivo-main-sidebar {
+  width: 74px;
+  padding: 13px 9px;
+  border: 1px solid rgba(139, 211, 225, .16);
+  border-radius: 25px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(34,211,238,.11), transparent 42%),
+    linear-gradient(180deg, rgba(8,28,40,.94), rgba(4,14,24,.91) 58%, rgba(5,18,27,.96));
+  box-shadow:
+    0 24px 70px rgba(0,0,0,.42),
+    inset 0 1px 0 rgba(255,255,255,.075),
+    inset 1px 0 0 rgba(255,255,255,.025);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+.clarivo-main-sidebar::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, rgba(119,205,220,.11) 12%, rgba(119,205,220,.07) 88%, transparent);
+  pointer-events: none;
+}
+.clarivo-main-sidebar::after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: -28px;
+  width: 72px;
+  height: 150px;
+  border-radius: 50%;
+  background: rgba(34,211,238,.055);
+  filter: blur(26px);
+  pointer-events: none;
+}
+.clarivo-main-sidebar > div:first-child {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 17px;
+  border: 1px solid rgba(117,220,219,.2);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(34,211,238,.10), rgba(255,255,255,.025));
+  box-shadow: 0 7px 20px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.clarivo-main-sidebar > div:first-child span {
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 8px rgba(110,231,183,.9), 0 0 18px rgba(110,231,183,.42);
+}
+.clarivo-sidebar-scroll {
+  position: relative;
+  z-index: 1;
+  gap: 9px;
+  padding: 2px 0 8px;
+}
+.clarivo-sidebar-link {
+  position: relative;
+  width: 45px;
+  min-width: 45px;
+  height: 45px;
+  min-height: 45px;
+  border: 1px solid rgba(155,199,211,.10);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.018));
+  color: rgba(210,226,232,.76);
+  font-size: 11px;
+  letter-spacing: .035em;
+  box-shadow: 0 5px 12px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.045);
+  transition: transform .38s cubic-bezier(.16,1,.3,1), border-color .35s ease, background .35s ease, color .35s ease, box-shadow .35s ease;
+}
+.clarivo-sidebar-link:hover {
+  z-index: 2;
+  transform: translateX(3px) scale(1.075);
+  border-color: rgba(91,218,229,.42);
+  background: linear-gradient(145deg, rgba(34,211,238,.16), rgba(255,255,255,.045));
+  color: #eaffff;
+  box-shadow: 0 8px 22px rgba(0,0,0,.24), 0 0 18px rgba(34,211,238,.09), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.clarivo-sidebar-link:focus-visible {
+  outline: 2px solid rgba(226,184,87,.8);
+  outline-offset: 3px;
+}
+.clarivo-sidebar-link.border-amber-200\/40 {
+  border-color: rgba(246,210,139,.52);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(246,210,139,.20), transparent 75%),
+    linear-gradient(145deg, rgba(226,184,87,.17), rgba(34,211,238,.055));
+  color: #ffe7ad;
+  box-shadow: 0 8px 22px rgba(0,0,0,.22), 0 0 22px rgba(226,184,87,.13), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.clarivo-sidebar-link.border-amber-200\/40::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(255,231,173,.12);
+  border-radius: 11px;
+  pointer-events: none;
+}
+.clarivo-sidebar-link > span.absolute {
+  right: -5px;
+  width: 3px;
+  height: 21px;
+  border-radius: 4px;
+  background: #f4d28b;
+  box-shadow: 0 0 12px rgba(246,210,139,.85), 0 0 22px rgba(246,210,139,.35);
+}
+@media (max-width: 767px) {
+  .clarivo-main-sidebar {
+    padding: 5px 8px;
+    border-radius: 20px;
+  }
+  .clarivo-sidebar-scroll { gap: 6px; }
+  .clarivo-sidebar-link {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    border-radius: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-sidebar-link { transition: none; }
+}
