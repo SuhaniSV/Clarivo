@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { CLARIVO_MODULES, getModuleLiveStatus } from './data/clarivoModules.ts';
 import SignpostScene from './components/SignpostScene.tsx';
 import FlippedModuleCard from './components/FlippedModuleCard.tsx';
+import AnimatedBackground, { ATMOSPHERE_PALETTES } from './components/AnimatedBackground.tsx';
+import WorkspaceDock from './components/WorkspaceDock.tsx';
 
 /* -------------------------------------------------------------------------- */
 /* CONSTANTS & DESIGN TOKENS                                                  */
@@ -13,12 +15,12 @@ const AUTH_KEY = 'clarivo_auth_v1';
 const WORKSPACES = CLARIVO_MODULES;
 
 const THEMES = {
-  midnight: { id: 'midnight', name: 'Midnight Navy', bg: '#030812', accent: '#e2b857', secondary: '#22d3ee', mode: 'dark' },
-  dark: { id: 'dark', name: 'Premium Dark', bg: '#09090b', accent: '#f4d28b', secondary: '#a1a1aa', mode: 'dark' },
-  light: { id: 'light', name: 'Light Minimal', bg: '#f1f5f9', accent: '#0f766e', secondary: '#0284c7', mode: 'light' },
-  teal: { id: 'teal', name: 'Ocean Teal', bg: '#041217', accent: '#2dd4bf', secondary: '#38bdf8', mode: 'dark' },
-  graphite: { id: 'graphite', name: 'Graphite', bg: '#111318', accent: '#cbd5e1', secondary: '#94a3b8', mode: 'dark' },
-  aurora: { id: 'aurora', name: 'Aurora', bg: '#060918', accent: '#a78bfa', secondary: '#2dd4bf', mode: 'dark' },
+  midnight: { id: 'midnight', name: 'Midnight Navy', bg: '#030812', accent: '#e2b857', secondary: '#22d3ee', mode: 'dark', palette: 'cyanGold' },
+  dark: { id: 'dark', name: 'Premium Dark', bg: '#09090b', accent: '#f4d28b', secondary: '#a1a1aa', mode: 'dark', palette: 'cyanGold' },
+  light: { id: 'light', name: 'Light Minimal', bg: '#f1f5f9', accent: '#0f766e', secondary: '#0284c7', mode: 'light', palette: 'cyanGold' },
+  teal: { id: 'teal', name: 'Ocean Teal', bg: '#041217', accent: '#2dd4bf', secondary: '#38bdf8', mode: 'dark', palette: 'emeraldNeon' },
+  graphite: { id: 'graphite', name: 'Graphite', bg: '#111318', accent: '#cbd5e1', secondary: '#94a3b8', mode: 'dark', palette: 'cyanGold' },
+  aurora: { id: 'aurora', name: 'Aurora', bg: '#060918', accent: '#a78bfa', secondary: '#2dd4bf', mode: 'dark', palette: 'violetPulse' },
 };
 
 const SETTINGS_SECTIONS = [
@@ -35,7 +37,7 @@ const SETTINGS_SECTIONS = [
 
 const DEFAULT_SETTINGS = {
   profile: { fullName: 'Aarav Sharma', username: 'aarav_pm', email: 'aarav@clarivo.app' },
-  appearance: { themeId: 'midnight', bgColor: '' },
+  appearance: { themeId: 'midnight', bgColor: '', motionPalette: 'cyanGold' },
 };
 
 const BRIEF_SECTION_KEYS = [
@@ -190,7 +192,7 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
                     <button
                       key={t.id}
                       onClick={() => {
-                        setSettings((p) => ({ ...p, appearance: { ...p.appearance, themeId: t.id, bgColor: '' } }));
+                        setSettings((p) => ({ ...p, appearance: { ...p.appearance, themeId: t.id, bgColor: '', motionPalette: t.palette } }));
                         showToast(`Applied ${t.name} theme`);
                       }}
                       className={`p-3.5 rounded-2xl border text-left transition ${settings.appearance.themeId === t.id ? 'border-[#e2b857] bg-white/10' : 'border-white/10 bg-black/25 hover:bg-white/5'}`}
@@ -202,6 +204,37 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
                       <div className="h-6 rounded-lg border border-white/10" style={{ backgroundColor: t.bg }} />
                     </button>
                   ))}
+                </div>
+
+                <div className="mt-5 space-y-2.5">
+                  <div>
+                    <h4 className="clarivo-display text-sm text-white">Atmosphere palette</h4>
+                    <p className="mt-1 text-[11px] text-slate-400">Choose the accent energy used by the animated backdrop and quick-jump HUD.</p>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {Object.entries(ATMOSPHERE_PALETTES).map(([id, palette]) => {
+                      const selected = (settings.appearance.motionPalette || 'cyanGold') === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            setSettings((p) => ({ ...p, appearance: { ...p.appearance, motionPalette: id } }));
+                            showToast(`Applied ${palette.label} atmosphere`);
+                          }}
+                          className={`rounded-2xl border p-3 text-left transition duration-300 hover:-translate-y-0.5 ${selected ? 'border-white/35 bg-white/[0.10]' : 'border-white/10 bg-black/25 hover:bg-white/[0.05]'}`}
+                        >
+                          <div className="flex items-center gap-1.5">
+                            {palette.ribbonColors.map((color) => (
+                              <span key={color} className="h-3.5 w-3.5 rounded-full border border-white/20" style={{ backgroundColor: color, boxShadow: `0 0 12px ${color}55` }} />
+                            ))}
+                          </div>
+                          <div className="mt-2 text-[11px] font-semibold text-white">{palette.label}</div>
+                          <div className="mt-1 font-mono text-[9px] tracking-wider text-slate-500">{selected ? 'ACTIVE PALETTE' : 'SELECT PALETTE'}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}
@@ -228,7 +261,7 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
 /* -------------------------------------------------------------------------- */
 /* LOGIN & SIGN-UP PAGE                                                       */
 /* -------------------------------------------------------------------------- */
-function LoginPage({ theme, onAuthSuccess, defaultEmail }) {
+function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail }) {
   const isLight = theme.mode === 'light';
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
   const [fullName, setFullName] = useState('');
@@ -286,10 +319,11 @@ function LoginPage({ theme, onAuthSuccess, defaultEmail }) {
 
   return (
     <div
-      className={`relative min-h-screen w-full overflow-hidden flex flex-col lg:flex-row items-center justify-center p-4 sm:p-8 gap-6 transition-all duration-700 ${
-        isLight ? 'bg-slate-100 text-slate-900' : 'bg-[#040d10] text-slate-100'
+      className={`relative isolate min-h-screen w-full overflow-hidden flex flex-col lg:flex-row items-center justify-center p-4 sm:p-8 gap-6 transition-all duration-700 ${
+        isLight ? 'text-slate-900' : 'text-slate-100'
       }`}
     >
+      <AnimatedBackground paletteId={paletteId} />
       <style>{`
         @keyframes clarivoFloat {
           0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
@@ -300,16 +334,6 @@ function LoginPage({ theme, onAuthSuccess, defaultEmail }) {
           100% { transform: translateX(260%) skewX(-18deg); }
         }
       `}</style>
-
-      {/* Ambient Animated Orbs */}
-      <div
-        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full blur-3xl opacity-25"
-        style={{ backgroundColor: theme.secondary, animation: 'clarivoFloat 9s ease-in-out infinite' }}
-      />
-      <div
-        className="pointer-events-none absolute -bottom-28 -right-20 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-20"
-        style={{ backgroundColor: theme.accent, animation: 'clarivoFloat 11s ease-in-out infinite reverse' }}
-      />
 
       {/* Left Showcase Panel */}
       <div
@@ -323,8 +347,8 @@ function LoginPage({ theme, onAuthSuccess, defaultEmail }) {
         />
         <div className="space-y-1.5 relative">
           <div
-            className="text-4xl sm:text-5xl font-bold tracking-tight leading-none"
-            style={{ fontFamily: "'Playfair Display', Georgia, serif", color: theme.accent }}
+            className="clarivo-display text-4xl sm:text-5xl leading-none"
+            style={{ color: theme.accent }}
           >
             PIXEL PAIR
           </div>
@@ -332,14 +356,14 @@ function LoginPage({ theme, onAuthSuccess, defaultEmail }) {
             PRESENTS
           </div>
           <div
-            className="text-4xl sm:text-5xl font-bold tracking-wide leading-none text-white"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            className="clarivo-display text-4xl sm:text-5xl tracking-wide leading-none text-white"
           >
             CLARIVO
           </div>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold leading-tight relative" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
-          Turn Unclear Ideas Into Clear Project Briefs.
+        <h1 className="clarivo-display text-2xl sm:text-3xl leading-tight relative">
+          Turn Unclear Ideas
+          <span className="clarivo-italic-accent mt-1 block" style={{ color: theme.accent }}>Into Clear Project Briefs.</span>
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed relative">
           Explore all 8 interactive workspaces on a 3D signpost, detect contradictions, and export client-ready briefs.
@@ -732,7 +756,14 @@ export default function App() {
   const [settings, setSettings] = useState(() => {
     try {
       const saved = localStorage.getItem(SETTINGS_KEY);
-      return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SETTINGS;
+      if (!saved) return DEFAULT_SETTINGS;
+      const parsed = JSON.parse(saved);
+      return {
+        ...DEFAULT_SETTINGS,
+        ...parsed,
+        profile: { ...DEFAULT_SETTINGS.profile, ...(parsed.profile || {}) },
+        appearance: { ...DEFAULT_SETTINGS.appearance, ...(parsed.appearance || {}) },
+      };
     } catch {
       return DEFAULT_SETTINGS;
     }
@@ -767,6 +798,7 @@ export default function App() {
     [settings.appearance.themeId]
   );
   const isLight = activeTheme.mode === 'light';
+  const motionPalette = settings.appearance.motionPalette || activeTheme.palette || 'cyanGold';
 
   const moduleStatuses = useMemo(
     () => Object.fromEntries(CLARIVO_MODULES.map((module) => [module.id, getModuleLiveStatus(module.id, data)])),
@@ -895,6 +927,7 @@ export default function App() {
     return (
       <LoginPage
         theme={activeTheme}
+        paletteId={motionPalette}
         defaultEmail={settings.profile.email}
         onAuthSuccess={handleAuthSuccess}
       />
@@ -903,10 +936,12 @@ export default function App() {
 
   return (
     <div
-      className="relative w-screen h-screen overflow-hidden select-none sm:select-auto transition-colors duration-300"
-      style={{ fontFamily: "'Inter', sans-serif", backgroundColor: settings.appearance.bgColor || activeTheme.bg }}
+      className="relative isolate w-screen h-screen overflow-hidden select-none sm:select-auto transition-colors duration-300"
+      style={{ fontFamily: "'Inter', sans-serif", backgroundColor: '#04060c' }}
       onClick={() => { setDdOpen(false); setProfileOpen(false); }}
     >
+      <AnimatedBackground paletteId={motionPalette} />
+
       {/* Post-Login Cinematic Brand Reveal & Loading Screen (shown once after login) */}
       {showPostLoginLoader && (
         <PostLoginCinematicLoader
@@ -928,8 +963,8 @@ export default function App() {
       >
         <button
           onClick={closeWorkspace}
-          className="px-3 py-1 rounded-full text-xs font-bold tracking-widest"
-          style={{ fontFamily: "'Playfair Display', serif", color: activeTheme.accent }}
+          className="clarivo-display px-3 py-1 rounded-full text-xs tracking-widest"
+          style={{ color: activeTheme.accent }}
         >
           CLARIVO
         </button>
@@ -1024,6 +1059,16 @@ export default function App() {
           moduleStatuses={moduleStatuses}
         />
       </div>
+
+      {!activeWs && !showPostLoginLoader && (
+        <WorkspaceDock
+          modules={CLARIVO_MODULES}
+          statuses={moduleStatuses}
+          paletteId={motionPalette}
+          activeId={null}
+          onSelect={openWorkspace}
+        />
+      )}
 
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
