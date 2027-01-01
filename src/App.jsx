@@ -131,7 +131,7 @@ export default function App() {
           <div className="scene-vignette" />
           <div className="hero-copy">
             <div className="hero-kicker"><span className="kicker-pulse" /> CLARIVO / REQUIREMENT INTELLIGENCE</div>
-            <h1>read the<br /><em>signs.</em><span className="heading-period">.</span></h1>
+            <h1>read the<br /><em>signs</em><span className="heading-period">.</span></h1>
             <p className="hero-description">Nine signals. One clearer project. Explore how Clarivo turns uncertain client requests into verified decisions.</p>
             <div className="hero-actions">
               <a className="primary-button" href="#modules">Explore the system <span>↗</span></a>
