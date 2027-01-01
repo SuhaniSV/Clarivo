@@ -74,9 +74,13 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       window.innerWidth >= 640 ? 21.2 : 24.5
     );
 
+    const MIN_CAMERA_ZOOM = 1.75;
+    const OVERVIEW_CAMERA_ZOOM = 2;
+    const SELECTED_CAMERA_ZOOM = 2.1;
+
     const camera = new THREE.PerspectiveCamera(getCameraFov(), (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
-    // Keep a clear 2x overview while the longer camera distance preserves all eight signs.
-    camera.zoom = 2;
+    // Open at 2x. All zoom-out interactions are capped so the signpost never drops below 1.75x.
+    camera.zoom = OVERVIEW_CAMERA_ZOOM;
     camera.updateProjectionMatrix();
     camera.position.set(0.15, 1.35, getOverviewDistance());
 
@@ -681,8 +685,10 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     };
     const onWheel = (e) => {
       if (e.target !== renderer.domElement) return;
-      const minDistance = window.innerWidth >= 1024 ? 18 : window.innerWidth >= 640 ? 17 : 15;
-      const maxDistance = window.innerWidth >= 1024 ? 68 : window.innerWidth >= 640 ? 60 : 50;
+      // Camera distance is bounded to the same 2x-to-1.75x overview zoom range on every viewport.
+      const overviewDistance = getOverviewDistance();
+      const minDistance = overviewDistance * 0.62;
+      const maxDistance = overviewDistance * (OVERVIEW_CAMERA_ZOOM / MIN_CAMERA_ZOOM);
       targetDist = Math.max(minDistance, Math.min(maxDistance, targetDist + e.deltaY * 0.008));
       targetRotY += e.deltaY * 0.0012;
     };
@@ -755,8 +761,10 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : 0.035);
 
-      // Hold the 2x overview; on click, smoothly tighten the camera onto the chosen sign.
-      const desiredZoom = currentActiveId ? 2.1 : 2;
+      // Open at 2x; never allow the overview below 1.75x. Selected boards may zoom in further.
+      const desiredZoom = currentActiveId
+        ? SELECTED_CAMERA_ZOOM
+        : Math.max(MIN_CAMERA_ZOOM, OVERVIEW_CAMERA_ZOOM);
       camera.zoom += (desiredZoom - camera.zoom) * (currentActiveId ? 0.045 : 0.035);
       camera.updateProjectionMatrix();
 
