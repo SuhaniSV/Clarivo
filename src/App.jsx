@@ -1536,7 +1536,7 @@ export default function App() {
     closeTimerRef.current = setTimeout(() => {
       setActiveWs(null);
       setIsClosing(false);
-    }, 780);
+    }, 980);
   }, [activeWs]);
 
   useEffect(() => {
@@ -1742,23 +1742,65 @@ export default function App() {
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
         <div
-          className={`fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 transition-[background-color,backdrop-filter] duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] ${isFlipped || isClosing ? 'bg-black/40 backdrop-blur-[4px]' : 'bg-transparent pointer-events-none'}`}
-          style={{ perspective: '1850px', perspectiveOrigin: '50% 46%' }}
+          className={"fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 overflow-hidden transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.22,0.61,0.36,1)] " + (isFlipped || isClosing ? 'bg-[#030811]/55 backdrop-blur-[7px]' : 'bg-transparent pointer-events-none')}
+          style={{ perspective: '2100px', perspectiveOrigin: '50% 46%' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeWorkspace(); }}
         >
+          {/* Atmospheric workspace backdrop: soft aurora, fine grid and floating light. */}
+          <div
+            aria-hidden="true"
+            className={"pointer-events-none absolute inset-0 transition-opacity duration-900 ease-out " + (isFlipped || isClosing ? 'opacity-100' : 'opacity-0')}
+            style={{
+              background: 'radial-gradient(ellipse at 78% 48%, ' + activeWsMeta.color + '32 0%, transparent 42%), radial-gradient(ellipse at 18% 82%, rgba(34,211,238,0.13) 0%, transparent 38%), linear-gradient(135deg, rgba(3,8,17,0.92), rgba(5,17,28,0.82))',
+            }}
+          >
+            <div
+              className="absolute inset-0 opacity-25"
+              style={{
+                backgroundImage: 'linear-gradient(rgba(180,220,235,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(180,220,235,0.12) 1px, transparent 1px)',
+                backgroundSize: '54px 54px',
+                maskImage: 'radial-gradient(ellipse at 72% 48%, black 5%, transparent 78%)',
+                WebkitMaskImage: 'radial-gradient(ellipse at 72% 48%, black 5%, transparent 78%)',
+              }}
+            />
+            <div
+              className="absolute -top-40 right-[8%] w-[34rem] h-[34rem] rounded-full blur-3xl opacity-25"
+              style={{ background: 'radial-gradient(circle, ' + activeWsMeta.color + '70, transparent 68%)', animation: 'clarivoWorkspaceAurora 13s ease-in-out infinite' }}
+            />
+            <div
+              className="absolute -bottom-56 left-[8%] w-[30rem] h-[30rem] rounded-full blur-3xl opacity-20"
+              style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.62), transparent 68%)', animation: 'clarivoWorkspaceAurora 17s ease-in-out infinite reverse' }}
+            />
+            <div
+              className="absolute inset-x-0 top-1/2 h-px opacity-30"
+              style={{ background: 'linear-gradient(90deg, transparent, ' + activeWsMeta.color + ', rgba(255,255,255,0.55), transparent)' }}
+            />
+          </div>
+          <style>{'
+            @keyframes clarivoWorkspaceAurora {
+              0%, 100% { transform: translate3d(0, 0, 0) scale(0.94); opacity: 0.48; }
+              50% { transform: translate3d(-34px, 26px, 0) scale(1.08); opacity: 0.82; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .clarivo-workspace-motion { transition-duration: 1ms !important; }
+            }
+          '}</style>
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[920px] h-[82vh] max-h-[820px]"
+            className="clarivo-workspace-motion relative z-10 w-full max-w-[920px] h-[82vh] max-h-[820px]"
             style={{
               transformStyle: 'preserve-3d',
               WebkitTransformStyle: 'preserve-3d',
               transformOrigin: '50% 50%',
-              willChange: 'transform',
+              willChange: 'transform, filter',
               backfaceVisibility: 'visible',
+              filter: isFlipped
+                ? 'drop-shadow(0 34px 90px rgba(0,0,0,0.58)) drop-shadow(0 0 34px rgba(34,211,238,0.12))'
+                : 'drop-shadow(0 12px 28px rgba(0,0,0,0.18))',
               transform: isFlipped
-                ? 'translateZ(0px) rotateY(0deg) scale(1)'
-                : 'translateZ(-28px) rotateY(180deg) scale(0.95)',
-              transition: 'transform 780ms cubic-bezier(0.65, 0, 0.35, 1)',
+                ? 'translate3d(0,0,0) rotateY(0deg) scale(1)'
+                : 'translate3d(0,42px,-110px) rotateY(180deg) scale(0.86)',
+              transition: 'transform 920ms cubic-bezier(0.22, 1, 0.36, 1), filter 920ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
             {/* Front Face */}
