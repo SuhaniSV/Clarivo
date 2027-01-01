@@ -533,8 +533,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       // Small alternating amber and warm-white bulbs twinkle independently.
       const fairyBulbs = [];
       const bulbCount = 40;
-      const bulbGeometry = new THREE.SphereGeometry(0.045, 14, 12);
-      const glowGeometry = new THREE.SphereGeometry(0.105, 12, 10);
+      const bulbGeometry = new THREE.SphereGeometry(0.032, 14, 12);
+      const glowGeometry = new THREE.SphereGeometry(0.075, 12, 10);
       for (let bulbIndex = 0; bulbIndex < bulbCount; bulbIndex++) {
         const pointIndex = Math.floor((bulbIndex / bulbCount) * basePts.length);
         const point = basePts[pointIndex];
