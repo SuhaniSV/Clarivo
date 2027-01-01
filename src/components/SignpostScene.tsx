@@ -603,6 +603,10 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     let lastFocusedId = null;
     let focusStartedAt = 0;
     let hoveredMesh = null;
+    let ignitionBoard = null;
+    let ignitionStartedAt = -Infinity;
+    let pendingWorkspaceId = null;
+    let pendingWorkspaceAt = Infinity;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const scaleVec = new THREE.Vector3();
@@ -678,9 +682,13 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       renderer.domElement.style.cursor = 'grab';
     };
     const onClick = (e) => {
-      if (e.target !== renderer.domElement) return;
+      if (e.target !== renderer.domElement || pendingWorkspaceId) return;
       if (hoveredMesh && hoveredMesh.userData?.workspace) {
-        onOpenWorkspaceRef.current(hoveredMesh.userData.workspace.id);
+        // Ignite the selected sign first; launch its workspace after the light sweep.
+        ignitionBoard = hoveredMesh;
+        ignitionStartedAt = performance.now() / 1000;
+        pendingWorkspaceId = hoveredMesh.userData.workspace.id;
+        pendingWorkspaceAt = ignitionStartedAt + 0.82;
       }
     };
     // Scroll gestures also trigger a spring-like, staggered pop across the signboards.
@@ -727,6 +735,23 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const t = clock.getElapsedTime();
       const currentActiveId = activeWsRef.current;
       const isDesktop = window.innerWidth >= 1024;
+
+      if (pendingWorkspaceId && t >= pendingWorkspaceAt) {
+        const workspaceToOpen = pendingWorkspaceId;
+        pendingWorkspaceId = null;
+        pendingWorkspaceAt = Infinity;
+        onOpenWorkspaceRef.current(workspaceToOpen);
+      }
+
+      const ignitionAge = t - ignitionStartedAt;
+      const ignitionActive = ignitionBoard && ignitionAge >= 0 && ignitionAge < 1.8;
+      const ignitionStrength = ignitionActive
+        ? ignitionAge < 0.14
+          ? ignitionAge / 0.14
+          : ignitionAge < 1.05
+            ? 1
+            : Math.max(0, (1.8 - ignitionAge) / 0.75)
+        : 0;
 
       // Both board clicks and the 01–08 dock use the same camera focus path.
       if (currentActiveId !== lastFocusedId) {
@@ -793,6 +818,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       boards.forEach((b, idx) => {
         const isActive = b.userData?.workspace?.id === currentActiveId;
         const isHovered = b === hoveredMesh;
+        const isIgniting = b === ignitionBoard && ignitionActive;
+        const localIgnition = isIgniting ? ignitionStrength : 0;
         const pulse = b.userData.pulse;
         const visual = pulse?.visualGroup;
 
@@ -808,6 +835,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         const pointerY = pulse?.pointerY || 0;
         const targetScale = isActive
           ? 1.34 + Math.sin(t * 5.2 + idx) * 0.012
+          : isIgniting ? 1.04 + Math.sin(Math.min(1, ignitionAge / 0.82) * Math.PI) * 0.16
           : isHovered ? 1.08 + Math.sin(t * 7.2 + idx) * 0.006
           : 1 + scrollPop * 0.24;
         scaleVec.set(targetScale, targetScale, targetScale);
@@ -815,12 +843,14 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
           visual.scale.lerp(scaleVec, isActive ? 0.15 : isHovered ? 0.22 : 0.1);
           const targetPopZ = isActive
             ? 0.92 + Math.sin(t * 3.4 + idx) * 0.025
+            : isIgniting ? 0.78 * localIgnition
             : isHovered ? 0.18 : scrollPop * 0.62;
-          visual.position.z += (targetPopZ - visual.position.z) * (isActive ? 0.16 : isHovered ? 0.18 : scrollPop > 0 ? 0.24 : 0.11);
+          visual.position.z += (targetPopZ - visual.position.z) * (isActive ? 0.16 : isIgniting ? 0.26 : isHovered ? 0.18 : scrollPop > 0 ? 0.24 : 0.11);
           const focusAge = Math.max(0, t - focusStartedAt);
           const focusRoll = isActive ? Math.sin(Math.min(1, focusAge) * Math.PI) * 0.075 : 0;
           const scrollTilt = scrollPop * (scrollPopDirection > 0 ? -0.055 : 0.055);
-          visual.rotation.z += ((isHovered ? -pointerX * 0.045 : isActive ? focusRoll : scrollTilt) - visual.rotation.z) * (isActive ? 0.11 : 0.14);
+          const ignitionTilt = isIgniting ? -0.07 * localIgnition : 0;
+          visual.rotation.z += ((isHovered ? -pointerX * 0.045 : isActive ? focusRoll : isIgniting ? ignitionTilt : scrollTilt) - visual.rotation.z) * (isIgniting ? 0.22 : isActive ? 0.11 : 0.14);
           visual.rotation.x += ((isHovered ? pointerY * 0.13 : isActive ? 0.035 : 0) - visual.rotation.x) * 0.14;
           visual.rotation.y += ((isHovered ? -pointerX * 0.19 : 0) - visual.rotation.y) * 0.14;
         }
@@ -833,71 +863,81 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         }
 
         const hasHoverFocus = Boolean(hoveredMesh);
-        const dimmed = hasHoverFocus ? !isHovered : Boolean(currentActiveId && !isActive);
+        const dimmed = hasHoverFocus ? (!isHovered && !isIgniting) : Boolean(currentActiveId && !isActive && !isIgniting);
         const face = b.material[4] || b.material[0];
         if (face) {
           face.color.lerp(dimmed ? focusDim : focusWhite, 0.16);
-          face.emissive.set('#ffffff');
-          face.emissiveIntensity = dimmed ? 0.002 : isHovered ? 0.16 : isActive ? 0.055 : 0.018;
+          face.emissive.set(isIgniting ? (pulse?.palette?.glow || '#ffffff') : '#ffffff');
+          face.emissiveIntensity = dimmed ? 0.002 : isIgniting ? 0.28 + localIgnition * 0.82 : isHovered ? 0.16 : isActive ? 0.12 : 0.018;
         }
         if (pulse?.sideMaterial) {
           pulse.sideMaterial.color.lerp(dimmed ? sideFocusDim : pulse.sideColor, 0.14);
-          pulse.sideMaterial.emissiveIntensity = dimmed ? 0.025 : isHovered ? 0.24 : 0.12;
+          pulse.sideMaterial.emissiveIntensity = dimmed ? 0.025 : isIgniting ? 0.75 + localIgnition * 0.9 : isHovered ? 0.24 : isActive ? 0.42 : 0.12;
         }
 
         if (pulse?.boardLight) {
-          pulse.boardLight.intensity = dimmed ? 0.12 : isHovered
-            ? 4.2 + Math.sin(t * 10 + idx) * 0.32
-            : isActive ? 1.3 : 0.72 + scrollPop * 1.5;
-          pulse.boardLight.distance = isHovered ? 7.2 : 5.2;
-          pulse.boardLight.position.x += ((isHovered ? pointerX * 1.45 : 0) - pulse.boardLight.position.x) * 0.2;
-          pulse.boardLight.position.y += ((isHovered ? pointerY * 0.34 : 0.05) - pulse.boardLight.position.y) * 0.2;
+          pulse.boardLight.intensity = dimmed ? 0.12 : isIgniting
+            ? 5.8 + Math.sin(t * 28 + idx) * 1.15 * localIgnition
+            : isHovered
+              ? 4.2 + Math.sin(t * 10 + idx) * 0.32
+              : isActive ? 2.2 : 0.72 + scrollPop * 1.5;
+          pulse.boardLight.distance = isIgniting ? 10.5 : isHovered ? 7.2 : 5.2;
+          pulse.boardLight.position.x += (((isHovered ? pointerX * 1.45 : 0)) - pulse.boardLight.position.x) * 0.2;
+          pulse.boardLight.position.y += (((isHovered ? pointerY * 0.34 : 0.05)) - pulse.boardLight.position.y) * 0.2;
         }
 
         if (pulse?.neonFrame?.material) {
-          pulse.neonFrame.material.opacity = dimmed ? 0.08 : isHovered
-            ? 1 + Math.sin(t * 9 + idx) * 0.05
-            : isActive ? 0.68 : 0.38;
+          pulse.neonFrame.material.opacity = dimmed ? 0.08 : isIgniting
+            ? 0.72 + localIgnition * 0.55 + Math.sin(t * 30 + idx) * 0.12 * localIgnition
+            : isHovered ? 1 + Math.sin(t * 9 + idx) * 0.05
+            : isActive ? 0.92 : 0.38;
         }
 
         // Hover activation sequence: orbital halo, travelling nodes and expanding ripples.
         if (pulse?.haloGroup) {
-          const targetHaloScale = isHovered ? 1.08 : 0.94;
+          const targetHaloScale = isIgniting ? 1.22 : isHovered ? 1.08 : 0.94;
           const currentHaloScale = pulse.haloGroup.scale.x;
-          pulse.haloGroup.scale.setScalar(currentHaloScale + (targetHaloScale - currentHaloScale) * 0.12);
-          pulse.haloGroup.rotation.z = isHovered
-            ? Math.sin(t * 1.2 + idx) * 0.11
+          pulse.haloGroup.scale.setScalar(currentHaloScale + (targetHaloScale - currentHaloScale) * (isIgniting ? 0.2 : 0.12));
+          pulse.haloGroup.rotation.z = isIgniting
+            ? Math.sin(t * 2.4 + idx) * 0.16
+            : isHovered ? Math.sin(t * 1.2 + idx) * 0.11
             : Math.sin(t * 0.2 + idx) * 0.018;
 
           if (pulse.haloOuter?.material) {
-            pulse.haloOuter.material.opacity = dimmed ? 0.025 : isHovered ? 0.82 + Math.sin(t * 6 + idx) * 0.12 : 0.12;
-            pulse.haloOuter.rotation.z = t * (isHovered ? 0.38 : 0.045);
+            pulse.haloOuter.material.opacity = dimmed ? 0.025 : isIgniting
+              ? 0.72 + localIgnition * 0.25
+              : isHovered ? 0.82 + Math.sin(t * 6 + idx) * 0.12 : 0.12;
+            pulse.haloOuter.rotation.z = t * (isIgniting ? 0.72 : isHovered ? 0.38 : 0.045);
           }
           if (pulse.haloInner?.material) {
-            pulse.haloInner.material.opacity = dimmed ? 0.02 : isHovered ? 0.48 : 0.08;
-            pulse.haloInner.rotation.z = Math.PI / 2.8 - t * (isHovered ? 0.62 : 0.025);
+            pulse.haloInner.material.opacity = dimmed ? 0.02 : isIgniting ? 0.5 + localIgnition * 0.28 : isHovered ? 0.48 : 0.08;
+            pulse.haloInner.rotation.z = Math.PI / 2.8 - t * (isIgniting ? 0.92 : isHovered ? 0.62 : 0.025);
           }
 
           pulse.orbitDots?.forEach((dot, dotIndex) => {
-            const angle = t * (isHovered ? 1.8 : 0.32) + (dotIndex / 4) * Math.PI * 2 + idx * 0.4;
+            const angle = t * (isIgniting ? 2.6 : isHovered ? 1.8 : 0.32) + (dotIndex / 4) * Math.PI * 2 + idx * 0.4;
             dot.position.set(Math.cos(angle) * 2.45, Math.sin(angle) * 0.68, -0.02);
-            const dotScale = isHovered ? 1.5 + Math.sin(t * 8 + dotIndex) * 0.35 : 0.7;
+            const dotScale = isIgniting
+              ? 1.25 + localIgnition * 1.1 + Math.sin(t * 18 + dotIndex) * 0.12
+              : isHovered ? 1.5 + Math.sin(t * 8 + dotIndex) * 0.35 : 0.7;
             dot.scale.setScalar(dotScale);
-            dot.material.opacity = dimmed ? 0.015 : isHovered ? 0.95 : 0.08;
+            dot.material.opacity = dimmed ? 0.015 : isIgniting ? 0.9 + localIgnition * 0.1 : isHovered ? 0.95 : 0.08;
           });
 
           pulse.rippleRings?.forEach((ripple, rippleIndex) => {
-            const phase = (t * 0.72 + rippleIndex * 0.5 + idx * 0.07) % 1;
-            const expansion = isHovered ? 1 + phase * 0.42 : 0.88;
+            const phase = (t * (isIgniting ? 1.15 : 0.72) + rippleIndex * 0.5 + idx * 0.07) % 1;
+            const expansion = isIgniting ? 1 + phase * 0.72 : isHovered ? 1 + phase * 0.42 : 0.88;
             ripple.scale.set(2.32 * expansion, 0.68 * expansion, 1);
-            ripple.material.opacity = dimmed ? 0 : isHovered ? (1 - phase) * 0.58 : 0;
+            ripple.material.opacity = dimmed ? 0 : isIgniting
+              ? (1 - phase) * (0.55 + localIgnition * 0.28)
+              : isHovered ? (1 - phase) * 0.58 : 0;
           });
         }
 
         if (pulse?.line?.geometry) {
           const posAttr = pulse.line.geometry.attributes.position;
-          const amp = isHovered ? 0.065 : isActive ? 0.022 : 0.008;
-          const speed = isHovered ? 23 : isActive ? 10 : 5;
+          const amp = isIgniting ? 0.09 : isHovered ? 0.065 : isActive ? 0.022 : 0.008;
+          const speed = isIgniting ? 32 : isHovered ? 23 : isActive ? 10 : 5;
           for (let i = 0; i < posAttr.count; i++) {
             const bp = pulse.basePts[i];
             const jitter = Math.sin(t * speed + i * 1.55 + idx) * amp;
@@ -909,11 +949,15 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
 
         // A soft white glint travels across the enamel face while the pointer is over it.
         if (pulse?.shine) {
-          pulse.shine.visible = isHovered || isActive;
-          if (isHovered || isActive) {
+          pulse.shine.visible = isHovered || isActive || isIgniting;
+          if (isIgniting) {
+            const sweep = Math.min(1, ignitionAge / 0.72);
+            pulse.shine.position.x = -2.7 + sweep * 5.4;
+            pulse.shine.material.opacity = (ignitionAge < 0.72 ? 1 : Math.max(0, 1 - (ignitionAge - 0.72) * 1.8)) * 0.98;
+          } else if (isHovered || isActive) {
             const sweep = (t * (isActive ? 0.72 : 1.05) + idx * 0.13) % 1;
             pulse.shine.position.x = -2.7 + sweep * 5.4;
-            pulse.shine.material.opacity = isActive ? 0.78 : 0.92;
+            pulse.shine.material.opacity = isActive ? 0.92 : 0.92;
           } else {
             pulse.shine.material.opacity = 0;
             pulse.shine.position.x = -2.45;
@@ -933,8 +977,16 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
             p0.y + (p1.y - p0.y) * frac,
             p0.z + 0.015
           );
-          const sparkScale = isHovered ? 2.45 + Math.sin(t * 13) * 0.22 : isActive ? 1.3 : 0.9;
+          const sparkScale = isIgniting
+            ? 2.8 + Math.sin(t * 24) * 0.65
+            : isHovered ? 2.45 + Math.sin(t * 13) * 0.22
+            : isActive ? 1.3 : 0.9;
           pulse.spark.scale.setScalar(dimmed ? 0.38 : sparkScale);
+          if (isIgniting && pulse.spark.material?.color) {
+            pulse.spark.material.color.set('#ffffff');
+          } else if (pulse.spark.material?.color && pulse?.palette?.glow) {
+            pulse.spark.material.color.set(pulse.palette.glow);
+          }
         }
       });
 
