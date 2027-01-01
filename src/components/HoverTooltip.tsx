@@ -26,7 +26,7 @@ const HoverTooltip = forwardRef(function HoverTooltip({ module, status }, ref) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="font-mono text-[10px] tracking-[0.2em]" style={{ color: module.color }}>
+          <div className="clarivo-mono text-[10px] tracking-[0.2em]" style={{ color: module.color }}>
             MODULE {module.num}
           </div>
           <div className="mt-0.5 text-sm font-extrabold tracking-wide text-white">
@@ -34,7 +34,7 @@ const HoverTooltip = forwardRef(function HoverTooltip({ module, status }, ref) {
           </div>
         </div>
         <span
-          className="shrink-0 rounded-full border px-2 py-1 font-mono text-[9px] tracking-wider"
+          className="shrink-0 rounded-full border px-2 py-1 clarivo-mono text-[9px] tracking-wider"
           style={{
             color: status?.pendingCount > 0 ? '#fbbf24' : '#6ee7b7',
             borderColor: status?.pendingCount > 0 ? 'rgba(251,191,36,.35)' : 'rgba(110,231,183,.3)',
@@ -51,18 +51,18 @@ const HoverTooltip = forwardRef(function HoverTooltip({ module, status }, ref) {
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="rounded-xl border border-white/10 bg-white/[0.045] px-3 py-2">
-          <div className="font-mono text-[9px] uppercase tracking-widest text-slate-500">Items</div>
+          <div className="clarivo-mono text-[9px] uppercase tracking-widest text-slate-500">Items</div>
           <div className="mt-0.5 text-lg font-bold tabular-nums text-white">{status?.itemCount ?? 0}</div>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.045] px-3 py-2">
-          <div className="font-mono text-[9px] uppercase tracking-widest text-slate-500">Pending</div>
+          <div className="clarivo-mono text-[9px] uppercase tracking-widest text-slate-500">Pending</div>
           <div className="mt-0.5 text-lg font-bold tabular-nums" style={{ color: status?.pendingCount > 0 ? '#fbbf24' : '#6ee7b7' }}>
             {status?.pendingCount ?? 0}
           </div>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/10 pt-2 font-mono text-[9px] text-slate-500">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/10 pt-2 clarivo-mono text-[9px] text-slate-500">
         <span className="truncate">OWNER · {status?.owner || module.owner}</span>
         <span className="shrink-0">UPDATED · {status?.lastUpdated || '—'}</span>
       </div>
