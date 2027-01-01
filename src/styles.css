@@ -15,3 +15,41 @@ button, input, textarea, select { font:inherit; }
 button { cursor:pointer; }
 ::selection { color:#07161b; background:#e2b857; }
 @media print { body { overflow:visible; background:white; } }
+
+
+/* Clarivo editorial HUD typography */
+.clarivo-display {
+  font-family: 'Syne', 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.clarivo-italic-accent {
+  font-family: 'Space Grotesk', sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.clarivo-mono {
+  font-family: 'DM Mono', 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+}
+
+@keyframes clarivoAtmosphereBreathe {
+  0% { transform: translate3d(-1.2%, 0.4%, 0) scale(0.96); opacity: 0.22; }
+  100% { transform: translate3d(1.4%, -0.8%, 0) scale(1.06); opacity: 0.48; }
+}
+
+@keyframes clarivoDockEnter {
+  0% { opacity: 0; transform: translate3d(-50%, 16px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+}
+
+.clarivo-dock-enter {
+  animation: clarivoDockEnter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-dock-enter { animation: none; }
+}
