@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="cyanRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18e9f5" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#18e9f5" stop-opacity=".95"/>
+      <stop offset="72%" stop-color="#53cddd" stop-opacity=".52"/>
+      <stop offset="100%" stop-color="#18e9f5" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="goldRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e6b75f" stop-opacity="0"/>
+      <stop offset="42%" stop-color="#ffd78a" stop-opacity=".9"/>
+      <stop offset="100%" stop-color="#d5a34b" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="horizonGlow">
+      <stop offset="0%" stop-color="#00ddec" stop-opacity=".28"/>
+      <stop offset="60%" stop-color="#00b9cd" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#00b9cd" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="tealGlow" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="goldGlow" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="horizonDots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.45" fill="#20d9e8" opacity=".75"/>
+    </pattern>
+    <clipPath id="horizonClip">
+      <ellipse cx="960" cy="1110" rx="720" ry="245"/>
+    </clipPath>
+  </defs>
+
+  <ellipse cx="960" cy="1080" rx="760" ry="245" fill="url(#horizonGlow)" opacity=".85"/>
+
+  <g fill="none" stroke-linecap="round">
+    <g filter="url(#tealGlow)" opacity=".78">
+      <path d="M-110 280 C120 155 250 -5 520 -12 C650 -16 740 32 860 94" stroke="url(#cyanRibbon)" stroke-width="5">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 16 -9; 0 0" dur="18s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-110 340 C160 220 270 52 540 48 C670 43 760 91 900 150" stroke="#1bcada" stroke-opacity=".38" stroke-width="2.3">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 12 -5; 0 0" dur="22s" repeatCount="indefinite"/>
+      </path>
+      <path d="M1080 1010 C1330 880 1510 660 1720 642 C1810 634 1880 667 2015 710" stroke="url(#cyanRibbon)" stroke-width="5">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -18 8; 0 0" dur="20s" repeatCount="indefinite"/>
+      </path>
+      <path d="M1170 1054 C1430 927 1570 750 1785 728 C1880 719 1940 748 2030 792" stroke="#1bcada" stroke-opacity=".32" stroke-width="2.2"/>
+    </g>
+
+    <g filter="url(#goldGlow)" opacity=".74">
+      <path d="M1100 -65 C1290 18 1430 118 1610 102 C1770 89 1870 12 2020 -28" stroke="url(#goldRibbon)" stroke-width="3.2">
+        <animateTransform attributeName="transform" type="translate" values="0 0; -12 9; 0 0" dur="24s" repeatCount="indefinite"/>
+      </path>
+      <path d="M-100 820 C160 910 370 1020 580 976 C715 948 818 875 930 822" stroke="url(#goldRibbon)" stroke-width="3.6">
+        <animateTransform attributeName="transform" type="translate" values="0 0; 14 -7; 0 0" dur="19s" repeatCount="indefinite"/>
+      </path>
+      <path d="M1180 1090 C1410 970 1600 880 1790 904 C1900 918 1960 980 2050 1026" stroke="url(#goldRibbon)" stroke-width="2.6"/>
+    </g>
+
+    <g opacity=".22">
+      <path d="M-90 560 C190 455 360 475 560 600 C690 682 780 736 920 748" stroke="#20b9c9" stroke-width="1.4"/>
+      <path d="M1050 810 C1280 650 1440 520 1640 520 C1790 520 1910 590 2010 650" stroke="#d5ad63" stroke-width="1.3"/>
+      <path d="M-80 1020 C210 1055 420 1000 640 884" stroke="#e0b96b" stroke-width="1.2"/>
+    </g>
+  </g>
+
+  <g clip-path="url(#horizonClip)" opacity=".72">
+    <ellipse cx="960" cy="1110" rx="720" ry="245" fill="url(#horizonDots)"/>
+    <g fill="none" stroke="#1ac9d9" stroke-opacity=".32" stroke-width="1.2" stroke-dasharray="2 10">
+      <path d="M280 1090 Q960 790 1640 1090"/>
+      <path d="M320 1145 Q960 870 1600 1145"/>
+      <path d="M400 1200 Q960 960 1520 1200"/>
+      <path d="M490 1250 Q960 1040 1430 1250"/>
+      <path d="M600 1300 Q960 1110 1320 1300"/>
+      <path d="M690 865 Q820 1090 690 1345"/>
+      <path d="M820 850 Q900 1090 820 1360"/>
+      <path d="M960 845 Q960 1090 960 1370"/>
+      <path d="M1100 850 Q1020 1090 1100 1360"/>
+      <path d="M1230 865 Q1100 1090 1230 1345"/>
+    </g>
+    <ellipse cx="960" cy="1065" rx="480" ry="120" fill="none" stroke="#20d9e8" stroke-opacity=".26" stroke-width="1.2"/>
+    <ellipse cx="960" cy="1065" rx="610" ry="165" fill="none" stroke="#20d9e8" stroke-opacity=".2" stroke-width="1"/>
+  </g>
+
+  <g filter="url(#goldGlow)">
+    <circle cx="250" cy="170" r="3" fill="#ffe0a0"><animate attributeName="opacity" values=".2;1;.2" dur="4.5s" repeatCount="indefinite"/></circle>
+    <circle cx="620" cy="84" r="2.5" fill="#ffd27d"><animate attributeName="opacity" values=".3;1;.3" dur="5.8s" repeatCount="indefinite"/></circle>
+    <circle cx="1480" cy="120" r="3.1" fill="#ffd27d"><animate attributeName="opacity" values=".2;1;.2" dur="4.9s" repeatCount="indefinite"/></circle>
+    <circle cx="1740" cy="210" r="2.5" fill="#ffe0a0"><animate attributeName="opacity" values=".2;.95;.2" dur="6.2s" repeatCount="indefinite"/></circle>
+    <circle cx="385" cy="905" r="2.8" fill="#ffe0a0"><animate attributeName="opacity" values=".25;1;.25" dur="5.1s" repeatCount="indefinite"/></circle>
+    <circle cx="1560" cy="790" r="2.9" fill="#ffe0a0"><animate attributeName="opacity" values=".2;1;.2" dur="4.2s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <g fill="#8beef4">
+    <circle cx="120" cy="385" r="1.4" opacity=".65"><animate attributeName="opacity" values=".15;.8;.15" dur="3.8s" repeatCount="indefinite"/></circle>
+    <circle cx="350" cy="300" r="1.2" opacity=".55"><animate attributeName="opacity" values=".2;.9;.2" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="790" cy="250" r="1.3" opacity=".46"><animate attributeName="opacity" values=".1;.7;.1" dur="4.4s" repeatCount="indefinite"/></circle>
+    <circle cx="1300" cy="330" r="1.2" opacity=".55"><animate attributeName="opacity" values=".15;.8;.15" dur="4.9s" repeatCount="indefinite"/></circle>
+    <circle cx="1830" cy="430" r="1.3" opacity=".58"><animate attributeName="opacity" values=".2;.75;.2" dur="5.6s" repeatCount="indefinite"/></circle>
+    <circle cx="1000" cy="750" r="1.5" opacity=".42"><animate attributeName="opacity" values=".1;.8;.1" dur="4.6s" repeatCount="indefinite"/></circle>
+  </g>
+</svg>
