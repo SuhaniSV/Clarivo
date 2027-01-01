@@ -2,6 +2,7 @@ import React from 'react';
 
 export default function WorkspaceDock({ modules, statuses, onSelect }) {
   return (
+    <>
     <nav
       aria-label="Workspace shortcuts"
       className="clarivo-side-rail fixed left-3 xl:left-5 top-[16vh] z-30 hidden max-h-[calc(100vh-20vh)] min-[900px]:flex flex-col items-center gap-2 overflow-y-auto rounded-[26px] border border-cyan-100/15 bg-[#061522]/82 px-2 py-3.5 shadow-[0_20px_70px_rgba(0,0,0,.46)] backdrop-blur-xl"
@@ -71,5 +72,6 @@ export default function WorkspaceDock({ modules, statuses, onSelect }) {
       </p>
       <div className="mt-3 h-px w-12 bg-gradient-to-r from-cyan-300/70 to-amber-200/70" />
     </aside>
+    </>
   );
 }
