@@ -74,6 +74,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     );
 
     const camera = new THREE.PerspectiveCamera(getCameraFov(), (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
+    // Keep the overview signpost at a true 3x camera zoom.
+    camera.zoom = 3;
+    camera.updateProjectionMatrix();
     camera.position.set(0.15, 1.35, getOverviewDistance());
 
     // Cinematic street-photography lighting: warm key, soft neutral fill and cool edge separation.
@@ -750,6 +753,12 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         ? (window.innerWidth >= 1024 ? 10.8 : window.innerWidth >= 640 ? 12.6 : 15.2)
         : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : 0.035);
+
+      // Smoothly ease from the 3x signpost overview into a tighter selected-board view.
+      const desiredZoom = currentActiveId ? 2.1 : 3;
+      camera.zoom += (desiredZoom - camera.zoom) * (currentActiveId ? 0.045 : 0.035);
+      camera.updateProjectionMatrix();
+
       const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
       const lookY = currentActiveId
         ? targetLookY
