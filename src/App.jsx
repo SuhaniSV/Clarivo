@@ -5,9 +5,7 @@ import FlippedModuleCard from './components/FlippedModuleCard.tsx';
 import AnimatedBackground, { ATMOSPHERE_PALETTES } from './components/AnimatedBackground.tsx';
 import WorkspaceDock from './components/WorkspaceDock.tsx';
 
-/* -------------------------------------------------------------------------- */
-/* CONSTANTS & DESIGN TOKENS                                                  */
-/* -------------------------------------------------------------------------- */
+
 const STORAGE_KEY = 'clarivo_platform_v1';
 const SETTINGS_KEY = 'clarivo_settings_v1';
 const AUTH_KEY = 'clarivo_auth_v1';
