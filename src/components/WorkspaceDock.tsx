@@ -4,13 +4,10 @@ export default function WorkspaceDock({ modules, statuses, onSelect }) {
   return (
     <nav
       aria-label="Workspace shortcuts"
-      className="clarivo-side-rail fixed left-3 xl:left-5 top-1/2 z-30 hidden max-h-[82vh] -translate-y-1/2 min-[900px]:flex flex-col items-center gap-2 overflow-y-auto rounded-[26px] border border-cyan-100/15 bg-[#061522]/78 px-2 py-3.5 shadow-[0_20px_70px_rgba(0,0,0,.42)] backdrop-blur-xl"
+      className="clarivo-side-rail fixed left-3 xl:left-5 top-[16vh] z-30 hidden max-h-[calc(100vh-20vh)] min-[900px]:flex flex-col items-center gap-2 overflow-y-auto rounded-[26px] border border-cyan-100/15 bg-[#061522]/82 px-2 py-3.5 shadow-[0_20px_70px_rgba(0,0,0,.46)] backdrop-blur-xl"
     >
-      <div className="mb-1 flex flex-col items-center gap-1.5 px-1">
+      <div className="mb-1 flex items-center justify-center px-1">
         <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_14px_rgba(34,211,238,.95)]" />
-        <span className="clarivo-mono text-[8px] font-semibold tracking-[0.18em] text-slate-300 [writing-mode:vertical-rl]">
-          WORKSPACES
-        </span>
       </div>
 
       <div className="absolute bottom-6 top-6 left-1/2 -z-10 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-cyan-200/35 to-transparent" />
@@ -57,12 +54,22 @@ export default function WorkspaceDock({ modules, statuses, onSelect }) {
         );
       })}
 
-      <div className="mt-1 flex flex-col items-center gap-1 px-1">
+      <div className="mt-1 flex items-center justify-center px-1">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-200/80 shadow-[0_0_9px_rgba(240,201,121,.8)]" />
-        <span className="clarivo-mono text-[8px] tracking-[0.12em] text-slate-400 [writing-mode:vertical-rl]">
-          01—{String(modules.length).padStart(2, '0')}
-        </span>
       </div>
     </nav>
+
+    <aside
+      aria-label="Workspace guidance"
+      className="fixed right-7 xl:right-12 top-[43vh] z-20 hidden max-w-[210px] rounded-2xl border border-cyan-100/15 bg-[#071522]/65 px-4 py-3.5 shadow-[0_16px_50px_rgba(0,0,0,.22)] backdrop-blur-md xl:block"
+    >
+      <div className="clarivo-mono text-[9px] font-semibold tracking-[0.16em] text-cyan-200/90">
+        WORKSPACES
+      </div>
+      <p className="mt-2 text-[12px] leading-relaxed text-slate-200">
+        Select a number on the left to open its workspace.
+      </p>
+      <div className="mt-3 h-px w-12 bg-gradient-to-r from-cyan-300/70 to-amber-200/70" />
+    </aside>
   );
 }
