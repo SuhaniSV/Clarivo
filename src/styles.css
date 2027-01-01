@@ -526,3 +526,100 @@ html, body, #root {
     width: auto;
   }
 }
+
+
+/* Reference-inspired Clarivo signpost installation */
+:root { --scene-ink: #07121c; --scene-gold: #f2c36d; }
+html, body, #root { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
+body { overflow-x: hidden; background: #07121c; }
+.clarivo-shell { width: 100%; min-height: 100svh; background: #07121c; overflow: hidden; }
+.installation {
+  position: relative; width: 100%; height: 100svh; min-height: 640px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(ellipse at 78% 74%,rgba(230,139,110,.2),transparent 32%),linear-gradient(145deg,#081722,#182a3a 58%,#483546);
+}
+.signpost-scene-wrap,.signpost-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.signpost-canvas { cursor: grab; touch-action: pan-y; }
+.signpost-canvas:active { cursor: grabbing; }
+.floating-header {
+  position: absolute; z-index: 20; top: 12px; left: 50%; transform: translateX(-50%);
+  width: min(760px,calc(100% - 36px)); min-height: 70px; display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; padding: 9px 14px 9px 32px; border: 1px solid rgba(230,231,235,.34); border-radius: 999px;
+  background: linear-gradient(110deg,rgba(10,22,31,.88),rgba(16,24,39,.78)); box-shadow: 0 12px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter: blur(18px);
+}
+.brand { display: inline-flex; align-items: center; gap: 13px; flex-shrink: 0; }
+.brand-word { color: #f6f0e5; font: 800 24px "Space Grotesk",sans-serif; letter-spacing: .035em; }
+.brand-symbol { position: relative; display: inline-block; width: 30px; height: 27px; transform: rotate(-28deg); }
+.brand-symbol i { position: absolute; display: block; width: 11px; height: 22px; border-radius: 3px 7px 2px 4px; background: #f0d4a3; transform: skew(-18deg); }
+.brand-symbol i:nth-child(1) { left: 1px; top: 2px; }
+.brand-symbol i:nth-child(2) { left: 10px; top: 0; height: 17px; }
+.brand-symbol i:nth-child(3) { left: 19px; top: 5px; height: 14px; opacity: .8; }
+.header-divider { width: 1px; height: 34px; flex: 0 0 1px; background: rgba(255,255,255,.18); }
+.zone-picker-wrap { position: relative; margin-left: auto; }
+.zone-picker,.header-cta { border: 0; cursor: pointer; white-space: nowrap; }
+.zone-picker { display: inline-flex; align-items: center; gap: 14px; padding: 12px 14px; color: #f1eee8; background: transparent; font-size: 17px; font-weight: 700; }
+.picker-chevron { color: #d9c9a8; font-size: 18px; }
+.header-cta { min-width: 190px; min-height: 48px; border-radius: 999px; padding: 0 25px; color: #191713; background: linear-gradient(110deg,#fff0d3,#f4d39b); box-shadow: 0 0 25px rgba(246,202,137,.42),inset 0 1px 0 #fff8e9; font-size: 15px; font-weight: 800; letter-spacing: .025em; transition: transform .2s ease,box-shadow .2s ease; }
+.header-cta span { margin-left: 7px; font-size: 17px; }
+.header-cta:hover { transform: translateY(-2px); box-shadow: 0 0 34px rgba(246,202,137,.62); }
+.zone-menu {
+  position: absolute; top: calc(100% + 15px); left: 50%; transform: translateX(-50%); width: 260px; padding: 8px;
+  border: 1px solid rgba(238,208,161,.32); border-radius: 18px; background: rgba(7,17,25,.95);
+  box-shadow: 0 20px 55px rgba(0,0,0,.45); backdrop-filter: blur(18px);
+}
+.zone-menu button { width: 100%; display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 0; border-radius: 10px; color: #ece8df; background: transparent; text-align: left; cursor: pointer; font-size: 11px; }
+.zone-menu button:hover { background: rgba(242,195,109,.12); }
+.zone-menu button span { color: #d7b36f; font: 11px "DM Mono",monospace; }
+.zone-menu button b { margin-left: auto; color: #dfbd7d; font-weight: 400; }
+.rotation-hint {
+  position: absolute; z-index: 8; right: clamp(18px,4vw,60px); bottom: 112px; display: flex; align-items: center; gap: 10px;
+  color: rgba(239,235,226,.78); font: 9px "DM Mono",monospace; letter-spacing: .14em; text-shadow: 0 1px 9px #06101b; pointer-events: none;
+}
+.rotation-hint i { width: 3px; height: 3px; display: block; border-radius: 50%; background: #f2c36d; }
+.rotation-orbit { color: #ffd48f; font: 24px Arial,sans-serif; }
+.bottom-dock {
+  position: absolute; z-index: 20; left: 50%; bottom: 25px; transform: translateX(-50%);
+  width: min(1080px,calc(100% - 56px)); min-height: 60px; display: grid; grid-template-columns: repeat(4,1fr);
+  align-items: stretch; padding: 5px; border: 1px solid rgba(241,218,190,.54); border-radius: 999px;
+  background: rgba(7,17,25,.82); box-shadow: 0 12px 34px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(16px);
+}
+.bottom-dock button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 13px; min-width: 0;
+  border: 0; border-radius: 999px; color: #f0eee8; background: transparent; cursor: pointer;
+  font: 700 12px "Space Grotesk",sans-serif; letter-spacing: .035em; transition: color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.bottom-dock button:not(:last-child)::after { content: "·"; position: absolute; right: -3px; color: #e9d3ae; opacity: .75; }
+.bottom-dock button strong { font: 700 17px "Space Grotesk",sans-serif; }
+.bottom-dock button:hover { color: #171510; background: linear-gradient(110deg,#ffe5b3,#efc17e); box-shadow: 0 0 25px rgba(249,192,109,.55); }
+.modal-backdrop { position: fixed; z-index: 60; inset: 0; display: grid; place-items: center; padding: 22px; background: rgba(2,9,15,.72); backdrop-filter: blur(14px); }
+.module-modal { width: min(100%,540px); position: relative; padding: 34px; border: 1px solid rgba(232,189,121,.45); background: linear-gradient(145deg,#17242e,#08131d); box-shadow: 0 28px 90px rgba(0,0,0,.55),0 0 36px rgba(232,189,121,.09); }
+.modal-close { position: absolute; top: 10px; right: 16px; border: 0; background: transparent; color: #e6e3db; cursor: pointer; font-size: 28px; }
+.modal-kicker { display: flex; align-items: center; gap: 9px; color: #b5c2c4; font: 9px "DM Mono",monospace; letter-spacing: .16em; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #6be0bb; box-shadow: 0 0 14px #6be0bb; }
+.modal-icon { width: 54px; height: 54px; margin: 24px 0 18px; display: grid; place-items: center; color: var(--module-accent); border: 1px solid color-mix(in srgb,var(--module-accent),transparent 45%); box-shadow: 0 0 25px color-mix(in srgb,var(--module-accent),transparent 88%); font-size: 26px; }
+.modal-eyebrow { margin: 0 0 8px; color: var(--module-accent); font: 9px "DM Mono",monospace; letter-spacing: .15em; text-transform: uppercase; }
+.module-modal h2 { margin: 0; color: #f6f0e5; font: 700 36px "Space Grotesk",sans-serif; letter-spacing: -.05em; }
+.module-modal h2 span { color: #efbd70; }
+.modal-description { color: #b2bec0; font-size: 13px; line-height: 1.9; margin: 17px 0 30px; }
+.modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.12); color: #8f9b9d; font: 8px "DM Mono",monospace; letter-spacing: .11em; }
+.modal-done { padding: 10px 13px; border: 1px solid rgba(232,189,121,.45); background: rgba(232,189,121,.08); color: #f1e4ce; cursor: pointer; font-size: 10px; }
+.modal-done span { color: var(--scene-gold); margin-left: 10px; }
+@media (max-width: 760px) {
+  .installation { min-height: 600px; }
+  .floating-header { top: 10px; width: calc(100% - 20px); min-height: 56px; gap: 8px; padding: 6px 7px 6px 14px; }
+  .brand { gap: 7px; }
+  .brand-word { font-size: 15px; }
+  .brand-symbol { width: 23px; height: 22px; transform: scale(.8) rotate(-28deg); }
+  .header-divider { height: 25px; }
+  .zone-picker { gap: 5px; padding: 8px 3px; font-size: 11px; }
+  .header-cta { min-width: auto; min-height: 38px; padding: 0 12px; font-size: 9px; }
+  .rotation-hint { right: 12px; bottom: 75px; font-size: 7px; gap: 6px; }
+  .rotation-orbit { font-size: 18px; }
+  .bottom-dock { bottom: 12px; width: calc(100% - 18px); min-height: 49px; padding: 3px; }
+  .bottom-dock button { gap: 5px; font-size: 7px; letter-spacing: 0; }
+  .bottom-dock button strong { font-size: 11px; }
+  .bottom-dock button:not(:last-child)::after { right: -2px; }
+  .zone-menu { width: min(240px,calc(100vw - 30px)); left: auto; right: -78px; transform: none; }
+  .module-modal { padding: 28px 22px; }
+  .module-modal h2 { font-size: 29px; }
+}
+@media (prefers-reduced-motion: reduce) { .header-cta,.bottom-dock button { transition: none; } }
