@@ -156,6 +156,29 @@
         .replaceAll("12 clarivo modules", "8 Clarivo workspaces")
         .replaceAll("Interactive 3D Signpost", "Eight Interactive Workspaces");
 
+      const oldHoverBlock = [
+        "        interactiveMeshes.forEach(m => {",
+        "          const s = m === hoveredMesh ? 1.055 : 1.0;",
+        "          m.scale.lerp(new THREE.Vector3(s, s, s), 0.14);",
+        "        });"
+      ].join("\\n");
+      const newHoverBlock = [
+        "        interactiveMeshes.forEach(m => {",
+        "          const active = m === hoveredMesh;",
+        "          const scale = active ? 1.16 : 1.0;",
+        "          m.scale.lerp(new THREE.Vector3(scale, scale, scale), 0.16);",
+        "          if (m.userData.glow) {",
+        "            const targetGlow = active ? 0.24 : 0.045;",
+        "            m.userData.glow.material.opacity += (targetGlow - m.userData.glow.material.opacity) * 0.16;",
+        "          }",
+        "          if (m.userData.outlineMaterial) {",
+        "            const targetOutline = active ? 1 : 0.82;",
+        "            m.userData.outlineMaterial.opacity += (targetOutline - m.userData.outlineMaterial.opacity) * 0.16;",
+        "          }",
+        "        });"
+      ].join("\\n");
+      if (!source.includes(oldHoverBlock)) throw new Error("Could not locate the original sign hover animation.");
+      source = source.replace(oldHoverBlock, newHoverBlock);
       // Give all eight workspaces a relevant interactive demo.
       const demoBlock = [
         "    function renderDemo(f) {",
