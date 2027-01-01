@@ -29,6 +29,26 @@ export const ATMOSPHERE_PALETTES = {
   },
 };
 
+class BackgroundCanvasBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { failed: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    console.warn('Clarivo atmosphere WebGL fallback:', error);
+  }
+
+  render() {
+    if (this.state.failed) return null;
+    return this.props.children;
+  }
+}
+
 const STAR_VERTEX = `
   attribute float aSize;
   attribute float aPhase;
@@ -257,19 +277,22 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
           animation: 'clarivoAtmosphereBreathe 18s ease-in-out infinite alternate',
         }}
       />
-      <Canvas
-        className="absolute inset-0"
-        style={{ pointerEvents: 'none' }}
-        camera={{ position: [0, 0, 30], fov: 58, near: 0.1, far: 100 }}
-        dpr={[1, 1.35]}
-        gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
-        onCreated={({ gl }) => {
-          gl.setClearColor(0x000000, 0);
-          gl.outputColorSpace = THREE.SRGBColorSpace;
-        }}
-      >
-        <AtmosphereScene palette={palette} pointerRef={pointerRef} pulseRef={pulseBridge} />
-      </Canvas>
+      <BackgroundCanvasBoundary>
+        <Canvas
+          className="absolute inset-0"
+          style={{ pointerEvents: 'none' }}
+          camera={{ position: [0, 0, 30], fov: 58, near: 0.1, far: 100 }}
+          dpr={[1, 1.15]}
+          gl={{ alpha: true, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false }}
+          fallback={<div className="absolute inset-0" aria-hidden="true" />}
+          onCreated={({ gl }) => {
+            gl.setClearColor(0x000000, 0);
+            gl.outputColorSpace = THREE.SRGBColorSpace;
+          }}
+        >
+          <AtmosphereScene palette={palette} pointerRef={pointerRef} pulseRef={pulseBridge} />
+        </Canvas>
+      </BackgroundCanvasBoundary>
     </div>
   );
 }
