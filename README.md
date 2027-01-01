@@ -1,4 +1,4 @@
-# Clarivo — Clarity Before Creation
+# Clarivo — Clarity Before Creation.
 
 An immersive, interactive landing-page prototype for Clarivo, an AI-powered conversational requirement discovery platform.
 
