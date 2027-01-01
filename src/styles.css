@@ -1184,3 +1184,52 @@ button { cursor:pointer; }
 @media (prefers-reduced-motion: reduce) {
   .clarivo-constellation-bubble { animation: none; }
 }
+
+
+/* Main-page atmosphere: silver CLARIVO watermark on the signpost night-sky backdrop. */
+.clarivo-main-watermark {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(105,132,151,.075), transparent 48%),
+    linear-gradient(145deg, rgba(3,9,18,.18), rgba(4,13,24,.08));
+}
+.clarivo-main-watermark span {
+  display: block;
+  white-space: nowrap;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(5rem, 22vw, 25rem);
+  font-weight: 700;
+  line-height: .8;
+  letter-spacing: .035em;
+  background: linear-gradient(180deg, rgba(245,249,255,.24) 0%, rgba(170,185,199,.13) 48%, rgba(225,233,240,.20) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(207,220,232,.12);
+  filter: drop-shadow(0 0 42px rgba(174,194,211,.07));
+  opacity: .72;
+  transform: translateY(-1vh) scaleX(1.03);
+  animation: clarivoWatermarkDrift 18s ease-in-out infinite alternate;
+}
+@keyframes clarivoWatermarkDrift {
+  from { transform: translate3d(-.5vw,-1vh,0) scaleX(1.02); }
+  to { transform: translate3d(.5vw,1vh,0) scaleX(1.04); }
+}
+@media (max-width: 640px) {
+  .clarivo-main-watermark span {
+    font-size: 25vw;
+    letter-spacing: .015em;
+    -webkit-text-stroke-width: .6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-main-watermark span { animation: none; }
+}
