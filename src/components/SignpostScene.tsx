@@ -68,18 +68,18 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       window.innerWidth >= 1024 ? 39.5 :
       window.innerWidth >= 640 ? 40 : 42
     );
-    // Keep the overview camera close so the signpost starts visibly enlarged at 2x.
+    // Keep the overview camera close so the signpost starts visibly enlarged at 1.5x.
     const getOverviewDistance = () => (
       window.innerWidth >= 1024 ? 20 :
       window.innerWidth >= 640 ? 21.2 : 24.5
     );
 
-    const MIN_CAMERA_ZOOM = 1.75;
-    const OVERVIEW_CAMERA_ZOOM = 2;
-    const SELECTED_CAMERA_ZOOM = 2.1;
+    const MIN_CAMERA_ZOOM = 1.5;
+    const OVERVIEW_CAMERA_ZOOM = 1.5;
+    const SELECTED_CAMERA_ZOOM = 1.6;
 
     const camera = new THREE.PerspectiveCamera(getCameraFov(), (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
-    // Open at 2x. All zoom-out interactions are capped so the signpost never drops below 1.75x.
+    // Open at 1.5x. All zoom-out interactions are capped so the signpost never drops below 1.5x.
     camera.zoom = OVERVIEW_CAMERA_ZOOM;
     camera.updateProjectionMatrix();
     camera.position.set(0.15, 1.35, getOverviewDistance());
@@ -744,7 +744,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
 
     const onWheel = (e) => {
       if (e.target !== renderer.domElement) return;
-      // Camera distance is bounded to the same 2x-to-1.75x overview zoom range on every viewport.
+      // Camera distance is bounded to the same 1.5x overview zoom range on every viewport.
       const overviewDistance = getOverviewDistance();
       const minDistance = overviewDistance * 0.62;
       const maxDistance = overviewDistance * (OVERVIEW_CAMERA_ZOOM / MIN_CAMERA_ZOOM);
@@ -841,7 +841,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : 0.035);
 
-      // Open at 2x; never allow the overview below 1.75x. Selected boards may zoom in further.
+      // Open at 1.5x; selected boards may zoom in slightly further.
       const desiredZoom = currentActiveId
         ? SELECTED_CAMERA_ZOOM
         : Math.max(MIN_CAMERA_ZOOM, OVERVIEW_CAMERA_ZOOM);
