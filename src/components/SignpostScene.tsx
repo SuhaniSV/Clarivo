@@ -59,17 +59,21 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     scene.fog = new THREE.FogExp2('#080708', 0.022);
     sceneRefs.current = { scene, THREE, refreshModuleTextures: null };
 
-    // Responsive framing: tablet-sized embeds should not inherit the distant phone camera.
+    // Cinematic, closer overview framing across desktop, tablet and phone.
     const getSceneScale = () => (
-      window.innerWidth >= 1024 ? 1.06 :
-      window.innerWidth >= 640 ? 0.96 : 0.78
+      window.innerWidth >= 1024 ? 1.12 :
+      window.innerWidth >= 640 ? 1.04 : 0.84
+    );
+    const getCameraFov = () => (
+      window.innerWidth >= 1024 ? 39.5 :
+      window.innerWidth >= 640 ? 40 : 42
     );
     const getOverviewDistance = () => (
-      window.innerWidth >= 1024 ? 19.6 :
-      window.innerWidth >= 640 ? 20.8 : 24
+      window.innerWidth >= 1024 ? 20 :
+      window.innerWidth >= 640 ? 21.2 : 24.5
     );
 
-    const camera = new THREE.PerspectiveCamera(45, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(getCameraFov(), (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
     camera.position.set(0.15, 1.35, getOverviewDistance());
 
     // Cinematic street-photography lighting: warm key, soft neutral fill and cool edge separation.
@@ -589,6 +593,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     let targetLookY = 0.2;
     let targetDist = getOverviewDistance();
     let lastFocusedId = null;
+    let focusStartedAt = 0;
     let hoveredMesh = null;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -682,6 +687,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const w = el.clientWidth || window.innerWidth;
       const h = el.clientHeight || window.innerHeight;
       camera.aspect = w / h;
+      camera.fov = getCameraFov();
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -705,6 +711,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
 
       // Both board clicks and the 01–08 dock use the same camera focus path.
       if (currentActiveId !== lastFocusedId) {
+        focusStartedAt = t;
         if (currentActiveId) {
           const focusedBoard = boards.find((board) => board.userData?.workspace?.id === currentActiveId);
           if (focusedBoard) {
@@ -724,7 +731,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         targetRotY += currentActiveId ? 0.00035 : 0.00072;
       }
 
-      const desiredGroupX = currentActiveId ? (isDesktop ? -3.8 : 0) : 0;
+      const desiredGroupX = currentActiveId
+        ? (window.innerWidth >= 1024 ? -4.2 : window.innerWidth >= 640 ? -1.25 : 0)
+        : 0;
       rootGroup.position.x += (desiredGroupX - rootGroup.position.x) * 0.06;
       rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.045;
       const gentleSway = cinematicIdle ? Math.sin(t * 0.21) * 0.009 : 0;
@@ -736,10 +745,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const cameraDolly = cinematicIdle ? Math.sin(t * 0.11 + 0.7) * 0.14 : 0;
       camera.position.x += (orbitX - camera.position.x) * 0.025;
       camera.position.y += (targetCamY + cameraDriftY - camera.position.y) * 0.035;
+      // A strong dolly-in makes the selected sign feel like it travels toward the viewer.
       const desiredDist = currentActiveId
-        ? (window.innerWidth >= 1024 ? 16.2 : window.innerWidth >= 640 ? 17.8 : 20)
+        ? (window.innerWidth >= 1024 ? 10.8 : window.innerWidth >= 640 ? 12.6 : 15.2)
         : targetDist + cameraDolly;
-      camera.position.z += (desiredDist - camera.position.z) * 0.035;
+      camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : 0.035);
       const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
       const lookY = currentActiveId
         ? targetLookY
@@ -759,25 +769,30 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         // Premium magnetic hover: spring scale + a cursor-following 3D card tilt.
         const pointerX = pulse?.pointerX || 0;
         const pointerY = pulse?.pointerY || 0;
-        const targetScale = isHovered ? 1.08 + Math.sin(t * 7.2 + idx) * 0.006 : isActive ? 1.025 : 1;
+        const targetScale = isActive
+          ? 1.34 + Math.sin(t * 5.2 + idx) * 0.012
+          : isHovered ? 1.08 + Math.sin(t * 7.2 + idx) * 0.006 : 1;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
-          visual.scale.lerp(scaleVec, isHovered ? 0.22 : 0.1);
-          visual.position.z += ((isHovered ? 0.18 : 0) - visual.position.z) * (isHovered ? 0.18 : 0.11);
-          visual.rotation.z += ((isHovered ? -pointerX * 0.045 : 0) - visual.rotation.z) * 0.14;
-          visual.rotation.x += ((isHovered ? pointerY * 0.13 : 0) - visual.rotation.x) * 0.14;
+          visual.scale.lerp(scaleVec, isActive ? 0.15 : isHovered ? 0.22 : 0.1);
+          const targetPopZ = isActive ? 0.92 + Math.sin(t * 3.4 + idx) * 0.025 : isHovered ? 0.18 : 0;
+          visual.position.z += (targetPopZ - visual.position.z) * (isActive ? 0.16 : isHovered ? 0.18 : 0.11);
+          const focusAge = Math.max(0, t - focusStartedAt);
+          const focusRoll = isActive ? Math.sin(Math.min(1, focusAge) * Math.PI) * 0.075 : 0;
+          visual.rotation.z += ((isHovered ? -pointerX * 0.045 : focusRoll) - visual.rotation.z) * (isActive ? 0.11 : 0.14);
+          visual.rotation.x += ((isHovered ? pointerY * 0.13 : isActive ? 0.035 : 0) - visual.rotation.x) * 0.14;
           visual.rotation.y += ((isHovered ? -pointerX * 0.19 : 0) - visual.rotation.y) * 0.14;
         }
 
         // The post floats gently while the sign itself remains the visual focus.
         const boardRoot = visual?.parent;
         if (boardRoot && b.userData?.baseY !== undefined) {
-          const floatOffset = Math.sin(t * 1.45 + (b.userData.phase || idx)) * (isHovered ? 0.05 : 0.028);
+          const floatOffset = Math.sin(t * 1.45 + (b.userData.phase || idx)) * (isHovered || isActive ? 0.05 : 0.028);
           boardRoot.position.y += (b.userData.baseY + floatOffset - boardRoot.position.y) * 0.1;
         }
 
         const hasHoverFocus = Boolean(hoveredMesh);
-        const dimmed = hasHoverFocus && !isHovered;
+        const dimmed = hasHoverFocus ? !isHovered : Boolean(currentActiveId && !isActive);
         const face = b.material[4] || b.material[0];
         if (face) {
           face.color.lerp(dimmed ? focusDim : focusWhite, 0.16);
@@ -853,11 +868,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
 
         // A soft white glint travels across the enamel face while the pointer is over it.
         if (pulse?.shine) {
-          pulse.shine.visible = isHovered;
-          if (isHovered) {
-            const sweep = (t * 1.05 + idx * 0.13) % 1;
+          pulse.shine.visible = isHovered || isActive;
+          if (isHovered || isActive) {
+            const sweep = (t * (isActive ? 0.72 : 1.05) + idx * 0.13) % 1;
             pulse.shine.position.x = -2.7 + sweep * 5.4;
-            pulse.shine.material.opacity = 0.92;
+            pulse.shine.material.opacity = isActive ? 0.78 : 0.92;
           } else {
             pulse.shine.material.opacity = 0;
             pulse.shine.position.x = -2.45;
