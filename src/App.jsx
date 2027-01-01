@@ -11,7 +11,15 @@ function BrandMark() {
   );
 }
 
-function ModuleModal({ module, onClose }) {
+function ModuleModal({ module, onClose, clientDescription = "", onSaveDescription }) {
+  const [descriptionDraft, setDescriptionDraft] = useState(clientDescription);
+  const [descriptionSaved, setDescriptionSaved] = useState(Boolean(clientDescription));
+
+  useEffect(() => {
+    setDescriptionDraft(clientDescription);
+    setDescriptionSaved(Boolean(clientDescription));
+  }, [module?.id, clientDescription]);
+
   useEffect(() => {
     if (!module) return undefined;
     const onKeyDown = (event) => event.key === "Escape" && onClose();
@@ -34,6 +42,33 @@ function ModuleModal({ module, onClose }) {
         <p className="modal-eyebrow">{module.eyebrow}</p>
         <h2 id="module-modal-title">{module.title}<span>.</span></h2>
         <p className="modal-description">{module.detail}</p>
+        <div className="modal-client-input">
+          <label htmlFor="modal-client-description">CLIENT-PROVIDED DESCRIPTION</label>
+          <textarea
+            id="modal-client-description"
+            value={descriptionDraft}
+            onChange={(event) => {
+              setDescriptionDraft(event.target.value);
+              setDescriptionSaved(false);
+            }}
+            placeholder="Add the client's exact explanation, expectations or additional details..."
+            rows={4}
+            maxLength={1200}
+          />
+          <div className="modal-client-actions">
+            <span>{descriptionSaved ? "Saved in this browser" : "This note is kept with this module"}</span>
+            <button
+              type="button"
+              onClick={() => {
+                onSaveDescription?.(module.id, descriptionDraft.trim());
+                setDescriptionSaved(true);
+              }}
+              disabled={!descriptionDraft.trim()}
+            >
+              {descriptionSaved ? "Saved ✓" : "Save description"}
+            </button>
+          </div>
+        </div>
         <div className="modal-rule" />
         <div className="modal-footer">
           <span>CLARITY BEFORE CREATION</span>
@@ -53,6 +88,25 @@ const featureCards = [
 export default function App() {
   const [selectedModule, setSelectedModule] = useState(null);
   const [activeStage, setActiveStage] = useState(0);
+  const [clientDescriptions, setClientDescriptions] = useState(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem("clarivo-client-descriptions") || "{}");
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("clarivo-client-descriptions", JSON.stringify(clientDescriptions));
+    } catch {
+      // Keep the interface usable if local storage is unavailable.
+    }
+  }, [clientDescriptions]);
+
+  const handleSaveDescription = (moduleId, description) => {
+    setClientDescriptions((current) => ({ ...current, [moduleId]: description }));
+  };
 
   const handleSelect = (id) => {
     const selected = modules.find((item) => item.id === id);
@@ -75,7 +129,7 @@ export default function App() {
 
       <section className="experience" id="experience">
         <div className="experience-sticky">
-          <SignpostScene onSelect={handleSelect} onStageChange={setActiveStage} />
+          <SignpostScene onSelect={handleSelect} onStageChange={setActiveStage} descriptions={clientDescriptions} onSaveDescription={handleSaveDescription} />
           <div className="scene-vignette" />
           <div className="hero-copy">
             <div className="hero-kicker"><span className="kicker-pulse" /> AI REQUIREMENT DISCOVERY PLATFORM</div>
@@ -94,7 +148,7 @@ export default function App() {
 
           <div className="scene-instruction">
             <span className="mouse-glyph">⌖</span>
-            <span>HOVER TO INSPECT <b>·</b> CLICK TO EXPLORE</span>
+            <span>DRAG TO ROTATE <b>·</b> HOVER TO ADD CLIENT DETAILS</span>
           </div>
 
           <div className="stage-readout">
@@ -156,7 +210,7 @@ export default function App() {
         <span>BUILTWITHBOLD · PIXEL PAIR</span>
       </footer>
 
-      <ModuleModal module={selectedModule} onClose={() => setSelectedModule(null)} />
+      <ModuleModal module={selectedModule} onClose={() => setSelectedModule(null)} clientDescription={selectedModule ? clientDescriptions[selectedModule.id] || "" : ""} onSaveDescription={handleSaveDescription} />
     </main>
   );
 }

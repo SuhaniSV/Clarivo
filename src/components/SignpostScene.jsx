@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -216,6 +216,8 @@ function createBoard(scene, module, options, postX, boards) {
 
   group.userData.moduleId = module.id;
   group.userData.baseZ = z;
+  group.userData.baseRotationY = group.rotation.y;
+  group.userData.direction = direction;
   group.userData.glow = glow;
   group.userData.edgeMaterial = edgeLines.material;
   group.userData.bodyMaterial = bodyMaterial;
@@ -386,13 +388,23 @@ function addParticles(scene) {
   return particles;
 }
 
-export default function SignpostScene({ onSelect, onStageChange }) {
+export default function SignpostScene({ onSelect, onStageChange, descriptions = {}, onSaveDescription }) {
   const canvasRef = useRef(null);
+  const wrapperRef = useRef(null);
+  const [hoveredModuleId, setHoveredModuleId] = useState(null);
+  const [clientDraft, setClientDraft] = useState("");
+  const [descriptionSaved, setDescriptionSaved] = useState(false);
+  const activeModule = modules.find((module) => module.id === hoveredModuleId) || null;
   const onSelectRef = useRef(onSelect);
   const onStageRef = useRef(onStageChange);
 
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
   useEffect(() => { onStageRef.current = onStageChange; }, [onStageChange]);
+
+  useEffect(() => {
+    setClientDraft(hoveredModuleId ? descriptions[hoveredModuleId] || "" : "");
+    setDescriptionSaved(Boolean(hoveredModuleId && descriptions[hoveredModuleId]));
+  }, [hoveredModuleId, descriptions]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -461,13 +473,19 @@ export default function SignpostScene({ onSelect, onStageChange }) {
     let hovered = null;
     let disposed = false;
     let frameId = 0;
+    let isMobile = false;
+    let scrollProgress = 0;
+    let userOrbit = 0;
+    let dragging = false;
+    let dragMoved = false;
+    let lastPointerX = 0;
     const clock = new THREE.Clock();
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const width = Math.max(1, rect.width);
       const height = Math.max(1, rect.height);
-      const isMobile = width < 720;
+      isMobile = width < 720;
 
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
@@ -491,26 +509,67 @@ export default function SignpostScene({ onSelect, onStageChange }) {
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const intersections = raycaster.intersectObjects(boards, true);
-      hovered = intersections.length ? findBoard(intersections[0].object) : null;
-      renderer.domElement.style.cursor = hovered ? "pointer" : "default";
+      const nextBoard = intersections.length ? findBoard(intersections[0].object) : null;
+      if (nextBoard !== hovered) hovered = nextBoard;
+      const nextModuleId = nextBoard?.userData.moduleId || null;
+      setHoveredModuleId((current) => current === nextModuleId ? current : nextModuleId);
+      renderer.domElement.style.cursor = hovered ? "pointer" : "grab";
     };
 
-    const onPointerMove = (event) => updatePointer(event);
-    const onPointerLeave = () => {
-      hovered = null;
-      pointer.set(10, 10);
-      renderer.domElement.style.cursor = "default";
+    const onPointerDown = (event) => {
+      if (event.pointerType === "touch" || event.button !== 0) return;
+      dragging = true;
+      dragMoved = false;
+      lastPointerX = event.clientX;
+      renderer.domElement.style.cursor = "grabbing";
+      renderer.domElement.setPointerCapture?.(event.pointerId);
     };
+
+    const onPointerMove = (event) => {
+      if (dragging && event.pointerType !== "touch") {
+        const deltaX = event.clientX - lastPointerX;
+        if (Math.abs(deltaX) > 1) dragMoved = true;
+        userOrbit += deltaX * 0.0045;
+        lastPointerX = event.clientX;
+        hovered = null;
+        setHoveredModuleId(null);
+        pointer.set(10, 10);
+        return;
+      }
+      updatePointer(event);
+    };
+
+    const onPointerUp = () => {
+      dragging = false;
+      renderer.domElement.style.cursor = hovered ? "pointer" : "grab";
+    };
+
+    const onScenePointerLeave = () => {
+      if (!dragging) {
+        hovered = null;
+        setHoveredModuleId(null);
+        pointer.set(10, 10);
+        renderer.domElement.style.cursor = "grab";
+      }
+    };
+
     const onClick = (event) => {
+      if (dragMoved) {
+        dragMoved = false;
+        return;
+      }
       updatePointer(event);
       if (hovered?.userData.moduleId) {
         onSelectRef.current?.(hovered.userData.moduleId);
       }
     };
 
+    renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointermove", onPointerMove);
-    renderer.domElement.addEventListener("pointerleave", onPointerLeave);
+    renderer.domElement.addEventListener("pointerup", onPointerUp);
+    renderer.domElement.addEventListener("pointercancel", onPointerUp);
     renderer.domElement.addEventListener("click", onClick);
+    wrapperRef.current?.addEventListener("pointerleave", onScenePointerLeave);
 
     const experience = canvas.closest(".experience");
     let stageTrigger = null;
@@ -522,14 +581,10 @@ export default function SignpostScene({ onSelect, onStageChange }) {
         end: "bottom bottom",
         scrub: 1,
         onUpdate: (self) => {
-          const progress = self.progress;
-          const orbit = Math.sin(progress * Math.PI);
-          camera.position.x = focusX + (window.innerWidth < 720 ? 0 : orbit * 0.26);
-          camera.position.y = 0.05 + progress * 0.18;
-          camera.position.z = (window.innerWidth < 720 ? 21.5 : 18.4) - progress * 1.45;
-          world.rotation.y = -0.025 + progress * 0.11;
-          world.rotation.z = -progress * 0.008;
-          onStageRef.current?.(Math.min(4, Math.floor(progress * 5)));
+          scrollProgress = self.progress;
+          world.rotation.y = -0.025 + scrollProgress * 0.11;
+          world.rotation.z = -scrollProgress * 0.008;
+          onStageRef.current?.(Math.min(4, Math.floor(scrollProgress * 5)));
         },
       });
     }
@@ -546,34 +601,45 @@ export default function SignpostScene({ onSelect, onStageChange }) {
       if (!reducedMotion) {
         world.position.y = Math.sin(elapsed * 0.32) * 0.025;
         particleField.rotation.y = elapsed * 0.0025;
-
-        boards.forEach((board) => {
-          const isHot = board === hovered;
-          const scaleTarget = isHot ? 1.18 : 1;
-          const zTarget = board.userData.baseZ + (isHot ? 0.42 : 0);
-          board.scale.lerp(
-            new THREE.Vector3(scaleTarget, scaleTarget, scaleTarget),
-            0.14
-          );
-          board.position.z = THREE.MathUtils.lerp(board.position.z, zTarget, 0.14);
-          board.userData.glow.material.opacity = THREE.MathUtils.lerp(
-            board.userData.glow.material.opacity,
-            isHot ? 0.19 : 0.045,
-            0.14
-          );
-          board.userData.edgeMaterial.opacity = THREE.MathUtils.lerp(
-            board.userData.edgeMaterial.opacity,
-            isHot ? 1 : 0.72,
-            0.14
-          );
-          board.userData.bodyMaterial.emissiveIntensity = THREE.MathUtils.lerp(
-            board.userData.bodyMaterial.emissiveIntensity,
-            isHot ? 0.2 : 0.07,
-            0.14
-          );
-        });
       }
 
+      boards.forEach((board) => {
+        const isHot = board === hovered;
+        const scaleTarget = isHot ? 1.3 : 1;
+        const zTarget = board.userData.baseZ + (isHot ? 0.9 : 0);
+        const direction = board.userData.direction || 1;
+        const rotationTarget = board.userData.baseRotationY + (isHot ? -direction * 0.055 : 0);
+
+        board.scale.lerp(
+          new THREE.Vector3(scaleTarget, scaleTarget, scaleTarget),
+          0.17
+        );
+        board.position.z = THREE.MathUtils.lerp(board.position.z, zTarget, 0.17);
+        board.rotation.y = THREE.MathUtils.lerp(board.rotation.y, rotationTarget, 0.16);
+        board.userData.glow.material.opacity = THREE.MathUtils.lerp(
+          board.userData.glow.material.opacity,
+          isHot ? 0.25 : 0.045,
+          0.16
+        );
+        board.userData.edgeMaterial.opacity = THREE.MathUtils.lerp(
+          board.userData.edgeMaterial.opacity,
+          isHot ? 1 : 0.72,
+          0.16
+        );
+        board.userData.bodyMaterial.emissiveIntensity = THREE.MathUtils.lerp(
+          board.userData.bodyMaterial.emissiveIntensity,
+          isHot ? 0.28 : 0.07,
+          0.16
+        );
+      });
+
+      // Drag to orbit the installation; subtle idle sway adds depth without spinning constantly.
+      const baseDistance = (isMobile ? 21.5 : 18.4) - scrollProgress * 1.45;
+      const idleOrbit = reducedMotion ? 0 : Math.sin(elapsed * 0.18) * 0.018;
+      const orbitAngle = userOrbit + idleOrbit;
+      camera.position.x = focusX + Math.sin(orbitAngle) * baseDistance;
+      camera.position.z = Math.cos(orbitAngle) * baseDistance;
+      camera.position.y = 0.05 + scrollProgress * 0.18;
       camera.lookAt(focusX, 0, 0);
       renderer.render(scene, camera);
     };
@@ -585,9 +651,12 @@ export default function SignpostScene({ onSelect, onStageChange }) {
       cancelAnimationFrame(frameId);
       observer.disconnect();
       stageTrigger?.kill();
+      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
-      renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
+      renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("pointercancel", onPointerUp);
       renderer.domElement.removeEventListener("click", onClick);
+      wrapperRef.current?.removeEventListener("pointerleave", onScenePointerLeave);
 
       renderer.dispose();
       scene.traverse((object) => {
@@ -603,11 +672,52 @@ export default function SignpostScene({ onSelect, onStageChange }) {
     };
   }, []);
 
+  const saveHoveredDescription = () => {
+    if (!activeModule) return;
+    onSaveDescription?.(activeModule.id, clientDraft.trim());
+    setDescriptionSaved(true);
+  };
+
   return (
-    <canvas
-      ref={canvasRef}
-      className="signpost-canvas"
-      aria-label="Interactive 3D Clarivo signpost. Hover over a sign and click to explore a module."
-    />
+    <div className="signpost-scene-wrap" ref={wrapperRef}>
+      <canvas
+        ref={canvasRef}
+        className="signpost-canvas"
+        aria-label="Interactive 3D Clarivo signpost. Drag to rotate. Hover to enlarge and add a client description. Click to explore a module."
+      />
+      {activeModule && (
+        <aside className="hover-editor" onPointerDown={(event) => event.stopPropagation()}>
+          <div className="hover-editor-topline">
+            <span><i /> MODULE {activeModule.number} / CLIENT INPUT</span>
+            <button type="button" onClick={() => setHoveredModuleId(null)} aria-label="Close client description editor">×</button>
+          </div>
+          <div className="hover-editor-title-row">
+            <span className="hover-editor-icon" style={{ color: activeModule.accent }}>{activeModule.icon}</span>
+            <div>
+              <h3>{activeModule.title}</h3>
+              <p>{activeModule.eyebrow}</p>
+            </div>
+          </div>
+          <label htmlFor="client-module-description">CLIENT DESCRIPTION</label>
+          <textarea
+            id="client-module-description"
+            value={clientDraft}
+            onChange={(event) => {
+              setClientDraft(event.target.value);
+              setDescriptionSaved(false);
+            }}
+            placeholder="Type the client's explanation, expectations or additional details..."
+            rows={3}
+            maxLength={1200}
+          />
+          <div className="hover-editor-actions">
+            <span>{descriptionSaved ? "Saved in this browser" : "Up to 1,200 characters"}</span>
+            <button type="button" onClick={saveHoveredDescription} disabled={!clientDraft.trim()}>
+              {descriptionSaved ? "Saved ✓" : "Save description"}
+            </button>
+          </div>
+        </aside>
+      )}
+    </div>
   );
 }
