@@ -7,43 +7,103 @@ import { modules } from "../data/modules.js";
 gsap.registerPlugin(ScrollTrigger);
 
 function makeStreetTexture(module, options = {}) {
-  const { background = "#101719", trim = module.accent, subtitle = module.short, compact = false } = options;
+  const {
+    background = module.boardBackground || "#101719",
+    trim = module.accent,
+    subtitle = module.short,
+    lightText = module.lightText || false,
+    style = module.boardStyle || "metal"
+  } = options;
   const canvas = document.createElement("canvas");
-  canvas.width = 1400;
-  canvas.height = 300;
+  canvas.width = 1500;
+  canvas.height = 340;
   const ctx = canvas.getContext("2d");
-
-  const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+  const textColor = lightText ? "#201a16" : "#f8f3e9";
+  const mutedColor = lightText ? "rgba(40,29,21,.76)" : "rgba(247,242,232,.78)";
+  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
   gradient.addColorStop(0, background);
-  gradient.addColorStop(1, "#080c0f");
+  gradient.addColorStop(1, lightText ? "#c99e70" : "#071016");
   ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1400, 300);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = "rgba(255,255,255,.035)";
-  ctx.fillRect(0, 0, 1400, 8);
-  ctx.fillStyle = trim;
-  ctx.globalAlpha = 0.92;
-  ctx.fillRect(0, 0, 1400, 5);
-  ctx.fillRect(0, 295, 1400, 5);
+  if (style === "grid") {
+    ctx.strokeStyle = "rgba(105,232,224,.12)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 42) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 42) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+  }
+  if (style === "paper") {
+    ctx.fillStyle = "rgba(255,248,225,.18)";
+    for (let i = 0; i < 90; i += 1) {
+      const x = (i * 137) % canvas.width;
+      const y = (i * 71) % canvas.height;
+      ctx.fillRect(x, y, 3, 2);
+    }
+  }
+  if (style === "vine") {
+    ctx.strokeStyle = "rgba(181,206,115,.62)";
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(16, 25); ctx.bezierCurveTo(170, -20, 170, 360, 355, 305); ctx.stroke();
+    for (let i = 0; i < 12; i += 1) {
+      const x = 24 + i * 28;
+      const y = 27 + Math.sin(i * 0.75) * 34;
+      ctx.fillStyle = i % 2 ? "#a3bd54" : "#779c42";
+      ctx.beginPath(); ctx.ellipse(x, y, 22, 10, -0.55, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  ctx.strokeStyle = lightText ? "rgba(99,62,39,.75)" : "rgba(255,255,255,.48)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(15, 14, canvas.width - 30, canvas.height - 28);
+  ctx.strokeStyle = trim;
+  ctx.lineWidth = 8;
+  ctx.globalAlpha = 0.9;
+  ctx.strokeRect(26, 25, canvas.width - 52, canvas.height - 50);
   ctx.globalAlpha = 1;
 
-  ctx.strokeStyle = "rgba(255,255,255,.32)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(13, 13, 1374, 274);
-
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "left";
+  ctx.fillStyle = lightText ? "rgba(70,43,28,.10)" : "rgba(0,0,0,.28)";
+  ctx.beginPath(); ctx.arc(165, 170, 106, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = trim; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(165, 170, 92, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = trim;
-  ctx.font = "600 34px monospace";
-  ctx.fillText("CLARIVO  /  " + module.number, 48, 55);
+  ctx.font = "700 122px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(module.icon || "✦", 165, 166);
 
-  ctx.fillStyle = "#f2f0e9";
-  ctx.font = compact ? "700 100px Arial, sans-serif" : "700 112px Arial, sans-serif";
-  ctx.fillText(module.title.toUpperCase(), 48, 151, 1280);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = trim;
+  ctx.font = "700 38px monospace";
+  ctx.fillText(module.number, 315, 75);
 
-  ctx.fillStyle = "rgba(242,240,233,.78)";
-  ctx.font = "400 30px Arial, sans-serif";
-  ctx.fillText(subtitle, 52, 237, 1270);
+  ctx.fillStyle = textColor;
+  let titleSize = 102;
+  ctx.font = "800 " + titleSize + "px Arial, sans-serif";
+  while (ctx.measureText(module.title.toUpperCase()).width > 1085 && titleSize > 58) {
+    titleSize -= 4;
+    ctx.font = "800 " + titleSize + "px Arial, sans-serif";
+  }
+  ctx.fillText(module.title.toUpperCase(), 315, 165, 1080);
+  ctx.fillStyle = mutedColor;
+  ctx.font = "500 34px Arial, sans-serif";
+  ctx.fillText(subtitle, 320, 267, 1060);
+
+  if (style === "seal") {
+    ctx.strokeStyle = trim; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(1370, 170, 92, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = trim; ctx.font = "700 74px Georgia"; ctx.textAlign = "center";
+    ctx.fillText("✓", 1370, 170);
+  }
+  if (style === "neon") {
+    ctx.strokeStyle = trim; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(1370, 170, 68, 0.3, Math.PI * 1.8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1370, 82); ctx.lineTo(1405, 112); ctx.stroke();
+  }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -60,17 +120,31 @@ function makeDirectionalShape(width, height, direction, shapeType = "arrow") {
   const shape = new THREE.Shape();
   const hw = width / 2;
   const hh = height / 2;
-  const tip = Math.min(0.48, width * 0.16);
+  const tip = Math.min(0.58, width * 0.14);
 
   if (shapeType === "cut") {
-    shape.moveTo(-hw + 0.16, -hh);
-    shape.lineTo(hw - 0.16, -hh);
-    shape.lineTo(hw, -hh + 0.16);
-    shape.lineTo(hw, hh - 0.16);
-    shape.lineTo(hw - 0.16, hh);
-    shape.lineTo(-hw + 0.16, hh);
-    shape.lineTo(-hw, hh - 0.16);
-    shape.lineTo(-hw, -hh + 0.16);
+    shape.moveTo(-hw + 0.22, -hh);
+    shape.lineTo(hw - 0.22, -hh);
+    shape.lineTo(hw, -hh + 0.22);
+    shape.lineTo(hw, hh - 0.22);
+    shape.lineTo(hw - 0.22, hh);
+    shape.lineTo(-hw + 0.22, hh);
+    shape.lineTo(-hw, hh - 0.22);
+    shape.lineTo(-hw, -hh + 0.22);
+  } else if (shapeType === "parchment") {
+    shape.moveTo(-hw + 0.18, -hh);
+    shape.quadraticCurveTo(-hw - 0.10, -hh * 0.72, -hw + 0.10, 0);
+    shape.quadraticCurveTo(-hw - 0.10, hh * 0.72, -hw + 0.18, hh);
+    shape.lineTo(hw - 0.18, hh);
+    shape.quadraticCurveTo(hw + 0.10, hh * 0.72, hw - 0.10, 0);
+    shape.quadraticCurveTo(hw + 0.10, -hh * 0.72, hw - 0.18, -hh);
+  } else if (shapeType === "notch") {
+    shape.moveTo(-hw, -hh);
+    shape.lineTo(hw - 0.34, -hh);
+    shape.lineTo(hw, 0);
+    shape.lineTo(hw - 0.34, hh);
+    shape.lineTo(-hw, hh);
+    shape.lineTo(-hw + 0.20, 0);
   } else if (shapeType === "bar") {
     shape.moveTo(-hw, -hh);
     shape.lineTo(hw, -hh);
@@ -152,7 +226,7 @@ function createStreetSign(parent, module, config, interactiveBoards) {
   const face = new THREE.Mesh(
     new THREE.PlaneGeometry(width * 0.88, height * 0.76),
     new THREE.MeshBasicMaterial({
-      map: makeStreetTexture(module, { background, trim }),
+      map: makeStreetTexture(module, { background, trim, lightText: config.lightText, style: config.textureStyle }),
       side: THREE.DoubleSide,
       toneMapped: false
     })
@@ -542,7 +616,7 @@ function createRoundBadge(parent, module, interactiveBoards) {
 function addEnvironment(parent) {
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(90, 90),
-    new THREE.MeshStandardMaterial({ color: 0x07090b, metalness: 0.7, roughness: 0.24 })
+    new THREE.MeshStandardMaterial({ color: 0x101c26, metalness: 0.84, roughness: 0.2 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -4.85;
@@ -550,7 +624,7 @@ function addEnvironment(parent) {
 
   const halo = new THREE.Mesh(
     new THREE.TorusGeometry(5.8, 0.013, 6, 170),
-    new THREE.MeshBasicMaterial({ color: 0x762b3b, transparent: true, opacity: 0.32 })
+    new THREE.MeshBasicMaterial({ color: 0xffa45c, transparent: true, opacity: 0.54 })
   );
   halo.position.set(0.1, 0.2, -3.2);
   parent.add(halo);
@@ -560,6 +634,74 @@ function addEnvironment(parent) {
   grid.material.transparent = true;
   grid.material.opacity = 0.055;
   parent.add(grid);
+}
+
+function addScenicBackdrop(scene) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1800;
+  canvas.height = 1200;
+  const ctx = canvas.getContext("2d");
+  const sky = ctx.createLinearGradient(0, 0, 0, 1200);
+  sky.addColorStop(0, "#071522");
+  sky.addColorStop(0.46, "#182b3d");
+  sky.addColorStop(0.76, "#8d5864");
+  sky.addColorStop(1, "#f2a06d");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1800, 1200);
+
+  const sunGlow = ctx.createRadialGradient(1320, 850, 15, 1320, 850, 520);
+  sunGlow.addColorStop(0, "rgba(255,196,130,.62)");
+  sunGlow.addColorStop(0.35, "rgba(225,126,115,.24)");
+  sunGlow.addColorStop(1, "rgba(225,126,115,0)");
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(700, 260, 1100, 940);
+
+  const ridges = [
+    { color: "#253749", points: [[0,920],[190,790],[330,860],[520,735],[720,895],[920,780],[1120,900],[1330,755],[1540,850],[1800,740]] },
+    { color: "#1a2b3a", points: [[0,1020],[180,900],[350,960],[560,850],[780,1030],[990,890],[1190,990],[1420,850],[1600,950],[1800,885]] },
+    { color: "#101c28", points: [[0,1120],[220,980],[420,1080],[640,950],[820,1100],[1030,970],[1270,1080],[1480,950],[1660,1060],[1800,995]] }
+  ];
+  ridges.forEach((ridge) => {
+    ctx.beginPath();
+    ctx.moveTo(0, 1200);
+    ridge.points.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.lineTo(1800, 1200);
+    ctx.closePath();
+    ctx.fillStyle = ridge.color;
+    ctx.fill();
+  });
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const backdrop = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 22),
+    new THREE.MeshBasicMaterial({ map: texture, depthWrite: false, toneMapped: false })
+  );
+  backdrop.position.set(0, 1.6, -8.5);
+  scene.add(backdrop);
+}
+
+function addInstallationBase(parent) {
+  const rockMaterial = new THREE.MeshStandardMaterial({ color: 0x263039, metalness: 0.42, roughness: 0.86 });
+  const rockPoints = [
+    [-1.0,-4.53,0.18,0.75,0.48,0.52], [0.92,-4.57,0.2,0.92,0.52,0.65],
+    [-0.2,-4.72,0.76,0.72,0.33,0.55], [1.55,-4.64,-0.1,0.62,0.38,0.5],
+    [-1.62,-4.66,-0.18,0.62,0.42,0.6], [0.3,-4.7,-0.55,0.75,0.3,0.48]
+  ];
+  rockPoints.forEach(([x,y,z,sx,sy,sz], index) => {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), rockMaterial);
+    rock.position.set(x,y,z);
+    rock.scale.set(sx,sy,sz);
+    rock.rotation.set(index * 0.19, index * 0.31, index * 0.13);
+    parent.add(rock);
+  });
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(5.35, 0.025, 8, 180),
+    new THREE.MeshBasicMaterial({ color: 0xffb95f, transparent: true, opacity: 0.82 })
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.set(0, -4.78, 0);
+  parent.add(halo);
 }
 
 function createMast(parent) {
@@ -593,6 +735,22 @@ function createMast(parent) {
   );
   cap.position.y = 4.95;
   parent.add(cap);
+
+  const crown = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.33, 0.16, 32),
+    makeFrameMaterial(0xe9bd78)
+  );
+  crown.position.y = 4.84;
+  parent.add(crown);
+  const flame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.17, 0.58, 20),
+    new THREE.MeshStandardMaterial({ color: 0xffd69a, emissive: 0xff8c38, emissiveIntensity: 2.6, roughness: 0.22 })
+  );
+  flame.position.set(0, 5.28, 0);
+  parent.add(flame);
+  const crownLight = new THREE.PointLight(0xffa64e, 5, 5, 2);
+  crownLight.position.set(0, 5.22, 0.15);
+  parent.add(crownLight);
 
   const base = new THREE.Mesh(
     new THREE.CylinderGeometry(0.4, 0.67, 0.45, 44),
@@ -686,8 +844,9 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050608);
-    scene.fog = new THREE.FogExp2(0x050608, 0.014);
+    scene.background = new THREE.Color(0x071522);
+    scene.fog = new THREE.FogExp2(0x172839, 0.006);
+    addScenicBackdrop(scene);
 
     const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({
@@ -701,8 +860,8 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.38;
 
-    scene.add(new THREE.HemisphereLight(0xc7d5d0, 0x090b0d, 1.25));
-    const key = new THREE.DirectionalLight(0xffe2bc, 2.6);
+    scene.add(new THREE.HemisphereLight(0xd6e2ef, 0x15151a, 1.5));
+    const key = new THREE.DirectionalLight(0xffd5ac, 3.1);
     key.position.set(4, 8, 8);
     scene.add(key);
 
@@ -724,23 +883,20 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
     pivot.add(installation);
 
     createMast(installation);
-    createTrafficSignal(installation);
-    createPoleStickers(installation);
-    addHangingLamps(installation);
     addEnvironment(installation);
+    addInstallationBase(installation);
     const particles = addParticles(scene);
 
     const boards = [];
     const signSpecs = [
-      ["ai-analysis",   { y: 4.02, direction: -1, width: 2.65, height: 0.62, rotation: 0.19, z: 0.35, background: "#172025", trim: "#d3b071", shape: "cut" }],
-      ["confirmed",     { y: 3.06, direction:  1, width: 3.18, height: 0.72, rotation: -0.075, z: 0.62, background: "#123c34", trim: "#78d5b8" }],
-      ["unclear",       { y: 2.02, direction: -1, width: 2.72, height: 0.64, rotation: 0.065, z: 0.42, background: "#5b411f", trim: "#efc477", shape: "bar" }],
-      ["missing",       { y: 1.02, direction:  1, width: 3.02, height: 0.74, rotation: -0.065, z: 0.72, background: "#4a2028", trim: "#ed7478" }],
-      ["how-it-works",  { y: -0.02, direction: -1, width: 3.38, height: 0.66, rotation: 0.052, z: 0.50, background: "#142c36", trim: "#8cc6cf", shape: "cut" }],
-      ["contradiction", { y: -1.06, direction:  1, width: 2.78, height: 0.62, rotation: -0.055, z: 0.68, background: "#4b2025", trim: "#dc7b7d", shape: "bar" }],
-      ["dependency",    { y: -2.08, direction: -1, width: 3.22, height: 0.68, rotation: 0.065, z: 0.43, background: "#183b38", trim: "#7bcbb8" }],
-      ["risk",          { y: -3.08, direction:  1, width: 2.72, height: 0.62, rotation: -0.075, z: 0.62, background: "#594022", trim: "#e7b96c", shape: "cut" }],
-      ["project-brief", { y: -4.0, direction: -1, width: 3.12, height: 0.7, rotation: 0.075, z: 0.48, background: "#142c32", trim: "#a4cfc2" }]
+      ["assessment-hub",     { y: 3.24, direction: -1, width: 4.45, height: 0.94, rotation: -0.035, z: 0.55, background: "#17362b", trim: "#f2c36d", shape: "arrow", textureStyle: "vine" }],
+      ["evidence-trail",     { y: 2.76, direction:  1, width: 4.35, height: 0.92, rotation:  0.035, z: 0.7, background: "#111b26", trim: "#e9b45e", shape: "cut", textureStyle: "metal" }],
+      ["requirement-map",    { y: 1.18, direction: -1, width: 4.48, height: 0.95, rotation: -0.018, z: 0.58, background: "#e8c99e", trim: "#b77a50", shape: "parchment", textureStyle: "paper", lightText: true }],
+      ["revision-zone",      { y: 0.62, direction:  1, width: 4.4, height: 0.95, rotation:  0.025, z: 0.72, background: "#082b45", trim: "#55c6f5", shape: "arrow", textureStyle: "neon" }],
+      ["scope-lab",          { y: -0.92, direction: -1, width: 4.48, height: 0.96, rotation: -0.025, z: 0.58, background: "#21163f", trim: "#c58af8", shape: "cut", textureStyle: "grid" }],
+      ["scope-boundary",     { y: -1.42, direction:  1, width: 4.4, height: 0.94, rotation:  0.02, z: 0.72, background: "#0b3334", trim: "#5bd2c2", shape: "cut", textureStyle: "grid" }],
+      ["definition-of-done", { y: -2.82, direction: -1, width: 4.48, height: 0.96, rotation: -0.025, z: 0.56, background: "#201a11", trim: "#e5b45f", shape: "arrow", textureStyle: "seal" }],
+      ["approval-centre",    { y: -3.28, direction:  1, width: 4.4, height: 0.98, rotation:  0.025, z: 0.72, background: "#e8d8c2", trim: "#b77b57", shape: "parchment", textureStyle: "paper", lightText: true }]
     ];
 
     signSpecs.forEach(([id, config]) => {
@@ -748,8 +904,7 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       if (module) createStreetSign(installation, module, config, boards);
     });
 
-    const noAssumptionsModule = modules.find((item) => item.id === "missing");
-    if (noAssumptionsModule) createRoundBadge(installation, noAssumptionsModule, boards);
+
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2(10, 10);
@@ -763,42 +918,17 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
     let lastPointerX = 0;
     const clock = new THREE.Clock();
 
-    const getCameraPaths = (mobile) => {
-      const cameraPoints = mobile
-        ? [
-            new THREE.Vector3(1.2, 0.7, 22.5),
-            new THREE.Vector3(4.0, 2.8, 16.5),
-            new THREE.Vector3(1.0, 0.3, 18.5),
-            new THREE.Vector3(-3.8, 1.3, 18.0),
-            new THREE.Vector3(1.0, -0.35, 22.5)
-          ]
-        : [
-            new THREE.Vector3(4.2, 1.0, 17.2),
-            new THREE.Vector3(5.8, 3.0, 10.0),
-            new THREE.Vector3(2.8, 0.35, 10.8),
-            new THREE.Vector3(-5.0, 1.35, 10.4),
-            new THREE.Vector3(3.8, -0.35, 17.0)
-          ];
-      const targetPoints = mobile
-        ? [
-            new THREE.Vector3(0.0, 0.3, 0),
-            new THREE.Vector3(3.8, 2.3, 0),
-            new THREE.Vector3(0.1, 0.2, 0),
-            new THREE.Vector3(-2.7, 1.2, 0),
-            new THREE.Vector3(0.0, -0.1, 0)
-          ]
-        : [
-            new THREE.Vector3(0.0, 0.25, 0),
-            new THREE.Vector3(4.0, 2.35, -0.1),
-            new THREE.Vector3(0.3, 0.15, 0),
-            new THREE.Vector3(-3.0, 1.3, 0),
-            new THREE.Vector3(0.0, -0.1, 0)
-          ];
+    const getCameraPaths = (mobile, aspect = 1) => {
+      const distance = mobile ? 19.5 : (aspect > 1.45 ? 15.6 : 17.8);
+      const cameraPoint = new THREE.Vector3(0, 0.22, distance);
+      const targetPoint = new THREE.Vector3(0, 0.05, 0);
       return {
-        cameraPath: new THREE.CatmullRomCurve3(cameraPoints, false, "centripetal"),
-        targetPath: new THREE.CatmullRomCurve3(targetPoints, false, "centripetal")
+        cameraPath: new THREE.CatmullRomCurve3([cameraPoint, cameraPoint.clone(), cameraPoint.clone(), cameraPoint.clone(), cameraPoint.clone()], false, "centripetal"),
+        targetPath: new THREE.CatmullRomCurve3([targetPoint, targetPoint.clone(), targetPoint.clone(), targetPoint.clone(), targetPoint.clone()], false, "centripetal")
       };
     };
+
+
 
     let { cameraPath, targetPath } = getCameraPaths(false);
 
@@ -811,12 +941,12 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       camera.aspect = width / height;
       camera.fov = mobile ? 52 : 42;
       camera.updateProjectionMatrix();
-      ({ cameraPath, targetPath } = getCameraPaths(mobile));
+      ({ cameraPath, targetPath } = getCameraPaths(mobile, width / height));
       worldSafeMobileScale(pivot, mobile);
     };
 
     const worldSafeMobileScale = (group, mobile) => {
-      group.scale.setScalar(mobile ? 0.78 : 1);
+      group.scale.setScalar(mobile ? 0.68 : 1);
     };
 
     const findBoard = (object) => {
@@ -850,7 +980,7 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       if (dragging) {
         const dx = event.clientX - lastPointerX;
         if (Math.abs(dx) > 1) dragMoved = true;
-        userOrbit += dx * 0.006;
+        userOrbit += dx * 0.0075;
         lastPointerX = event.clientX;
         hovered = null;
         setHoveredModuleId(null);
@@ -916,7 +1046,7 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
 
       // Rotate the installation first, then swivel every sign independently
       // so its readable face follows the camera instead of disappearing at the back.
-      const autoTurn = reducedMotion || hovered || dragging ? 0 : elapsed * 0.12;
+      const autoTurn = reducedMotion || hovered || dragging ? 0 : elapsed * 0.16;
       pivot.rotation.y = userOrbit + autoTurn;
 
       const cameraPoint = cameraPath.getPoint(scrollProgress);
