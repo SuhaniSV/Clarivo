@@ -434,3 +434,95 @@ html, body, #root {
 @media (prefers-reduced-motion: reduce) {
   .experience { height: 100vh; min-height: 680px; }
 }
+
+
+/* Final composition pass: stable editorial copy + a larger, centred installation */
+.experience {
+  height: 285vh;
+  min-height: 1900px;
+}
+.experience-sticky {
+  min-height: 680px;
+  background: #050608;
+}
+.signpost-scene-wrap,
+.signpost-canvas {
+  width: 100%;
+  height: 100%;
+}
+.scene-vignette {
+  background:
+    linear-gradient(90deg, rgba(5,6,8,.72) 0%, rgba(5,6,8,.32) 20%, transparent 44%, transparent 100%),
+    linear-gradient(0deg, rgba(5,6,8,.72) 0%, transparent 22%, transparent 80%, rgba(5,6,8,.14) 100%);
+}
+.hero-copy {
+  top: auto;
+  left: clamp(24px, 5.2vw, 82px);
+  bottom: 13%;
+  width: min(300px, 26vw);
+  max-width: calc(100vw - 48px);
+  padding: 0;
+  z-index: 5;
+}
+.hero-copy h1 {
+  max-width: 290px;
+  font-size: clamp(42px, 4.55vw, 68px);
+  line-height: .91;
+}
+.hero-description {
+  max-width: 275px;
+  font-size: 11px;
+  line-height: 1.75;
+  margin: 16px 0 18px;
+}
+.hero-footnote {
+  margin-top: 20px;
+  font-size: 8px;
+}
+.stage-readout {
+  top: auto;
+  right: clamp(20px, 4.5vw, 74px);
+  bottom: 13%;
+  z-index: 5;
+}
+.scene-instruction {
+  right: clamp(20px, 4.5vw, 74px);
+  bottom: 8%;
+  z-index: 5;
+}
+.scene-tags {
+  bottom: 4.5%;
+}
+.scroll-cue {
+  bottom: 1.3%;
+}
+.hover-editor {
+  z-index: 10;
+  right: clamp(20px, 4.5vw, 74px);
+  bottom: 20%;
+  width: min(340px, 29vw);
+}
+@media (max-width: 900px) {
+  .hero-copy { width: min(280px, 33vw); }
+  .hero-copy h1 { font-size: clamp(40px, 5.4vw, 56px); }
+  .hero-description { max-width: 250px; }
+}
+@media (max-width: 640px) {
+  .experience { height: 235vh; min-height: 1500px; }
+  .experience-sticky { min-height: 620px; }
+  .hero-copy {
+    left: 20px;
+    bottom: 12%;
+    width: min(250px, 66vw);
+  }
+  .hero-copy h1 { font-size: clamp(38px, 10.5vw, 50px); }
+  .hero-description { max-width: 230px; font-size: 9px; }
+  .stage-readout { right: 13px; bottom: 12%; }
+  .scene-instruction { display: none; }
+  .hover-editor {
+    left: 12px;
+    right: 12px;
+    bottom: 22%;
+    width: auto;
+  }
+}

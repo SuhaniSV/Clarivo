@@ -281,11 +281,11 @@ function makeBriefArtworkTexture() {
 
 function createFramedBrief(parent, module, interactiveBoards) {
   const group = new THREE.Group();
-  group.position.set(3.95, 2.25, -0.15);
-  group.rotation.set(-0.035, -0.12, -0.105);
+  group.position.set(4.55, 2.65, -1.05);
+  group.rotation.set(-0.055, -0.16, -0.13);
 
-  const width = 4.8;
-  const height = 2.92;
+  const width = 5.05;
+  const height = 3.08;
   const depth = 0.32;
   const darkBacking = new THREE.MeshStandardMaterial({
     color: 0x0a0e10,
@@ -703,15 +703,15 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
 
     const boards = [];
     const signSpecs = [
-      ["ai-analysis",   { y: 4.0, direction: -1, width: 2.9, height: 0.68, rotation: 0.16, z: 0.35, background: "#172025", trim: "#d3b071", shape: "cut" }],
-      ["confirmed",     { y: 3.08, direction:  1, width: 2.8, height: 0.72, rotation: -0.06, z: 0.54, background: "#123c34", trim: "#78d5b8" }],
-      ["unclear",       { y: 2.12, direction: -1, width: 3.1, height: 0.7, rotation: 0.045, z: 0.44, background: "#5b411f", trim: "#efc477", shape: "bar" }],
-      ["missing",       { y: 1.18, direction:  1, width: 2.95, height: 0.72, rotation: -0.045, z: 0.6, background: "#4a2028", trim: "#ed7478" }],
-      ["how-it-works",  { y: 0.22, direction: -1, width: 3.25, height: 0.72, rotation: 0.035, z: 0.5, background: "#142c36", trim: "#8cc6cf", shape: "cut" }],
-      ["contradiction", { y: -0.72, direction:  1, width: 3.0, height: 0.7, rotation: -0.025, z: 0.62, background: "#4b2025", trim: "#dc7b7d", shape: "bar" }],
-      ["dependency",    { y: -1.68, direction: -1, width: 2.8, height: 0.7, rotation: 0.045, z: 0.45, background: "#183b38", trim: "#7bcbb8" }],
-      ["risk",          { y: -2.62, direction:  1, width: 3.0, height: 0.7, rotation: -0.035, z: 0.58, background: "#594022", trim: "#e7b96c", shape: "cut" }],
-      ["project-brief", { y: -3.56, direction: -1, width: 3.1, height: 0.72, rotation: 0.055, z: 0.5, background: "#142c32", trim: "#a4cfc2" }]
+      ["ai-analysis",   { y: 4.02, direction: -1, width: 2.65, height: 0.62, rotation: 0.19, z: 0.35, background: "#172025", trim: "#d3b071", shape: "cut" }],
+      ["confirmed",     { y: 3.06, direction:  1, width: 3.18, height: 0.72, rotation: -0.075, z: 0.62, background: "#123c34", trim: "#78d5b8" }],
+      ["unclear",       { y: 2.02, direction: -1, width: 2.72, height: 0.64, rotation: 0.065, z: 0.42, background: "#5b411f", trim: "#efc477", shape: "bar" }],
+      ["missing",       { y: 1.02, direction:  1, width: 3.02, height: 0.74, rotation: -0.065, z: 0.72, background: "#4a2028", trim: "#ed7478" }],
+      ["how-it-works",  { y: -0.02, direction: -1, width: 3.38, height: 0.66, rotation: 0.052, z: 0.50, background: "#142c36", trim: "#8cc6cf", shape: "cut" }],
+      ["contradiction", { y: -1.06, direction:  1, width: 2.78, height: 0.62, rotation: -0.055, z: 0.68, background: "#4b2025", trim: "#dc7b7d", shape: "bar" }],
+      ["dependency",    { y: -2.08, direction: -1, width: 3.22, height: 0.68, rotation: 0.065, z: 0.43, background: "#183b38", trim: "#7bcbb8" }],
+      ["risk",          { y: -3.08, direction:  1, width: 2.72, height: 0.62, rotation: -0.075, z: 0.62, background: "#594022", trim: "#e7b96c", shape: "cut" }],
+      ["project-brief", { y: -4.0, direction: -1, width: 3.12, height: 0.7, rotation: 0.075, z: 0.48, background: "#142c32", trim: "#a4cfc2" }]
     ];
 
     signSpecs.forEach(([id, config]) => {
@@ -737,21 +737,44 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
     let lastPointerX = 0;
     const clock = new THREE.Clock();
 
-    const cameraPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(6.5, 1.5, 15.2),
-      new THREE.Vector3(7.8, 3.5, 8.6),
-      new THREE.Vector3(3.6, 0.6, 7.6),
-      new THREE.Vector3(-4.1, 1.0, 8.4),
-      new THREE.Vector3(5.0, -0.4, 14.5)
-    ], false, "centripetal");
+    const getCameraPaths = (mobile) => {
+      const cameraPoints = mobile
+        ? [
+            new THREE.Vector3(1.2, 0.7, 22.5),
+            new THREE.Vector3(4.0, 2.8, 16.5),
+            new THREE.Vector3(1.0, 0.3, 18.5),
+            new THREE.Vector3(-3.8, 1.3, 18.0),
+            new THREE.Vector3(1.0, -0.35, 22.5)
+          ]
+        : [
+            new THREE.Vector3(4.2, 1.0, 17.2),
+            new THREE.Vector3(5.8, 3.0, 10.0),
+            new THREE.Vector3(2.8, 0.35, 10.8),
+            new THREE.Vector3(-5.0, 1.35, 10.4),
+            new THREE.Vector3(3.8, -0.35, 17.0)
+          ];
+      const targetPoints = mobile
+        ? [
+            new THREE.Vector3(0.0, 0.3, 0),
+            new THREE.Vector3(3.8, 2.3, 0),
+            new THREE.Vector3(0.1, 0.2, 0),
+            new THREE.Vector3(-2.7, 1.2, 0),
+            new THREE.Vector3(0.0, -0.1, 0)
+          ]
+        : [
+            new THREE.Vector3(0.0, 0.25, 0),
+            new THREE.Vector3(4.0, 2.35, -0.1),
+            new THREE.Vector3(0.3, 0.15, 0),
+            new THREE.Vector3(-3.0, 1.3, 0),
+            new THREE.Vector3(0.0, -0.1, 0)
+          ];
+      return {
+        cameraPath: new THREE.CatmullRomCurve3(cameraPoints, false, "centripetal"),
+        targetPath: new THREE.CatmullRomCurve3(targetPoints, false, "centripetal")
+      };
+    };
 
-    const targetPath = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.35, 0.1, 0),
-      new THREE.Vector3(3.5, 2.15, 0),
-      new THREE.Vector3(0.1, 0.25, 0),
-      new THREE.Vector3(-2.1, 1.25, 0),
-      new THREE.Vector3(0.3, -0.1, 0)
-    ], false, "centripetal");
+    let { cameraPath, targetPath } = getCameraPaths(false);
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -760,8 +783,9 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
       const mobile = width < 720;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      camera.fov = mobile ? 48 : 39;
+      camera.fov = mobile ? 52 : 42;
       camera.updateProjectionMatrix();
+      ({ cameraPath, targetPath } = getCameraPaths(mobile));
       worldSafeMobileScale(pivot, mobile);
     };
 
@@ -893,8 +917,9 @@ export default function SignpostScene({ onSelect, onStageChange, descriptions = 
         );
       });
 
-      // Dragging rotates the installation; scrolling moves the camera through the signpost.
-      const autoTurn = reducedMotion ? 0 : Math.sin(elapsed * 0.14) * 0.018;
+      // Give the installation a visible, continuous turn. Pause while a visitor
+      // is inspecting a sign or manually dragging the structure.
+      const autoTurn = reducedMotion || hovered || dragging ? 0 : elapsed * 0.12;
       pivot.rotation.y = userOrbit + autoTurn;
       const cameraPoint = cameraPath.getPoint(scrollProgress);
       const targetPoint = targetPath.getPoint(scrollProgress);
