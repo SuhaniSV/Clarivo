@@ -453,3 +453,35 @@ button { cursor:pointer; }
 @media (prefers-reduced-motion: reduce) {
   .clarivo-brand, .clarivo-brand-mark, .clarivo-workspace-content > * { animation: none; transition: none; }
 }
+
+
+/* Premium left navigation rail */
+.clarivo-main-sidebar {
+  animation: clarivoSidebarEnter .75s cubic-bezier(.16,1,.3,1) both;
+}
+.clarivo-sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgba(103,208,229,.28) transparent; }
+.clarivo-sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.clarivo-sidebar-scroll::-webkit-scrollbar-thumb { border-radius: 99px; background: rgba(103,208,229,.24); }
+.clarivo-sidebar-link { min-height: 54px; }
+.clarivo-profile-card { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 30px rgba(0,0,0,.18); }
+@keyframes clarivoSidebarEnter {
+  from { opacity: 0; transform: translate3d(-18px,0,0); filter: blur(5px); }
+  to { opacity: 1; transform: translate3d(0,0,0); filter: blur(0); }
+}
+@media (max-width: 1023px) {
+  .clarivo-main-sidebar { width: 190px; }
+}
+@media (max-width: 767px) {
+  .clarivo-main-sidebar { left: 8px; top: auto; right: 8px; bottom: 8px; width: auto; height: 68px; flex-direction: row; align-items: center; padding: 6px; border-radius: 20px; }
+  .clarivo-main-sidebar > div:first-child,
+  .clarivo-main-sidebar > .clarivo-profile-card,
+  .clarivo-main-sidebar > button:last-child,
+  .clarivo-main-sidebar > .my-3 { display: none; }
+  .clarivo-sidebar-scroll { display: flex; width: 100%; flex: 1; gap: 5px; overflow-x: auto; overflow-y: hidden; padding: 0 2px; }
+  .clarivo-sidebar-link { min-width: 54px; width: 54px; min-height: 52px; justify-content: center; padding: 5px; }
+  .clarivo-sidebar-link > span:nth-child(2), .clarivo-sidebar-link > span:nth-child(3) { display: none; }
+  .clarivo-sidebar-link > span:first-child { height: 38px; width: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-main-sidebar { animation: none; }
+}
