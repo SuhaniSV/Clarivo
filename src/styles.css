@@ -1160,3 +1160,27 @@ button { cursor:pointer; }
 @media (prefers-reduced-motion: reduce) {
   .clarivo-datetime, .clarivo-clock-dot { animation: none; }
 }
+
+
+/* More buoyant, weightless motion for the floating navigation orbs. */
+.clarivo-constellation-nav {
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,.16));
+}
+.clarivo-constellation-bubble {
+  animation: clarivoBubbleFloat 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--bubble-index) * -310ms);
+  will-change: transform;
+}
+.clarivo-constellation-bubble:nth-of-type(odd) { --bubble-sway: -3px; }
+.clarivo-constellation-bubble:nth-of-type(even) { --bubble-sway: 3px; }
+.clarivo-constellation-bubble:hover {
+  animation-play-state: paused;
+  transform: translate(var(--bubble-sway, 0), -3px) scale(1.2);
+}
+@keyframes clarivoBubbleFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--bubble-sway, 2px), -5px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-constellation-bubble { animation: none; }
+}
