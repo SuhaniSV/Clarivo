@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { CLARIVO_MODULES, getModuleLiveStatus } from './data/clarivoModules.ts';
 import SignpostScene from './components/SignpostScene.tsx';
+import FlippedModuleCard from './components/FlippedModuleCard.tsx';
 
 /* -------------------------------------------------------------------------- */
 /* CONSTANTS & DESIGN TOKENS                                                  */
@@ -1031,20 +1032,10 @@ export default function App() {
           style={{ perspective: '1850px', perspectiveOrigin: '50% 46%' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeWorkspace(); }}
         >
-          <div
+          <FlippedModuleCard
+            isFlipped={isFlipped}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-[920px] h-[82vh] max-h-[820px]"
-            style={{
-              transformStyle: 'preserve-3d',
-              WebkitTransformStyle: 'preserve-3d',
-              transformOrigin: '50% 50%',
-              willChange: 'transform',
-              backfaceVisibility: 'visible',
-              transform: isFlipped
-                ? 'translateZ(0px) rotateY(0deg) scale(1)'
-                : 'translateZ(-28px) rotateY(180deg) scale(0.95)',
-              transition: 'transform 780ms cubic-bezier(0.65, 0, 0.35, 1)',
-            }}
           >
             {/* Front Face */}
             <div
@@ -1124,7 +1115,7 @@ export default function App() {
                 {activeWs === 'analytics' && <WorkspaceAnalytics data={data} />}
               </div>
             </div>
-          </div>
+          </FlippedModuleCard>
         </div>
       )}
 
