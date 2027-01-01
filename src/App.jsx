@@ -1,75 +1,27 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import SignpostScene from "./components/SignpostScene.jsx";
 import { modules } from "./data/modules.js";
 
 function BrandMark() {
   return (
     <a className="brand" href="#top" aria-label="Clarivo home">
-      <span className="brand-symbol"><span /><span /><span /></span>
-      <span className="brand-word">clarivo<span className="brand-dot">.</span></span>
+      <span className="brand-symbol"><i /><i /><i /></span>
+      <span className="brand-word">CLARIVO</span>
     </a>
   );
 }
 
-function ModuleModal({ module, onClose, clientDescription = "", onSaveDescription }) {
-  const [descriptionDraft, setDescriptionDraft] = useState(clientDescription);
-  const [descriptionSaved, setDescriptionSaved] = useState(Boolean(clientDescription));
-
-  useEffect(() => {
-    setDescriptionDraft(clientDescription);
-    setDescriptionSaved(Boolean(clientDescription));
-  }, [module?.id, clientDescription]);
-
-  useEffect(() => {
-    if (!module) return undefined;
-    const onKeyDown = (event) => event.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKeyDown);
-    document.body.classList.add("modal-open");
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      document.body.classList.remove("modal-open");
-    };
-  }, [module, onClose]);
-
+function ModuleModal({ module, onClose }) {
   if (!module) return null;
-
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="module-modal" role="dialog" aria-modal="true" aria-labelledby="module-modal-title">
         <button className="modal-close" onClick={onClose} aria-label="Close module details">×</button>
-        <div className="modal-kicker"><span className="live-dot" /> CLARIVO MODULE / {module.number}</div>
+        <div className="modal-kicker"><span className="live-dot" /> CLARIVO WORKSPACE / {module.number}</div>
         <div className="modal-icon" style={{ "--module-accent": module.accent }}>{module.icon}</div>
         <p className="modal-eyebrow">{module.eyebrow}</p>
         <h2 id="module-modal-title">{module.title}<span>.</span></h2>
         <p className="modal-description">{module.detail}</p>
-        <div className="modal-client-input">
-          <label htmlFor="modal-client-description">CLIENT-PROVIDED DESCRIPTION</label>
-          <textarea
-            id="modal-client-description"
-            value={descriptionDraft}
-            onChange={(event) => {
-              setDescriptionDraft(event.target.value);
-              setDescriptionSaved(false);
-            }}
-            placeholder="Add the client's exact explanation, expectations or additional details..."
-            rows={4}
-            maxLength={1200}
-          />
-          <div className="modal-client-actions">
-            <span>{descriptionSaved ? "Saved in this browser" : "This note is kept with this module"}</span>
-            <button
-              type="button"
-              onClick={() => {
-                onSaveDescription?.(module.id, descriptionDraft.trim());
-                setDescriptionSaved(true);
-              }}
-              disabled={!descriptionDraft.trim()}
-            >
-              {descriptionSaved ? "Saved ✓" : "Save description"}
-            </button>
-          </div>
-        </div>
-        <div className="modal-rule" />
         <div className="modal-footer">
           <span>CLARITY BEFORE CREATION</span>
           <button className="modal-done" onClick={onClose}>Back to signpost <span>↗</span></button>
@@ -79,135 +31,64 @@ function ModuleModal({ module, onClose, clientDescription = "", onSaveDescriptio
   );
 }
 
-const featureCards = [
-  { number: "01", title: "Evidence, not guesses", copy: "Every confirmed or unclear point can be traced to the request or a client answer.", icon: "⌕" },
-  { number: "02", title: "Questions that adapt", copy: "Clarivo asks only what is still needed and remembers what the client has already said.", icon: "↗" },
-  { number: "03", title: "Scope stays honest", copy: "Suggestions, missing decisions and approved requirements never get blended together.", icon: "◇" },
+const quickZones = [
+  { label: "REQUIREMENTS", number: "01", moduleId: "requirement-map" },
+  { label: "CLIENT ZONE", number: "02", moduleId: "approval-centre" },
+  { label: "SCOPE LAB", number: "03", moduleId: "scope-lab" },
+  { label: "BRIEF STUDIO", number: "04", moduleId: "revision-zone" }
 ];
 
 export default function App() {
   const [selectedModule, setSelectedModule] = useState(null);
-  const [activeStage, setActiveStage] = useState(0);
-  const [clientDescriptions, setClientDescriptions] = useState(() => {
-    try {
-      return JSON.parse(window.localStorage.getItem("clarivo-client-descriptions") || "{}");
-    } catch {
-      return {};
-    }
-  });
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem("clarivo-client-descriptions", JSON.stringify(clientDescriptions));
-    } catch {
-      // Keep the interface usable if local storage is unavailable.
-    }
-  }, [clientDescriptions]);
-
-  const handleSaveDescription = (moduleId, description) => {
-    setClientDescriptions((current) => ({ ...current, [moduleId]: description }));
-  };
+  const [zonesOpen, setZonesOpen] = useState(false);
 
   const handleSelect = (id) => {
     const selected = modules.find((item) => item.id === id);
-    if (selected) setSelectedModule(selected);
+    if (selected) {
+      setSelectedModule(selected);
+      setZonesOpen(false);
+    }
   };
 
   return (
-    <main id="top">
-      <header className="site-header">
-        <BrandMark />
-        <nav className="main-nav" aria-label="Main navigation">
-          <a className="nav-active" href="#top">the installation</a>
-          <a href="#modules">all modules</a>
-          <a href="#principles">our approach</a>
-        </nav>
-        <a className="header-cta" href="#modules">Start a project <span>↗</span></a>
-      </header>
-
-      <section className="experience" id="experience">
-        <div className="experience-sticky">
-          <SignpostScene onSelect={handleSelect} onStageChange={setActiveStage} descriptions={clientDescriptions} onSaveDescription={handleSaveDescription} />
-          <div className="scene-vignette" />
-          <div className="hero-copy">
-            <div className="hero-kicker"><span className="kicker-pulse" /> CLARIVO / REQUIREMENT INTELLIGENCE</div>
-            <h1>read the<br /><em>signs</em><span className="heading-period">.</span></h1>
-            <p className="hero-description">Nine signals. One clearer project. Explore how Clarivo turns uncertain client requests into verified decisions.</p>
-            <div className="hero-actions">
-              <a className="primary-button" href="#modules">Explore the system <span>↗</span></a>
-            </div>
-            <div className="hero-footnote"><span className="footnote-line" /> NEVER ASSUME. ALWAYS CLARIFY.</div>
+    <main className="clarivo-shell" id="top">
+      <section className="installation" aria-label="Interactive Clarivo signpost">
+        <SignpostScene onSelect={handleSelect} />
+        <header className="floating-header">
+          <BrandMark />
+          <span className="header-divider" />
+          <div className="zone-picker-wrap">
+            <button className="zone-picker" onClick={() => setZonesOpen((open) => !open)} aria-expanded={zonesOpen}>
+              All 8 zones <span className="picker-chevron">⌄</span>
+            </button>
+            {zonesOpen && (
+              <div className="zone-menu">
+                {modules.map((module) => (
+                  <button key={module.id} onClick={() => handleSelect(module.id)}>
+                    <span>{module.number}</span>{module.title}<b>↗</b>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+          <span className="header-divider header-divider-last" />
+          <button className="header-cta" onClick={() => handleSelect("assessment-hub")}>OPEN DEMO <span>↗</span></button>
+        </header>
 
-          <button className="explore-pill" onClick={() => document.getElementById("modules")?.scrollIntoView({ behavior: "smooth" })}>
-            Explore Clarivo modules <span className="pill-chevron">⌄</span>
-          </button>
-
-          <div className="scene-instruction">
-            <span className="mouse-glyph">⌖</span>
-            <span>DRAG TO ROTATE <b>·</b> HOVER TO INSPECT <b>·</b> CLICK TO OPEN</span>
-          </div>
-
-          <div className="stage-readout">
-            <span className="stage-number">0{Math.min(activeStage + 1, 5)}</span>
-            <span className="stage-readout-line" />
-            <span className="stage-name">{["DISCOVER", "CLARIFY", "ANALYZE", "VERIFY", "GENERATE"][Math.min(activeStage, 4)]}</span>
-          </div>
-
-          <div className="scene-tags"><span>THREE.JS</span><i /> <span>9 MODULES</span><i /> <span>NO ASSUMPTIONS</span></div><div className="scroll-cue"><span /> SCROLL TO EXPLORE THE INSTALLATION</div>
+        <div className="rotation-hint">
+          <span className="rotation-orbit">↻</span>
+          DRAG TO ROTATE <i /> HOVER TO INSPECT <i /> CLICK A SIGN
         </div>
-      </section>
 
-      <section className="module-intro" id="modules">
-        <div className="section-orbit orbit-one" />
-        <div className="section-orbit orbit-two" />
-        <div className="section-heading">
-          <p className="section-kicker">THE CLARIVO SYSTEM / 01—09</p>
-          <h2>Every sign points<br />somewhere <em>worth going.</em></h2>
-          <p>Each module solves one part of requirement discovery. Select a sign in the 3D installation to inspect what it does.</p>
-        </div>
-        <div className="module-strip">
-          {modules.slice(0, 6).map((module) => (
-            <button className="module-chip" key={module.id} onClick={() => handleSelect(module.id)}>
-              <span style={{ color: module.accent }}>{module.number}</span>
-              {module.title}
-              <b>↗</b>
+        <nav className="bottom-dock" aria-label="Quick workspace navigation">
+          {quickZones.map((zone) => (
+            <button key={zone.moduleId} onClick={() => handleSelect(zone.moduleId)}>
+              <strong>{zone.number}</strong><span>{zone.label}</span>
             </button>
           ))}
-        </div>
+        </nav>
       </section>
-
-      <section className="principles-section" id="principles">
-        <div className="principles-head">
-          <p className="section-kicker">BUILT ON A SIMPLE RULE</p>
-          <h2>Clarity is a <em>process.</em></h2>
-        </div>
-        <div className="principle-grid">
-          {featureCards.map((card) => (
-            <article className="principle-card" key={card.number}>
-              <div className="principle-top"><span>{card.number}</span><b>{card.icon}</b></div>
-              <h3>{card.title}</h3>
-              <p>{card.copy}</p>
-              <div className="card-bottom-line" />
-            </article>
-          ))}
-        </div>
-        <div className="closing-line">
-          <div>
-            <p className="section-kicker">CLARIVO / PIXEL PAIR</p>
-            <h2>Start with clarity.<br /><em>Build with confidence.</em></h2>
-          </div>
-          <a href="#top" className="back-to-top">Back to the experience <span>↑</span></a>
-        </div>
-      </section>
-
-      <footer className="site-footer">
-        <BrandMark />
-        <span>CLARITY BEFORE CREATION.</span>
-        <span>BUILTWITHBOLD · PIXEL PAIR</span>
-      </footer>
-
-      <ModuleModal module={selectedModule} onClose={() => setSelectedModule(null)} clientDescription={selectedModule ? clientDescriptions[selectedModule.id] || "" : ""} onSaveDescription={handleSaveDescription} />
+      <ModuleModal module={selectedModule} onClose={() => setSelectedModule(null)} />
     </main>
   );
 }
