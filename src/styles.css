@@ -51,6 +51,29 @@ button { cursor:pointer; }
   animation: clarivoDockEnter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes clarivoRailRise {
+  0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.94); filter: blur(6px); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+
+.clarivo-side-rail {
+  animation: clarivoRailRise 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.clarivo-rail-item {
+  animation: clarivoRailRise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 8px 22px rgba(0,0,0,.12);
+}
+
+.clarivo-rail-item:hover {
+  border-color: color-mix(in srgb, var(--rail-accent) 48%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--rail-accent) 18%, transparent), inset 0 0 18px color-mix(in srgb, var(--rail-accent) 10%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clarivo-side-rail, .clarivo-rail-item { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .clarivo-dock-enter { animation: none; }
 }
