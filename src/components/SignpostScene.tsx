@@ -68,14 +68,16 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       window.innerWidth >= 1024 ? 39.5 :
       window.innerWidth >= 640 ? 40 : 42
     );
+    // Pull the camera back enough that the full-height post and all eight boards fit
+    // inside the tighter 2x overview frame on both landscape and portrait screens.
     const getOverviewDistance = () => (
-      window.innerWidth >= 1024 ? 20 :
-      window.innerWidth >= 640 ? 21.2 : 24.5
+      window.innerWidth >= 1024 ? 52 :
+      window.innerWidth >= 640 ? 47 : 40
     );
 
     const camera = new THREE.PerspectiveCamera(getCameraFov(), (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
-    // Keep the overview signpost at a true 3x camera zoom.
-    camera.zoom = 3;
+    // Keep a clear 2x overview while the longer camera distance preserves all eight signs.
+    camera.zoom = 2;
     camera.updateProjectionMatrix();
     camera.position.set(0.15, 1.35, getOverviewDistance());
 
@@ -680,8 +682,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     };
     const onWheel = (e) => {
       if (e.target !== renderer.domElement) return;
-      const minDistance = window.innerWidth >= 1024 ? 16.5 : window.innerWidth >= 640 ? 18 : 21;
-      const maxDistance = window.innerWidth >= 1024 ? 28 : window.innerWidth >= 640 ? 31 : 33;
+      const minDistance = window.innerWidth >= 1024 ? 18 : window.innerWidth >= 640 ? 17 : 15;
+      const maxDistance = window.innerWidth >= 1024 ? 68 : window.innerWidth >= 640 ? 60 : 50;
       targetDist = Math.max(minDistance, Math.min(maxDistance, targetDist + e.deltaY * 0.008));
       targetRotY += e.deltaY * 0.0012;
     };
@@ -754,8 +756,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : 0.035);
 
-      // Smoothly ease from the 3x signpost overview into a tighter selected-board view.
-      const desiredZoom = currentActiveId ? 2.1 : 3;
+      // Hold the 2x overview; on click, smoothly tighten the camera onto the chosen sign.
+      const desiredZoom = currentActiveId ? 2.1 : 2;
       camera.zoom += (desiredZoom - camera.zoom) * (currentActiveId ? 0.045 : 0.035);
       camera.updateProjectionMatrix();
 
