@@ -1,0 +1,893 @@
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREEJS from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { CLARIVO_MODULES, BOARD_PALETTES } from '../data/clarivoModules.ts';
+import HoverTooltip from './HoverTooltip.tsx';
+
+/* -------------------------------------------------------------------------- */
+/* 3D SIGNPOST SCENE COMPONENT (Three.js r128)                                */
+/* -------------------------------------------------------------------------- */
+export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '#030812', isLightTheme = false, moduleStatuses = {} }) {
+  const containerRef = useRef(null);
+  const activeWsRef = useRef(activeWorkspace);
+  const themeBgRef = useRef(themeBg);
+  const sceneRefs = useRef(null);
+  const [threeReady] = useState(true);
+  const [hoverInfo, setHoverInfo] = useState(null);
+  const hoverPillRef = useRef(null);
+  const moduleStatusesRef = useRef(moduleStatuses);
+
+  useEffect(() => {
+    moduleStatusesRef.current = moduleStatuses;
+    sceneRefs.current?.refreshModuleTextures?.(moduleStatuses);
+  }, [moduleStatuses]);
+
+  useEffect(() => {
+    activeWsRef.current = activeWorkspace;
+  }, [activeWorkspace]);
+
+  useEffect(() => {
+    themeBgRef.current = themeBg;
+    if (sceneRefs.current) {
+      const { scene, THREE } = sceneRefs.current;
+      scene.background = new THREE.Color(themeBg);
+      if (scene.fog) scene.fog.color.set(themeBg);
+    }
+  }, [themeBg]);
+
+
+
+  useEffect(() => {
+    if (!threeReady || !containerRef.current) return;
+    const THREE = THREEJS;
+    const el = containerRef.current;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.15 : 1.5));
+    renderer.setSize(el.clientWidth || window.innerWidth, el.clientHeight || window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    el.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#050506');
+    scene.fog = new THREE.FogExp2('#080708', 0.022);
+    sceneRefs.current = { scene, THREE, refreshModuleTextures: null };
+
+    const camera = new THREE.PerspectiveCamera(45, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
+    camera.position.set(0.15, 1.35, 12.5);
+
+    // Cinematic street-photography lighting: warm key, soft neutral fill and cool edge separation.
+    const composer = new EffectComposer(renderer);
+    composer.setPixelRatio(renderer.getPixelRatio());
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(el.clientWidth || window.innerWidth, el.clientHeight || window.innerHeight),
+      0.24,
+      0.42,
+      0.88
+    );
+    composer.addPass(bloomPass);
+
+    scene.add(new THREE.AmbientLight('#e9e0d7', 0.36));
+    const keyLight = new THREE.DirectionalLight('#ffe4c1', 2.05);
+    keyLight.position.set(7, 10, 9);
+    scene.add(keyLight);
+    const coolRim = new THREE.DirectionalLight('#9aa8c4', 0.78);
+    coolRim.position.set(-9, 5, -7);
+    scene.add(coolRim);
+
+    const warmSpot = new THREE.SpotLight('#ffd09a', 18, 34, Math.PI / 5, 0.72, 1.25);
+    warmSpot.position.set(5.5, 8.5, 8);
+    warmSpot.target.position.set(0, 0, 0);
+    scene.add(warmSpot, warmSpot.target);
+
+    const edgeSpot = new THREE.SpotLight('#aab8d4', 8, 30, Math.PI / 4.5, 0.78, 1.35);
+    edgeSpot.position.set(-8, 5.5, -4.5);
+    edgeSpot.target.position.set(0, 0.5, 0);
+    scene.add(edgeSpot, edgeSpot.target);
+
+    const amberBounce = new THREE.PointLight('#ffb875', 0.85, 18, 2);
+    amberBounce.position.set(-5, 1.8, 4);
+    scene.add(amberBounce);
+
+    const rootGroup = new THREE.Group();
+    const getSceneScale = () => (window.innerWidth >= 1024 ? 1.34 : 1.0);
+    rootGroup.scale.setScalar(getSceneScale());
+    scene.add(rootGroup);
+
+    // Central pole + gold collars
+    const poleMat = new THREE.MeshStandardMaterial({ color: '#1f2d33', metalness: 0.85, roughness: 0.32 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 15, 24), poleMat);
+    pole.position.y = 0.2;
+    rootGroup.add(pole);
+
+    const collarMat = new THREE.MeshStandardMaterial({
+      color: '#d8b568',
+      metalness: 0.96,
+      roughness: 0.2,
+      emissive: '#4a3210',
+      emissiveIntensity: 0.12,
+    });
+    const collarEdgeMat = new THREE.MeshStandardMaterial({
+      color: '#f1d99b',
+      metalness: 0.92,
+      roughness: 0.16,
+    });
+
+    for (let y = -3.6; y <= 4.2; y += 1.05) {
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.178, 0.178, 0.075, 32, 1, false),
+        collarMat
+      );
+      collar.position.y = y;
+      rootGroup.add(collar);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.181, 0.018, 10, 36),
+        collarEdgeMat
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y + 0.046;
+      rootGroup.add(ring);
+
+      const lowerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.181, 0.012, 8, 36),
+        collarEdgeMat
+      );
+      lowerRing.rotation.x = Math.PI / 2;
+      lowerRing.position.y = y - 0.046;
+      rootGroup.add(lowerRing);
+    }
+
+    // A fine champagne-gold helix gives the central rod a crafted, machined finish.
+    const helixPoints = [];
+    const helixSegments = 560;
+    for (let i = 0; i <= helixSegments; i++) {
+      const progress = i / helixSegments;
+      const angle = progress * Math.PI * 2 * 10;
+      const y = -7.22 + progress * 14.88;
+      helixPoints.push(new THREE.Vector3(
+        Math.cos(angle) * 0.166,
+        y,
+        Math.sin(angle) * 0.166
+      ));
+    }
+    const rodHelix = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helixPoints), helixSegments, 0.012, 6, false),
+      new THREE.MeshStandardMaterial({
+        color: '#c6a45f',
+        metalness: 0.96,
+        roughness: 0.24,
+        emissive: '#4d3514',
+        emissiveIntensity: 0.16,
+      })
+    );
+    rootGroup.add(rodHelix);
+
+    // Subtle front-facing rivets add a measured ornamental rhythm to the post.
+    const rivetGeometry = new THREE.SphereGeometry(0.026, 12, 10);
+    const rivetMat = new THREE.MeshStandardMaterial({
+      color: '#f0d89b',
+      metalness: 0.9,
+      roughness: 0.18,
+      emissive: '#765322',
+      emissiveIntensity: 0.12,
+    });
+    for (let y = -6.8; y <= 7.2; y += 0.52) {
+      const rivet = new THREE.Mesh(rivetGeometry, rivetMat);
+      rivet.position.set(0, y, 0.17);
+      rootGroup.add(rivet);
+    }
+
+    // Polished finial caps the upper end of the post.
+    const finialStem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.105, 0.16, 0.22, 24),
+      collarMat
+    );
+    finialStem.position.y = 7.72;
+    rootGroup.add(finialStem);
+    const finial = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 24, 18),
+      collarEdgeMat
+    );
+    finial.position.y = 7.88;
+    rootGroup.add(finial);
+
+    // Concentric base rings
+    const baseGold = new THREE.Mesh(
+      new THREE.RingGeometry(2.1, 2.22, 64),
+      new THREE.MeshBasicMaterial({ color: '#e2b857', side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+    );
+    baseGold.rotation.x = -Math.PI / 2;
+    baseGold.position.y = -4.2;
+    rootGroup.add(baseGold);
+
+    const baseCyan = new THREE.Mesh(
+      new THREE.RingGeometry(3.2, 3.29, 64),
+      new THREE.MeshBasicMaterial({ color: '#22d3ee', side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+    );
+    baseCyan.rotation.x = -Math.PI / 2;
+    baseCyan.position.y = -4.22;
+    rootGroup.add(baseCyan);
+
+    // Pointed arrow board geometry
+    const makeArrowGeometry = (dir = 1) => {
+      const w = 1.65;
+      const tip = 0.52;
+      const h = 0.38;
+      const shape = new THREE.Shape();
+      if (dir >= 0) {
+        shape.moveTo(-w, -h);
+        shape.lineTo(w, -h);
+        shape.lineTo(w + tip, 0);
+        shape.lineTo(w, h);
+        shape.lineTo(-w, h);
+      } else {
+        shape.moveTo(w, -h);
+        shape.lineTo(-w, -h);
+        shape.lineTo(-w - tip, 0);
+        shape.lineTo(-w, h);
+        shape.lineTo(w, h);
+      }
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
+      geo.center();
+      return geo;
+    };
+
+    const makeBoardTex = (ws, status) => {
+      const palette = BOARD_PALETTES[ws.id] || BOARD_PALETTES.ai;
+      const c = document.createElement('canvas');
+      c.width = 1280;
+      c.height = 280;
+      const ctx = c.getContext('2d');
+
+      // Coloured enamel face with a controlled highlight and deeper lower edge.
+      const bg = ctx.createLinearGradient(0, 0, c.width, c.height);
+      bg.addColorStop(0, palette.top);
+      bg.addColorStop(0.52, palette.top);
+      bg.addColorStop(1, palette.bottom);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      const sheen = ctx.createLinearGradient(0, 0, 0, c.height);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
+      sheen.addColorStop(0.45, 'rgba(255,255,255,0.06)');
+      sheen.addColorStop(1, 'rgba(12,28,35,0.08)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Two clean pinstripes frame the sign without competing with its words.
+      ctx.strokeStyle = palette.edge;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(29, 29, c.width - 58, c.height - 58);
+
+      // Dark enamel number plate.
+      ctx.fillStyle = palette.badge;
+      ctx.fillRect(48, 48, 174, c.height - 96);
+      ctx.strokeStyle = palette.edge;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(48, 48, 174, c.height - 96);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFDF5';
+      ctx.font = '800 86px "JetBrains Mono", monospace';
+      ctx.fillText(ws.num, 135, 140);
+
+      // Vertical signature stripe separates the number from the information.
+      ctx.fillStyle = palette.edge;
+      ctx.fillRect(245, 54, 6, 172);
+
+      // Typographic hierarchy with deep ink and clean, sharp edges.
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = palette.edge;
+      ctx.font = '800 17px "JetBrains Mono", monospace';
+      ctx.fillText('CLARIVO  /  PROJECT WORKSPACE', 280, 66);
+
+      ctx.fillStyle = palette.edge;
+      ctx.font = '900 18px "JetBrains Mono", monospace';
+      ctx.fillText('CLARIVO  /  WORKSPACE', 280, 64);
+
+      ctx.fillStyle = palette.ink;
+      let titleSize = 92;
+      ctx.font = `900 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
+      while (ctx.measureText(ws.title).width > 865 && titleSize > 64) {
+        titleSize -= 2;
+        ctx.font = `900 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
+      }
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeText(ws.title, 278, 153);
+      ctx.fillText(ws.title, 278, 153);
+
+      ctx.fillStyle = palette.muted;
+      const boardDescription = ws.boardDescription || ws.desc;
+      let descSize = 32;
+      ctx.font = `800 ${descSize}px "Inter", sans-serif`;
+      while (ctx.measureText(boardDescription).width > 860 && descSize > 24) {
+        descSize -= 1;
+        ctx.font = `800 ${descSize}px "Inter", sans-serif`;
+      }
+      ctx.fillText(boardDescription, 281, 210);
+
+      // Compact footer label anchors the composition.
+      ctx.fillStyle = palette.edge;
+      ctx.fillRect(281, 228, 112, 5);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = palette.badge;
+      ctx.font = '800 16px "JetBrains Mono", monospace';
+      ctx.fillText('EXPLORE  ↗', 1210, 237);
+
+      const paintBoardMeta = (targetCtx, targetStatus) => {
+        const live = targetStatus || { itemCount: 0, pendingCount: 0, statusLabel: 'IN SYNC' };
+        targetCtx.fillStyle = 'rgba(255,255,255,0.38)';
+        targetCtx.fillRect(274, 244, 850, 27);
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillStyle = palette.ink;
+        targetCtx.font = '800 14px "JetBrains Mono", monospace';
+        targetCtx.fillText(
+          ws.owner + '  •  ' + live.itemCount + ' ITEMS  •  ' + live.pendingCount + ' PENDING  •  ' + live.statusLabel,
+          286,
+          258
+        );
+        targetCtx.textBaseline = 'alphabetic';
+      };
+      paintBoardMeta(ctx, status);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.userData.clarivoCanvas = c;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    };
+
+    // A narrow translucent glint sweeps across the board only while hovered.
+    const shineCanvas = document.createElement('canvas');
+    shineCanvas.width = 256;
+    shineCanvas.height = 256;
+    const shineCtx = shineCanvas.getContext('2d');
+    const shineGradient = shineCtx.createLinearGradient(0, 0, 256, 0);
+    shineGradient.addColorStop(0, 'rgba(255,255,255,0)');
+    shineGradient.addColorStop(0.3, 'rgba(255,255,255,0.06)');
+    shineGradient.addColorStop(0.5, 'rgba(255,255,255,0.82)');
+    shineGradient.addColorStop(0.7, 'rgba(255,255,255,0.06)');
+    shineGradient.addColorStop(1, 'rgba(255,255,255,0)');
+    shineCtx.fillStyle = shineGradient;
+    shineCtx.fillRect(0, 0, 256, 256);
+    const shineTexture = new THREE.CanvasTexture(shineCanvas);
+    shineTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const boards = [];
+    CLARIVO_MODULES.forEach((ws, idx) => {
+      const yPos = 3.2 - idx * 0.96;
+      const angle = idx * 0.78 - 0.35;
+      const offset = idx % 2 === 0 ? 1.88 : -1.88;
+
+      const boardGroup = new THREE.Group();
+      boardGroup.position.set(0, yPos, 0);
+      boardGroup.rotation.y = angle;
+
+      const visualGroup = new THREE.Group();
+      visualGroup.position.x = offset;
+      boardGroup.add(visualGroup);
+
+      const tex = makeBoardTex(ws, moduleStatusesRef.current[ws.id]);
+      const boardPalette = BOARD_PALETTES[ws.id] || BOARD_PALETTES.ai;
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        map: tex,
+        roughness: 0.24,
+        metalness: 0.14,
+        clearcoat: 0.34,
+        clearcoatRoughness: 0.2,
+        envMapIntensity: 0.72,
+      });
+      const sideMat = new THREE.MeshPhysicalMaterial({
+        color: boardPalette.badge,
+        emissive: boardPalette.edge,
+        emissiveIntensity: 0.12,
+        metalness: 0.72,
+        roughness: 0.22,
+        clearcoat: 0.42,
+        clearcoatRoughness: 0.18,
+      });
+
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(4.25, 0.92, 0.13),
+        [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]
+      );
+      mesh.position.x = 0;
+      mesh.userData = { workspace: ws, baseY: yPos, baseRotY: angle, phase: idx * 0.85, boardTexture: tex };
+      visualGroup.add(mesh);
+
+      // Fine glowing outline, independent from the printed face.
+      const neonFrame = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(4.48, 1.12, 0.1)),
+        new THREE.LineBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.5 })
+      );
+      neonFrame.position.set(0, 0, -0.075);
+      visualGroup.add(neonFrame);
+
+      // Holographic orbit system: twin elliptical energy rings around the sign.
+      const haloGroup = new THREE.Group();
+      haloGroup.position.set(0, 0, -0.16);
+      visualGroup.add(haloGroup);
+
+      const haloOuter = new THREE.Mesh(
+        new THREE.TorusGeometry(1.55, 0.012, 8, 112),
+        new THREE.MeshBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.12, depthWrite: false })
+      );
+      haloOuter.scale.set(1.43, 0.56, 1);
+      haloGroup.add(haloOuter);
+
+      const haloInner = new THREE.Mesh(
+        new THREE.TorusGeometry(1.38, 0.007, 8, 112),
+        new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.08, depthWrite: false })
+      );
+      haloInner.scale.set(1.43, 0.56, 1);
+      haloInner.rotation.z = Math.PI / 2.8;
+      haloGroup.add(haloInner);
+
+      // Orbiting holo-nodes light up in sequence on hover.
+      const orbitDots = [];
+      for (let dotIndex = 0; dotIndex < 4; dotIndex++) {
+        const dotMaterial = new THREE.MeshBasicMaterial({
+          color: dotIndex % 2 === 0 ? boardPalette.glow : '#FFFFFF',
+          transparent: true,
+          opacity: 0.08,
+        });
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), dotMaterial);
+        haloGroup.add(dot);
+        orbitDots.push(dot);
+      }
+
+      // Expanding activation ripples pulse behind the board.
+      const rippleRings = [0, 1].map((ringIndex) => {
+        const ripple = new THREE.Mesh(
+          new THREE.RingGeometry(0.92, 1, 72),
+          new THREE.MeshBasicMaterial({
+            color: boardPalette.glow,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          })
+        );
+        ripple.position.z = -0.015 - ringIndex * 0.008;
+        haloGroup.add(ripple);
+        return ripple;
+      });
+
+      // Local coloured key light makes every enamel sign visibly glow in the 3D scene.
+      const boardLight = new THREE.PointLight(boardPalette.glow, 0.95, 5.2, 1.8);
+      boardLight.position.set(0, 0.05, 0.9);
+      visualGroup.add(boardLight);
+
+      // Two tiny luminous markers make the top edge read like an illuminated sign.
+      const markerMaterial = new THREE.MeshBasicMaterial({ color: boardPalette.glow });
+      const markerGeometry = new THREE.SphereGeometry(0.035, 10, 10);
+      [-1.98, 1.98].forEach((x) => {
+        const marker = new THREE.Mesh(markerGeometry, markerMaterial);
+        marker.position.set(x, 0.48, 0.09);
+        visualGroup.add(marker);
+      });
+
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.15), poleMat);
+      bracket.position.x = offset > 0 ? 0.16 : -0.16;
+      boardGroup.add(bracket);
+
+      rootGroup.add(boardGroup);
+      boards.push(mesh);
+
+      // Fine animated perimeter tracing and a travelling spark.
+      const bw = 2.15;
+      const bh = 0.48;
+      const segs = 20;
+      const basePts = [];
+      for (let i = 0; i <= segs; i++) {
+        basePts.push(new THREE.Vector3(-bw + (2 * bw * i) / segs, bh, 0.078));
+      }
+      for (let i = 1; i <= segs; i++) {
+        basePts.push(new THREE.Vector3(bw, bh - (2 * bh * i) / segs, 0.078));
+      }
+      for (let i = 1; i <= segs; i++) {
+        basePts.push(new THREE.Vector3(bw - (2 * bw * i) / segs, -bh, 0.078));
+      }
+      for (let i = 1; i <= segs; i++) {
+        basePts.push(new THREE.Vector3(-bw, -bh + (2 * bh * i) / segs, 0.078));
+      }
+      const pulseGeo = new THREE.BufferGeometry().setFromPoints(basePts.map((p) => p.clone()));
+      const pulseMat = new THREE.LineBasicMaterial({
+        color: boardPalette.glow,
+        transparent: true,
+        opacity: 0.68,
+      });
+      const pulseLine = new THREE.Line(pulseGeo, pulseMat);
+      pulseLine.position.x = 0;
+      visualGroup.add(pulseLine);
+
+      const shineMat = new THREE.MeshBasicMaterial({
+        map: shineTexture,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+      });
+      const shine = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.02), shineMat);
+      shine.position.set(-2.45, 0, 0.086);
+      shine.visible = false;
+      shine.renderOrder = 4;
+      visualGroup.add(shine);
+
+      // Traveling electric spark node along the perimeter
+      const sparkGeo = new THREE.SphereGeometry(0.055, 12, 12);
+      const sparkMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+      const sparkMesh = new THREE.Mesh(sparkGeo, sparkMat);
+      sparkMesh.position.copy(basePts[0]);
+      visualGroup.add(sparkMesh);
+
+      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, haloGroup, haloOuter, haloInner, orbitDots, rippleRings, sideMaterial: sideMat, palette: boardPalette, offset: 0, pointerX: 0, pointerY: 0 };
+    });
+
+    sceneRefs.current.refreshModuleTextures = (statuses) => {
+      boards.forEach((board) => {
+        const texture = board.userData?.boardTexture;
+        const canvas = texture?.userData?.clarivoCanvas;
+        const ctx = canvas?.getContext?.('2d');
+        const ws = board.userData?.workspace;
+        if (!ctx || !ws) return;
+        const palette = BOARD_PALETTES[ws.id] || BOARD_PALETTES.ai;
+        const live = statuses?.[ws.id] || { itemCount: 0, pendingCount: 0, statusLabel: 'IN SYNC' };
+        ctx.clearRect(274, 244, 850, 27);
+        ctx.fillStyle = 'rgba(255,255,255,0.38)';
+        ctx.fillRect(274, 244, 850, 27);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = palette.ink;
+        ctx.font = '800 14px "JetBrains Mono", monospace';
+        ctx.fillText(
+          ws.owner + '  •  ' + live.itemCount + ' ITEMS  •  ' + live.pendingCount + ' PENDING  •  ' + live.statusLabel,
+          286,
+          258
+        );
+        ctx.textBaseline = 'alphabetic';
+        texture.needsUpdate = true;
+      });
+    };
+    sceneRefs.current.refreshModuleTextures(moduleStatusesRef.current);
+
+    // Ambient dust particles
+    const pCount = 260;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 24;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: '#d7b98f', size: 0.04, transparent: true, opacity: 0.26 }));
+    scene.add(dust);
+
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+    let targetRotY = 0;
+    let targetCamY = 1.35;
+    let targetDist = 11.8;
+    let hoveredMesh = null;
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const scaleVec = new THREE.Vector3();
+
+    const onPointerDown = (e) => {
+      if (e.target !== renderer.domElement) return;
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    };
+
+    const onPointerMove = (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      if (hoverPillRef.current) {
+        hoverPillRef.current.style.left = `${e.clientX}px`;
+        hoverPillRef.current.style.top = `${e.clientY}px`;
+      }
+
+      if (isDragging) {
+        targetRotY += (e.clientX - prevX) * 0.008;
+        targetCamY = Math.max(-2.6, Math.min(4.6, targetCamY + (e.clientY - prevY) * 0.012));
+        prevX = e.clientX;
+        prevY = e.clientY;
+        return;
+      }
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(boards, false);
+      if (hits.length > 0) {
+        hoveredMesh = hits[0].object;
+        const activePulse = hoveredMesh.userData?.pulse;
+        const localHit = hoveredMesh.worldToLocal(hits[0].point.clone());
+        if (activePulse) {
+          activePulse.pointerX = Math.max(-1, Math.min(1, localHit.x / 2.125));
+          activePulse.pointerY = Math.max(-1, Math.min(1, localHit.y / 0.46));
+        }
+        setHoverInfo(hoveredMesh.userData.workspace);
+        renderer.domElement.style.cursor = 'pointer';
+      } else {
+        if (hoveredMesh?.userData?.pulse) {
+          hoveredMesh.userData.pulse.pointerX = 0;
+          hoveredMesh.userData.pulse.pointerY = 0;
+        }
+        hoveredMesh = null;
+        setHoverInfo(null);
+        renderer.domElement.style.cursor = 'grab';
+      }
+    };
+
+    const onPointerUp = () => { isDragging = false; };
+    const onResetView = (e) => {
+      if (e.target !== renderer.domElement || activeWsRef.current) return;
+      targetRotY = 0;
+      targetCamY = 1.35;
+      targetDist = 11.8;
+      setHoverInfo(null);
+      hoveredMesh = null;
+      renderer.domElement.style.cursor = 'grab';
+    };
+    const onClick = (e) => {
+      if (e.target !== renderer.domElement) return;
+      if (hoveredMesh && hoveredMesh.userData?.workspace) {
+        onOpenWorkspace(hoveredMesh.userData.workspace.id);
+      }
+    };
+    const onWheel = (e) => {
+      if (e.target !== renderer.domElement) return;
+      targetDist = Math.max(7.2, Math.min(16.5, targetDist + e.deltaY * 0.006));
+      targetRotY += e.deltaY * 0.0012;
+    };
+    const onResize = () => {
+      rootGroup.scale.setScalar(getSceneScale());
+      const w = el.clientWidth || window.innerWidth;
+      const h = el.clientHeight || window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    };
+
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('click', onClick);
+    renderer.domElement.addEventListener('dblclick', onResetView);
+    renderer.domElement.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('resize', onResize);
+
+    const clock = new THREE.Clock();
+    let rafId = 0;
+
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      const currentActiveId = activeWsRef.current;
+      const isDesktop = window.innerWidth >= 1024;
+
+      const cinematicIdle = !isDragging && !hoveredMesh && !currentActiveId;
+      if (!isDragging && !hoveredMesh) {
+        targetRotY += currentActiveId ? 0.00035 : 0.00072;
+      }
+
+      const desiredGroupX = currentActiveId ? (isDesktop ? -3.8 : 0) : 0;
+      rootGroup.position.x += (desiredGroupX - rootGroup.position.x) * 0.06;
+      rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.045;
+      const gentleSway = cinematicIdle ? Math.sin(t * 0.21) * 0.009 : 0;
+      rootGroup.rotation.x += (gentleSway - rootGroup.rotation.x) * 0.025;
+
+      // A slow, almost imperceptible camera orbit and dolly give the signpost a filmed-in-3D feel.
+      const orbitX = cinematicIdle ? Math.sin(t * 0.16) * 0.46 : 0;
+      const cameraDriftY = cinematicIdle ? Math.sin(t * 0.13) * 0.16 : 0;
+      const cameraDolly = cinematicIdle ? Math.sin(t * 0.11 + 0.7) * 0.28 : 0;
+      camera.position.x += (orbitX - camera.position.x) * 0.025;
+      camera.position.y += (targetCamY + cameraDriftY - camera.position.y) * 0.035;
+      const desiredDist = currentActiveId ? (isDesktop ? 13.0 : 12.6) : targetDist + cameraDolly;
+      camera.position.z += (desiredDist - camera.position.z) * 0.035;
+      const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
+      const lookY = 0.2 + (cinematicIdle ? Math.sin(t * 0.12) * 0.09 : 0);
+      camera.lookAt(lookX, lookY, 0);
+
+      dust.rotation.y = t * 0.015;
+      baseGold.rotation.z = t * 0.15;
+      baseCyan.rotation.z = -t * 0.12;
+
+      boards.forEach((b, idx) => {
+        const isActive = b.userData?.workspace?.id === currentActiveId;
+        const isHovered = b === hoveredMesh;
+        const pulse = b.userData.pulse;
+        const visual = pulse?.visualGroup;
+
+        // Premium magnetic hover: spring scale + a cursor-following 3D card tilt.
+        const pointerX = pulse?.pointerX || 0;
+        const pointerY = pulse?.pointerY || 0;
+        const targetScale = isHovered ? 1.62 + Math.sin(t * 8.2 + idx) * 0.022 : isActive ? 1.08 : 1;
+        scaleVec.set(targetScale, targetScale, targetScale);
+        if (visual) {
+          visual.scale.lerp(scaleVec, isHovered ? 0.22 : 0.1);
+          visual.position.z += ((isHovered ? 0.62 : 0) - visual.position.z) * (isHovered ? 0.24 : 0.11);
+          visual.rotation.z += ((isHovered ? -pointerX * 0.045 : 0) - visual.rotation.z) * 0.14;
+          visual.rotation.x += ((isHovered ? pointerY * 0.13 : 0) - visual.rotation.x) * 0.14;
+          visual.rotation.y += ((isHovered ? -pointerX * 0.19 : 0) - visual.rotation.y) * 0.14;
+        }
+
+        // The post floats gently while the sign itself remains the visual focus.
+        const boardRoot = visual?.parent;
+        if (boardRoot && b.userData?.baseY !== undefined) {
+          const floatOffset = Math.sin(t * 1.65 + (b.userData.phase || idx)) * (isHovered ? 0.085 : 0.035);
+          boardRoot.position.y += (b.userData.baseY + floatOffset - boardRoot.position.y) * 0.1;
+        }
+
+        const hasHoverFocus = Boolean(hoveredMesh);
+        const dimmed = hasHoverFocus && !isHovered;
+        const focusColor = dimmed ? '#66737a' : '#ffffff';
+        [b.material[4], b.material[5]].forEach((faceMaterial) => {
+          if (!faceMaterial) return;
+          faceMaterial.color.lerp(new THREE.Color(focusColor), 0.16);
+          faceMaterial.emissive.set('#ffffff');
+          faceMaterial.emissiveIntensity = dimmed ? 0.002 : isHovered ? 0.16 : isActive ? 0.055 : 0.018;
+        });
+        if (pulse?.sideMaterial) {
+          pulse.sideMaterial.color.lerp(new THREE.Color(dimmed ? '#344148' : (pulse.palette?.badge || '#1f2d33')), 0.14);
+          pulse.sideMaterial.emissiveIntensity = dimmed ? 0.025 : isHovered ? 0.24 : 0.12;
+        }
+
+        if (pulse?.boardLight) {
+          pulse.boardLight.intensity = dimmed ? 0.12 : isHovered
+            ? 4.2 + Math.sin(t * 10 + idx) * 0.32
+            : isActive ? 1.3 : 0.72;
+          pulse.boardLight.distance = isHovered ? 7.2 : 5.2;
+          pulse.boardLight.position.x += ((isHovered ? pointerX * 1.45 : 0) - pulse.boardLight.position.x) * 0.2;
+          pulse.boardLight.position.y += ((isHovered ? pointerY * 0.34 : 0.05) - pulse.boardLight.position.y) * 0.2;
+        }
+
+        if (pulse?.neonFrame?.material) {
+          pulse.neonFrame.material.opacity = dimmed ? 0.08 : isHovered
+            ? 1 + Math.sin(t * 9 + idx) * 0.05
+            : isActive ? 0.68 : 0.38;
+        }
+
+        // Hover activation sequence: orbital halo, travelling nodes and expanding ripples.
+        if (pulse?.haloGroup) {
+          const targetHaloScale = isHovered ? 1.08 : 0.94;
+          const currentHaloScale = pulse.haloGroup.scale.x;
+          pulse.haloGroup.scale.setScalar(currentHaloScale + (targetHaloScale - currentHaloScale) * 0.12);
+          pulse.haloGroup.rotation.z = isHovered
+            ? Math.sin(t * 1.2 + idx) * 0.11
+            : Math.sin(t * 0.2 + idx) * 0.018;
+
+          if (pulse.haloOuter?.material) {
+            pulse.haloOuter.material.opacity = dimmed ? 0.025 : isHovered ? 0.82 + Math.sin(t * 6 + idx) * 0.12 : 0.12;
+            pulse.haloOuter.rotation.z = t * (isHovered ? 0.38 : 0.045);
+          }
+          if (pulse.haloInner?.material) {
+            pulse.haloInner.material.opacity = dimmed ? 0.02 : isHovered ? 0.48 : 0.08;
+            pulse.haloInner.rotation.z = Math.PI / 2.8 - t * (isHovered ? 0.62 : 0.025);
+          }
+
+          pulse.orbitDots?.forEach((dot, dotIndex) => {
+            const angle = t * (isHovered ? 1.8 : 0.32) + (dotIndex / 4) * Math.PI * 2 + idx * 0.4;
+            dot.position.set(Math.cos(angle) * 2.45, Math.sin(angle) * 0.68, -0.02);
+            const dotScale = isHovered ? 1.5 + Math.sin(t * 8 + dotIndex) * 0.35 : 0.7;
+            dot.scale.setScalar(dotScale);
+            dot.material.opacity = dimmed ? 0.015 : isHovered ? 0.95 : 0.08;
+          });
+
+          pulse.rippleRings?.forEach((ripple, rippleIndex) => {
+            const phase = (t * 0.72 + rippleIndex * 0.5 + idx * 0.07) % 1;
+            const expansion = isHovered ? 1 + phase * 0.42 : 0.88;
+            ripple.scale.set(2.32 * expansion, 0.68 * expansion, 1);
+            ripple.material.opacity = dimmed ? 0 : isHovered ? (1 - phase) * 0.58 : 0;
+          });
+        }
+
+        if (pulse?.line?.geometry) {
+          const posAttr = pulse.line.geometry.attributes.position;
+          const amp = isHovered ? 0.065 : isActive ? 0.022 : 0.008;
+          const speed = isHovered ? 23 : isActive ? 10 : 5;
+          for (let i = 0; i < posAttr.count; i++) {
+            const bp = pulse.basePts[i];
+            const jitter = Math.sin(t * speed + i * 1.55 + idx) * amp;
+            posAttr.setXYZ(i, bp.x + jitter * 0.25, bp.y + jitter, bp.z);
+          }
+          posAttr.needsUpdate = true;
+          pulse.line.material.opacity = dimmed ? 0.12 : isHovered ? 1 : isActive ? 0.84 : 0.58;
+        }
+
+        // A soft white glint travels across the enamel face while the pointer is over it.
+        if (pulse?.shine) {
+          pulse.shine.visible = isHovered;
+          if (isHovered) {
+            const sweep = (t * 1.05 + idx * 0.13) % 1;
+            pulse.shine.position.x = -2.7 + sweep * 5.4;
+            pulse.shine.material.opacity = 0.92;
+          } else {
+            pulse.shine.material.opacity = 0;
+            pulse.shine.position.x = -2.45;
+          }
+        }
+
+        if (pulse?.spark && pulse?.basePts?.length) {
+          const totalPts = pulse.basePts.length;
+          const travel = ((t * (isHovered ? 22 : isActive ? 14 : 7) + idx * 9) % totalPts);
+          const i0 = Math.floor(travel) % totalPts;
+          const i1 = (i0 + 1) % totalPts;
+          const frac = travel - Math.floor(travel);
+          const p0 = pulse.basePts[i0];
+          const p1 = pulse.basePts[i1];
+          pulse.spark.position.set(
+            p0.x + (p1.x - p0.x) * frac,
+            p0.y + (p1.y - p0.y) * frac,
+            p0.z + 0.015
+          );
+          const sparkScale = isHovered ? 2.45 + Math.sin(t * 13) * 0.22 : isActive ? 1.3 : 0.9;
+          pulse.spark.scale.setScalar(dimmed ? 0.38 : sparkScale);
+        }
+      });
+
+      composer.render();
+    };
+    animate();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('click', onClick);
+      renderer.domElement.removeEventListener('dblclick', onResetView);
+      renderer.domElement.removeEventListener('wheel', onWheel);
+      window.removeEventListener('resize', onResize);
+      composer.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
+    };
+  }, [threeReady, onOpenWorkspace]);
+
+  return (
+    <div className="relative w-full h-full">
+      <div ref={containerRef} className="w-full h-full" />
+
+      {!activeWorkspace && hoverInfo && (
+        <HoverTooltip ref={hoverPillRef} module={hoverInfo} status={moduleStatuses[hoverInfo.id]} />
+      )}
+
+      {!activeWorkspace && (
+        <div className="fixed bottom-6 left-5 sm:bottom-8 sm:left-8 z-20 max-w-sm pointer-events-none">
+          <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#e2b857] mb-2">
+            {projectName} • 8 Interactive Workspaces
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-bold text-[#f4f0e8] leading-[0.95]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+            Read the<br />Signs
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-300/80 mt-3 leading-relaxed">
+            Drag to orbit, scroll to zoom, and click any 3D signboard to launch its live project intelligence workspace.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
