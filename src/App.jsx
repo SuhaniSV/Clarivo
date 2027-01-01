@@ -226,7 +226,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
     scene.add(amberBounce);
 
     const rootGroup = new THREE.Group();
-    const getSceneScale = () => (window.innerWidth >= 1024 ? 1.25 : 0.96);
+    const getSceneScale = () => (window.innerWidth >= 1024 ? 1.34 : 1.0);
     rootGroup.scale.setScalar(getSceneScale());
     scene.add(rootGroup);
 
@@ -236,15 +236,97 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
     pole.position.y = 0.2;
     rootGroup.add(pole);
 
+    const collarMat = new THREE.MeshStandardMaterial({
+      color: '#d8b568',
+      metalness: 0.96,
+      roughness: 0.2,
+      emissive: '#4a3210',
+      emissiveIntensity: 0.12,
+    });
+    const collarEdgeMat = new THREE.MeshStandardMaterial({
+      color: '#f1d99b',
+      metalness: 0.92,
+      roughness: 0.16,
+    });
+
     for (let y = -3.6; y <= 4.2; y += 1.05) {
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.178, 0.178, 0.075, 32, 1, false),
+        collarMat
+      );
+      collar.position.y = y;
+      rootGroup.add(collar);
+
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.17, 0.025, 10, 28),
-        new THREE.MeshStandardMaterial({ color: '#e2b857', metalness: 0.9, roughness: 0.22 })
+        new THREE.TorusGeometry(0.181, 0.018, 10, 36),
+        collarEdgeMat
       );
       ring.rotation.x = Math.PI / 2;
-      ring.position.y = y;
+      ring.position.y = y + 0.046;
       rootGroup.add(ring);
+
+      const lowerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.181, 0.012, 8, 36),
+        collarEdgeMat
+      );
+      lowerRing.rotation.x = Math.PI / 2;
+      lowerRing.position.y = y - 0.046;
+      rootGroup.add(lowerRing);
     }
+
+    // A fine champagne-gold helix gives the central rod a crafted, machined finish.
+    const helixPoints = [];
+    const helixSegments = 560;
+    for (let i = 0; i <= helixSegments; i++) {
+      const progress = i / helixSegments;
+      const angle = progress * Math.PI * 2 * 10;
+      const y = -7.22 + progress * 14.88;
+      helixPoints.push(new THREE.Vector3(
+        Math.cos(angle) * 0.166,
+        y,
+        Math.sin(angle) * 0.166
+      ));
+    }
+    const rodHelix = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helixPoints), helixSegments, 0.012, 6, false),
+      new THREE.MeshStandardMaterial({
+        color: '#c6a45f',
+        metalness: 0.96,
+        roughness: 0.24,
+        emissive: '#4d3514',
+        emissiveIntensity: 0.16,
+      })
+    );
+    rootGroup.add(rodHelix);
+
+    // Subtle front-facing rivets add a measured ornamental rhythm to the post.
+    const rivetGeometry = new THREE.SphereGeometry(0.026, 12, 10);
+    const rivetMat = new THREE.MeshStandardMaterial({
+      color: '#f0d89b',
+      metalness: 0.9,
+      roughness: 0.18,
+      emissive: '#765322',
+      emissiveIntensity: 0.12,
+    });
+    for (let y = -6.8; y <= 7.2; y += 0.52) {
+      const rivet = new THREE.Mesh(rivetGeometry, rivetMat);
+      rivet.position.set(0, y, 0.17);
+      rootGroup.add(rivet);
+    }
+
+    // Polished finial caps the upper end of the post.
+    const finialStem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.105, 0.16, 0.22, 24),
+      collarMat
+    );
+    finialStem.position.y = 7.72;
+    rootGroup.add(finialStem);
+    const finial = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 24, 18),
+      collarEdgeMat
+    );
+    finial.position.y = 7.88;
+    rootGroup.add(finial);
 
     // Concentric base rings
     const baseGold = new THREE.Mesh(
