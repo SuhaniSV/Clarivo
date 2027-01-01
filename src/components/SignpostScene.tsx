@@ -342,7 +342,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         targetCtx.fillStyle = palette.ink;
         targetCtx.font = '800 14px "JetBrains Mono", monospace';
         targetCtx.fillText(
-          ws.owner + '  •  ' + live.itemCount + ' ITEMS  •  ' + live.pendingCount + ' PENDING  •  ' + live.statusLabel,
+          ws.owner + '  •  ' + live.itemCount + ' ITEMS  •  ' + live.pendingCount + ' PENDING  •  ' + live.statusLabel + '  •  ' + live.lastUpdated,
           286,
           258
         );
@@ -562,7 +562,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
         ctx.fillStyle = palette.ink;
         ctx.font = '800 14px "JetBrains Mono", monospace';
         ctx.fillText(
-          ws.owner + '  •  ' + live.itemCount + ' ITEMS  •  ' + live.pendingCount + ' PENDING  •  ' + live.statusLabel,
+          ws.owner + '  •  ' + live.itemCount + ' ITEMS  •  ' + live.pendingCount + ' PENDING  •  ' + live.statusLabel + '  •  ' + live.lastUpdated,
           286,
           258
         );
@@ -612,8 +612,17 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
       if (hoverPillRef.current) {
-        hoverPillRef.current.style.left = `${e.clientX}px`;
-        hoverPillRef.current.style.top = `${e.clientY}px`;
+        const tooltipWidth = Math.min(340, window.innerWidth - 28);
+        const halfTooltip = tooltipWidth / 2;
+        const clampedX = Math.max(halfTooltip + 14, Math.min(window.innerWidth - halfTooltip - 14, e.clientX));
+        hoverPillRef.current.style.left = `${clampedX}px`;
+        if (e.clientY < 190) {
+          hoverPillRef.current.style.top = `${e.clientY + 18}px`;
+          hoverPillRef.current.style.transform = 'translateX(-50%) translateY(0)';
+        } else {
+          hoverPillRef.current.style.top = `${e.clientY - 10}px`;
+          hoverPillRef.current.style.transform = 'translateX(-50%) translateY(-112%)';
+        }
       }
 
       if (isDragging) {
