@@ -12,9 +12,9 @@ export default function FlippedModuleCard({ isFlipped, onClick, className = '', 
         willChange: 'transform',
         backfaceVisibility: 'visible',
         transform: isFlipped
-          ? 'translateZ(0px) rotateY(0deg) scale(1)'
-          : 'translateZ(-28px) rotateY(180deg) scale(0.95)',
-        transition: 'transform 780ms cubic-bezier(0.65, 0, 0.35, 1)',
+          ? 'translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)'
+          : 'translate3d(0, 28px, -190px) rotateX(-10deg) rotateY(180deg) rotateZ(-1.5deg) scale(0.76)',
+        transition: 'transform 1050ms cubic-bezier(0.16, 1, 0.3, 1)',
       }}
     >
       {children}
