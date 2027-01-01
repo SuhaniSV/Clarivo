@@ -284,6 +284,100 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
         className="absolute inset-0 z-[1] h-full w-full object-cover pointer-events-none select-none"
         style={{ opacity: 0.82, mixBlendMode: 'screen' }}
       />
+
+      {/* Balanced animated edge architecture fills the side margins without crossing the signpost. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1920 1080"
+        preserveAspectRatio="none"
+        className="absolute inset-0 z-[2] h-full w-full pointer-events-none select-none"
+        style={{ opacity: 0.88, mixBlendMode: 'screen' }}
+      >
+        <defs>
+          <linearGradient id="clarivoEdgeCyan" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#28e2ef" stopOpacity="0" />
+            <stop offset=".45" stopColor="#28e2ef" stopOpacity=".72" />
+            <stop offset="1" stopColor="#28e2ef" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="clarivoEdgeGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#f0c979" stopOpacity="0" />
+            <stop offset=".5" stopColor="#f0c979" stopOpacity=".78" />
+            <stop offset="1" stopColor="#f0c979" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id="clarivoEdgeHalo">
+            <stop offset="0" stopColor="#25dce9" stopOpacity=".16" />
+            <stop offset="1" stopColor="#25dce9" stopOpacity="0" />
+          </radialGradient>
+          <filter id="clarivoEdgeGlow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+
+        <g fill="none" strokeLinecap="round">
+          <g className="clarivo-edge-left">
+            <ellipse cx="235" cy="540" rx="172" ry="232" stroke="#23d4e3" strokeOpacity=".16" strokeWidth="1.2" />
+            <ellipse cx="235" cy="540" rx="136" ry="188" stroke="#e6bd70" strokeOpacity=".16" strokeWidth="1" strokeDasharray="3 12">
+              <animateTransform attributeName="transform" type="rotate" from="0 235 540" to="360 235 540" dur="68s" repeatCount="indefinite" />
+            </ellipse>
+            <ellipse cx="235" cy="540" rx="102" ry="142" stroke="#27d9e8" strokeOpacity=".12" strokeWidth="1.2" />
+            <path d="M38 235 C145 177 310 184 456 270 S510 430 446 500" stroke="url(#clarivoEdgeCyan)" strokeWidth="2.2" strokeDasharray="5 11">
+              <animate attributeName="stroke-dashoffset" values="0;-160" dur="12s" repeatCount="indefinite" />
+            </path>
+            <path d="M20 825 C155 748 300 756 455 840" stroke="url(#clarivoEdgeGold)" strokeWidth="2.4" strokeDasharray="3 10">
+              <animate attributeName="stroke-dashoffset" values="0;130" dur="10s" repeatCount="indefinite" />
+            </path>
+            <path d="M104 105 L104 955 M139 130 L139 930 M331 138 L331 940" stroke="#25d9e8" strokeOpacity=".13" strokeWidth="1" strokeDasharray="2 13" />
+            <path d="M65 380 H410 M42 390 H278 M78 720 H418 M95 731 H320" stroke="#2bd8e7" strokeOpacity=".17" strokeWidth="1" />
+            <circle cx="235" cy="540" r="176" fill="url(#clarivoEdgeHalo)" stroke="none">
+              <animate attributeName="opacity" values=".25;.65;.25" dur="7s" repeatCount="indefinite" />
+            </circle>
+            <g filter="url(#clarivoEdgeGlow)">
+              <circle cx="104" cy="235" r="4" fill="#4de7ee"><animate attributeName="opacity" values=".25;1;.25" dur="3.8s" repeatCount="indefinite" /></circle>
+              <circle cx="410" cy="390" r="3" fill="#f2cc80"><animate attributeName="opacity" values=".2;1;.2" dur="4.6s" repeatCount="indefinite" /></circle>
+              <circle cx="139" cy="850" r="3.5" fill="#41e2ec"><animate attributeName="opacity" values=".2;1;.2" dur="5.1s" repeatCount="indefinite" /></circle>
+              <circle cx="430" cy="810" r="3" fill="#e9c47b"><animate attributeName="opacity" values=".15;.9;.15" dur="4.3s" repeatCount="indefinite" /></circle>
+            </g>
+            <g fill="#8cecf1">
+              <circle cx="185" cy="265" r="2"><animate attributeName="cy" values="265;288;265" dur="8s" repeatCount="indefinite" /><animate attributeName="opacity" values=".2;.9;.2" dur="8s" repeatCount="indefinite" /></circle>
+              <circle cx="350" cy="700" r="2"><animate attributeName="cy" values="700;674;700" dur="9s" repeatCount="indefinite" /><animate attributeName="opacity" values=".15;.85;.15" dur="9s" repeatCount="indefinite" /></circle>
+              <circle cx="72" cy="600" r="1.8"><animate attributeName="cx" values="72;91;72" dur="7s" repeatCount="indefinite" /></circle>
+            </g>
+          </g>
+
+          <g transform="translate(1920 0) scale(-1 1)">
+            <g className="clarivo-edge-right">
+              <ellipse cx="235" cy="540" rx="172" ry="232" stroke="#23d4e3" strokeOpacity=".16" strokeWidth="1.2" />
+              <ellipse cx="235" cy="540" rx="136" ry="188" stroke="#e6bd70" strokeOpacity=".16" strokeWidth="1" strokeDasharray="3 12">
+                <animateTransform attributeName="transform" type="rotate" from="360 235 540" to="0 235 540" dur="74s" repeatCount="indefinite" />
+              </ellipse>
+              <ellipse cx="235" cy="540" rx="102" ry="142" stroke="#27d9e8" strokeOpacity=".12" strokeWidth="1.2" />
+              <path d="M38 235 C145 177 310 184 456 270 S510 430 446 500" stroke="url(#clarivoEdgeCyan)" strokeWidth="2.2" strokeDasharray="5 11">
+                <animate attributeName="stroke-dashoffset" values="-160;0" dur="13s" repeatCount="indefinite" />
+              </path>
+              <path d="M20 825 C155 748 300 756 455 840" stroke="url(#clarivoEdgeGold)" strokeWidth="2.4" strokeDasharray="3 10">
+                <animate attributeName="stroke-dashoffset" values="130;0" dur="11s" repeatCount="indefinite" />
+              </path>
+              <path d="M104 105 L104 955 M139 130 L139 930 M331 138 L331 940" stroke="#25d9e8" strokeOpacity=".13" strokeWidth="1" strokeDasharray="2 13" />
+              <path d="M65 380 H410 M42 390 H278 M78 720 H418 M95 731 H320" stroke="#2bd8e7" strokeOpacity=".17" strokeWidth="1" />
+              <circle cx="235" cy="540" r="176" fill="url(#clarivoEdgeHalo)" stroke="none">
+                <animate attributeName="opacity" values=".25;.65;.25" dur="7.6s" repeatCount="indefinite" />
+              </circle>
+              <g filter="url(#clarivoEdgeGlow)">
+                <circle cx="104" cy="235" r="4" fill="#4de7ee"><animate attributeName="opacity" values=".25;1;.25" dur="4.2s" repeatCount="indefinite" /></circle>
+                <circle cx="410" cy="390" r="3" fill="#f2cc80"><animate attributeName="opacity" values=".2;1;.2" dur="4.9s" repeatCount="indefinite" /></circle>
+                <circle cx="139" cy="850" r="3.5" fill="#41e2ec"><animate attributeName="opacity" values=".2;1;.2" dur="5.5s" repeatCount="indefinite" /></circle>
+                <circle cx="430" cy="810" r="3" fill="#e9c47b"><animate attributeName="opacity" values=".15;.9;.15" dur="4.7s" repeatCount="indefinite" /></circle>
+              </g>
+              <g fill="#8cecf1">
+                <circle cx="185" cy="265" r="2"><animate attributeName="cy" values="265;288;265" dur="8.5s" repeatCount="indefinite" /><animate attributeName="opacity" values=".2;.9;.2" dur="8.5s" repeatCount="indefinite" /></circle>
+                <circle cx="350" cy="700" r="2"><animate attributeName="cy" values="700;674;700" dur="9.5s" repeatCount="indefinite" /><animate attributeName="opacity" values=".15;.85;.15" dur="9.5s" repeatCount="indefinite" /></circle>
+                <circle cx="72" cy="600" r="1.8"><animate attributeName="cx" values="72;91;72" dur="7.5s" repeatCount="indefinite" /></circle>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
       <BackgroundCanvasBoundary>
         <Canvas
           className="absolute inset-0 z-[2]"
