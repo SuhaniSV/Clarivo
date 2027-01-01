@@ -104,8 +104,8 @@ export function getModuleLiveStatus(moduleId, data = {}) {
   switch (moduleId) {
     case 'ai': {
       const text = String(data.rawRequestText || '');
-      const signals = text.match(/\\b(catalog|filter|cart|checkout|stripe|pay|dashboard|admin|login|launch|budget|hosting)\\b/gi) || [];
-      const flags = text.match(/\\b(asap|modern|fast|flexible|scalable|simple|easy|seamless|soon|tbd)\\b/gi) || [];
+      const signals = text.match(/\b(catalog|filter|cart|checkout|stripe|pay|dashboard|admin|login|launch|budget|hosting)\\b/gi) || [];
+      const flags = text.match(/\b(asap|modern|fast|flexible|scalable|simple|easy|seamless|soon|tbd)\\b/gi) || [];
       itemCount = new Set(signals.map((word) => word.toLowerCase())).size;
       pendingCount = flags.length;
       break;
