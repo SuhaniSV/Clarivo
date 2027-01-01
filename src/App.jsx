@@ -20,14 +20,14 @@ const WORKSPACES = [
 ];
 
 const BOARD_PALETTES = {
-  ai: { top: '#e4fbfa', bottom: '#a8e5e3', ink: '#07343a', muted: '#28545a', edge: '#087b82', badge: '#075a63' },
-  requirements: { top: '#e7f8ed', bottom: '#b4e8c8', ink: '#103b28', muted: '#315c45', edge: '#168251', badge: '#105d3a' },
-  client: { top: '#fff6df', bottom: '#f4d995', ink: '#4a3109', muted: '#70531f', edge: '#a16b0b', badge: '#754b08' },
-  brief: { top: '#fff0e5', bottom: '#f7c7a5', ink: '#51280f', muted: '#76503a', edge: '#b65c22', badge: '#884015' },
-  scope: { top: '#eaf5ff', bottom: '#b9dcfa', ink: '#0d3455', muted: '#355d7e', edge: '#2878b6', badge: '#1a5689' },
-  tasks: { top: '#fff9d9', bottom: '#f1df91', ink: '#493806', muted: '#70602b', edge: '#9b7714', badge: '#75580c' },
-  export: { top: '#e4f8f0', bottom: '#afe4ce', ink: '#0c3f31', muted: '#315e4e', edge: '#168164', badge: '#105d49' },
-  analytics: { top: '#ffedf1', bottom: '#f3c0cb', ink: '#551c2d', muted: '#79404f', edge: '#ad3e5d', badge: '#822c46' },
+  ai: { top: '#D1F0ED', bottom: '#A6DCD6', ink: '#082F33', muted: '#285254', edge: '#087D79', badge: '#07514F', glow: '#36E0D0' },
+  requirements: { top: '#DCECD9', bottom: '#B5D2A8', ink: '#1B351F', muted: '#405A3D', edge: '#4B8545', badge: '#315D30', glow: '#92E879' },
+  client: { top: '#F6E7BD', bottom: '#E3C77F', ink: '#49330B', muted: '#6A5425', edge: '#A77B1D', badge: '#77520E', glow: '#FFD66B' },
+  brief: { top: '#F5D8C1', bottom: '#E4B08C', ink: '#4B2817', muted: '#754A32', edge: '#B76436', badge: '#854321', glow: '#FFB17A' },
+  scope: { top: '#D9E8F6', bottom: '#A9C8E3', ink: '#112F4E', muted: '#3E5D7B', edge: '#3478B5', badge: '#1D5688', glow: '#83C9FF' },
+  tasks: { top: '#F3EBC0', bottom: '#DCCB82', ink: '#413707', muted: '#6D5C20', edge: '#9C7D1C', badge: '#71560D', glow: '#FFE36E' },
+  export: { top: '#CDEADF', bottom: '#9CCFBA', ink: '#103A2E', muted: '#3E6153', edge: '#278268', badge: '#155C49', glow: '#70E8BF' },
+  analytics: { top: '#F1D1D8', bottom: '#DDA6B4', ink: '#4D1C2D', muted: '#754454', edge: '#AC4563', badge: '#812D4A', glow: '#FF91B0' },
 };
 
 const THEMES = {
@@ -268,92 +268,100 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       c.height = 280;
       const ctx = c.getContext('2d');
 
-      // Premium enamel-like workspace colour with a bright centre and soft edge falloff.
-      const bgGrad = ctx.createLinearGradient(0, 0, c.width, c.height);
-      bgGrad.addColorStop(0, palette.top);
-      bgGrad.addColorStop(0.54, palette.top);
-      bgGrad.addColorStop(1, palette.bottom);
-      ctx.fillStyle = bgGrad;
+      // Coloured enamel face with a controlled highlight and deeper lower edge.
+      const bg = ctx.createLinearGradient(0, 0, c.width, c.height);
+      bg.addColorStop(0, palette.top);
+      bg.addColorStop(0.52, palette.top);
+      bg.addColorStop(1, palette.bottom);
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, c.width, c.height);
 
-      // Restrained satin highlight so the text stays crisp.
       const sheen = ctx.createLinearGradient(0, 0, 0, c.height);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.38)');
-      sheen.addColorStop(0.46, 'rgba(255,255,255,0.04)');
-      sheen.addColorStop(1, 'rgba(7,25,35,0.06)');
+      sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
+      sheen.addColorStop(0.45, 'rgba(255,255,255,0.06)');
+      sheen.addColorStop(1, 'rgba(12,28,35,0.08)');
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, c.width, c.height);
 
-      // Defined coloured frame: crisp edges instead of a heavy neon bloom.
-      ctx.save();
+      // Two clean pinstripes frame the sign without competing with its words.
       ctx.strokeStyle = palette.edge;
-      ctx.lineWidth = 9;
-      ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
-      ctx.strokeStyle = 'rgba(255,255,255,0.82)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(32, 32, c.width - 64, c.height - 64);
-      ctx.restore();
+      ctx.lineWidth = 8;
+      ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(29, 29, c.width - 58, c.height - 58);
 
-      // Dark number plaque for instant contrast.
-      ctx.save();
+      // Dark enamel number plate.
       ctx.fillStyle = palette.badge;
+      ctx.fillRect(48, 48, 174, c.height - 96);
       ctx.strokeStyle = palette.edge;
-      ctx.lineWidth = 4;
-      ctx.fillRect(52, 52, 168, c.height - 104);
-      ctx.strokeRect(52, 52, 168, c.height - 104);
-      ctx.restore();
+      ctx.lineWidth = 3;
+      ctx.strokeRect(48, 48, 174, c.height - 96);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 84px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(ws.num, 136, c.height / 2 + 2);
+      ctx.fillStyle = '#FFFDF5';
+      ctx.font = '800 86px "JetBrains Mono", monospace';
+      ctx.fillText(ws.num, 135, 140);
 
-      // Strong typographic hierarchy: editorial label, confident title, crisp supporting line.
+      // Vertical signature stripe separates the number from the information.
+      ctx.fillStyle = palette.edge;
+      ctx.fillRect(245, 54, 6, 172);
+
+      // Typographic hierarchy with deep ink and clean, sharp edges.
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = palette.edge;
-      ctx.font = '800 18px "JetBrains Mono", monospace';
-      ctx.fillText('CLARIVO  /  WORKSPACE', 258, 68);
+      ctx.font = '800 17px "JetBrains Mono", monospace';
+      ctx.fillText('CLARIVO  /  PROJECT WORKSPACE', 280, 66);
 
       ctx.fillStyle = palette.ink;
-      ctx.font = '800 82px "Space Grotesk", "Inter", sans-serif';
-      ctx.letterSpacing = '1.5px';
-      let titleSize = 82;
-      while (ctx.measureText(ws.title).width > 930 && titleSize > 62) {
+      let titleSize = 78;
+      ctx.font = `800 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
+      while (ctx.measureText(ws.title).width > 850 && titleSize > 60) {
         titleSize -= 2;
         ctx.font = `800 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
       }
-      ctx.strokeStyle = 'rgba(255,255,255,0.26)';
-      ctx.lineWidth = 1.2;
-      ctx.strokeText(ws.title, 256, 151);
-      ctx.fillText(ws.title, 256, 151);
-      ctx.letterSpacing = '0px';
+      ctx.fillText(ws.title, 278, 151);
 
       ctx.fillStyle = palette.muted;
-      let descSize = 29;
+      let descSize = 27;
       ctx.font = `600 ${descSize}px "Inter", sans-serif`;
-      while (ctx.measureText(ws.desc).width > 930 && descSize > 21) {
+      while (ctx.measureText(ws.desc).width > 860 && descSize > 20) {
         descSize -= 1;
         ctx.font = `600 ${descSize}px "Inter", sans-serif`;
       }
-      ctx.fillText(ws.desc, 258, 211);
+      ctx.fillText(ws.desc, 281, 205);
 
-      // Short accent rule and a restrained access cue complete the sign typography.
+      // Compact footer label anchors the composition.
       ctx.fillStyle = palette.edge;
-      ctx.globalAlpha = 0.68;
-      ctx.fillRect(258, 232, 116, 5);
-      ctx.globalAlpha = 1;
+      ctx.fillRect(281, 228, 112, 5);
       ctx.textAlign = 'right';
-      ctx.fillStyle = palette.edge;
-      ctx.font = '800 17px "JetBrains Mono", monospace';
-      ctx.fillText('EXPLORE  ↗', 1212, 226);
+      ctx.fillStyle = palette.badge;
+      ctx.font = '800 16px "JetBrains Mono", monospace';
+      ctx.fillText('EXPLORE  ↗', 1210, 237);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
       return tex;
     };
+
+    // A narrow translucent glint sweeps across the board only while hovered.
+    const shineCanvas = document.createElement('canvas');
+    shineCanvas.width = 256;
+    shineCanvas.height = 256;
+    const shineCtx = shineCanvas.getContext('2d');
+    const shineGradient = shineCtx.createLinearGradient(0, 0, 256, 0);
+    shineGradient.addColorStop(0, 'rgba(255,255,255,0)');
+    shineGradient.addColorStop(0.3, 'rgba(255,255,255,0.06)');
+    shineGradient.addColorStop(0.5, 'rgba(255,255,255,0.82)');
+    shineGradient.addColorStop(0.7, 'rgba(255,255,255,0.06)');
+    shineGradient.addColorStop(1, 'rgba(255,255,255,0)');
+    shineCtx.fillStyle = shineGradient;
+    shineCtx.fillRect(0, 0, 256, 256);
+    const shineTexture = new THREE.CanvasTexture(shineCanvas);
+    shineTexture.colorSpace = THREE.SRGBColorSpace;
 
     const boards = [];
     WORKSPACES.forEach((ws, idx) => {
@@ -365,34 +373,40 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       boardGroup.position.set(0, yPos, 0);
       boardGroup.rotation.y = angle;
 
+      const visualGroup = new THREE.Group();
+      visualGroup.position.x = offset;
+      boardGroup.add(visualGroup);
+
       const tex = makeBoardTex(ws);
       const boardPalette = BOARD_PALETTES[ws.id] || BOARD_PALETTES.ai;
       const faceMat = new THREE.MeshStandardMaterial({
         map: tex,
-        roughness: 0.34,
-        metalness: 0.08,
+        roughness: 0.3,
+        metalness: 0.06,
       });
       const sideMat = new THREE.MeshStandardMaterial({
-        color: boardPalette.edge,
+        color: boardPalette.badge,
         emissive: boardPalette.edge,
-        emissiveIntensity: 0.16,
-        metalness: 0.42,
-        roughness: 0.3,
+        emissiveIntensity: 0.12,
+        metalness: 0.5,
+        roughness: 0.28,
       });
 
-      // Slightly larger, cleaner 3D signboard
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(4.25, 0.92, 0.13), [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]);
-      mesh.position.x = offset;
-      mesh.userData = { workspace: ws, baseY: yPos, baseRotY: angle, phase: idx * 0.85 };
-      boardGroup.add(mesh);
-
-      // Subtle glowing outer neon frame
-      const neonFrame = new THREE.Mesh(
-        new THREE.BoxGeometry(4.48, 1.12, 0.045),
-        new THREE.MeshBasicMaterial({ color: ws.color, transparent: true, opacity: 0.24 })
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(4.25, 0.92, 0.13),
+        [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]
       );
-      neonFrame.position.set(offset, 0, -0.035);
-      boardGroup.add(neonFrame);
+      mesh.position.x = 0;
+      mesh.userData = { workspace: ws, baseY: yPos, baseRotY: angle, phase: idx * 0.85 };
+      visualGroup.add(mesh);
+
+      // Fine glowing outline, independent from the printed face.
+      const neonFrame = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(4.46, 1.1, 0.09)),
+        new THREE.LineBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.28 })
+      );
+      neonFrame.position.set(0, 0, -0.075);
+      visualGroup.add(neonFrame);
 
       const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.15), poleMat);
       bracket.position.x = offset > 0 ? 0.16 : -0.16;
@@ -401,7 +415,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       rootGroup.add(boardGroup);
       boards.push(mesh);
 
-      // Clean electric border around all four sides
+      // Fine animated perimeter tracing and a travelling spark.
       const bw = 2.15;
       const bh = 0.48;
       const segs = 20;
@@ -420,23 +434,36 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       }
       const pulseGeo = new THREE.BufferGeometry().setFromPoints(basePts.map((p) => p.clone()));
       const pulseMat = new THREE.LineBasicMaterial({
-        color: ws.borderHex,
+        color: boardPalette.glow,
         transparent: true,
-        opacity: 0.96,
+        opacity: 0.68,
       });
       const pulseLine = new THREE.Line(pulseGeo, pulseMat);
-      pulseLine.position.x = offset;
-      boardGroup.add(pulseLine);
+      pulseLine.position.x = 0;
+      visualGroup.add(pulseLine);
+
+      const shineMat = new THREE.MeshBasicMaterial({
+        map: shineTexture,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+      });
+      const shine = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.96), shineMat);
+      shine.position.set(-2.45, 0, 0.086);
+      shine.visible = false;
+      shine.renderOrder = 4;
+      visualGroup.add(shine);
 
       // Traveling electric spark node along the perimeter
-      const sparkGeo = new THREE.SphereGeometry(0.055, 10, 10);
+      const sparkGeo = new THREE.SphereGeometry(0.055, 12, 12);
       const sparkMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
       const sparkMesh = new THREE.Mesh(sparkGeo, sparkMat);
       sparkMesh.position.copy(basePts[0]);
-      sparkMesh.position.x += offset;
-      boardGroup.add(sparkMesh);
+      visualGroup.add(sparkMesh);
 
-      mesh.userData.pulse = { line: pulseLine, basePts, neonFrame, spark: sparkMesh, offset };
+      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, offset: 0 };
     });
 
     // Ambient dust particles
@@ -556,58 +583,79 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       boards.forEach((b, idx) => {
         const isActive = b.userData?.workspace?.id === currentActiveId;
         const isHovered = b === hoveredMesh;
-        const s = isActive ? 1.12 : isHovered ? 1.42 + Math.sin(t * 8.5 + idx) * 0.012 : 1.0 + Math.sin(t * 2.2 + idx * 0.7) * 0.018;
-        scaleVec.set(s, s, s);
-        b.scale.lerp(scaleVec, isHovered ? 0.24 : 0.12);\n        b.position.z += ((isHovered ? 0.42 : 0) - b.position.z) * (isHovered ? 0.22 : 0.14);\n        b.rotation.z += ((isHovered ? -0.035 : 0) - b.rotation.z) * 0.16;
-
-        // Subtle animated vertical float & micro-tilt on boards
-        const parent = b.parent;
-        if (parent && b.userData?.baseY !== undefined) {
-          const floatOffset = Math.sin(t * 1.8 + (b.userData.phase || idx)) * (isHovered ? 0.15 : 0.035);
-          parent.position.y += (b.userData.baseY + floatOffset - parent.position.y) * 0.12;
-          const hoverTilt = isHovered ? Math.sin(t * 5.2) * 0.095 : 0;
-          parent.rotation.y += (b.userData.baseRotY + hoverTilt - parent.rotation.y) * 0.12;
-        }
-
-        const mat = b.material[4] || b.material[0];
-        if (mat) {
-          // Keep the enamel lettering dark and readable; add only a restrained hover lift.
-          mat.emissive.set('#ffffff');
-          mat.emissiveIntensity = isHovered ? 0.16 : isActive ? 0.07 : 0.025;
-        }
-
-        // Electric pulse jitter along border + neon frame glow
         const pulse = b.userData.pulse;
-        if (pulse?.neonFrame?.material) {
-          pulse.neonFrame.material.opacity = isHovered ? 0.78 + Math.sin(t * 9.5 + idx) * 0.14 : isActive ? 0.58 : 0.2 + Math.sin(t * 3.0 + idx) * 0.05;\n          const frameScale = isHovered ? 1.065 + Math.sin(t * 7.5 + idx) * 0.012 : 1;\n          pulse.neonFrame.scale.set(frameScale, frameScale, 1);
+        const visual = pulse?.visualGroup;
+
+        // Hover has a spring-like scale, forward lift and a controlled, tactile tilt.
+        const targetScale = isHovered ? 1.28 + Math.sin(t * 7.2 + idx) * 0.012 : isActive ? 1.08 : 1;
+        scaleVec.set(targetScale, targetScale, targetScale);
+        if (visual) {
+          visual.scale.lerp(scaleVec, isHovered ? 0.2 : 0.11);
+          visual.position.z += ((isHovered ? 0.26 : 0) - visual.position.z) * (isHovered ? 0.18 : 0.12);
+          visual.rotation.z += ((isHovered ? -0.025 : 0) - visual.rotation.z) * 0.14;
+          visual.rotation.y += ((isHovered ? Math.sin(t * 3.8 + idx) * 0.045 : 0) - visual.rotation.y) * 0.12;
         }
+
+        // The post floats gently while the sign itself remains the visual focus.
+        const boardRoot = visual?.parent;
+        if (boardRoot && b.userData?.baseY !== undefined) {
+          const floatOffset = Math.sin(t * 1.65 + (b.userData.phase || idx)) * (isHovered ? 0.085 : 0.035);
+          boardRoot.position.y += (b.userData.baseY + floatOffset - boardRoot.position.y) * 0.1;
+        }
+
+        const face = b.material[4] || b.material[0];
+        if (face) {
+          face.emissive.set('#ffffff');
+          face.emissiveIntensity = isHovered ? 0.12 : isActive ? 0.055 : 0.018;
+        }
+
+        if (pulse?.neonFrame?.material) {
+          pulse.neonFrame.material.opacity = isHovered
+            ? 0.72 + Math.sin(t * 8.5 + idx) * 0.13
+            : isActive ? 0.48 : 0.2;
+        }
+
         if (pulse?.line?.geometry) {
           const posAttr = pulse.line.geometry.attributes.position;
-          const amp = isHovered ? 0.075 : isActive ? 0.03 : 0.008;
-          const speed = isHovered ? 22 : isActive ? 12 : 6;
+          const amp = isHovered ? 0.045 : isActive ? 0.022 : 0.008;
+          const speed = isHovered ? 17 : isActive ? 10 : 5;
           for (let i = 0; i < posAttr.count; i++) {
             const bp = pulse.basePts[i];
-            const jitter = Math.sin(t * speed + i * 1.65 + idx) * amp;
-            posAttr.setXYZ(i, bp.x + jitter * 0.35, bp.y + jitter, bp.z);
+            const jitter = Math.sin(t * speed + i * 1.55 + idx) * amp;
+            posAttr.setXYZ(i, bp.x + jitter * 0.25, bp.y + jitter, bp.z);
           }
           posAttr.needsUpdate = true;
-          pulse.line.material.opacity = isHovered ? 1.0 : isActive ? 0.94 : 0.72;
+          pulse.line.material.opacity = isHovered ? 1 : isActive ? 0.84 : 0.58;
         }
+
+        // A soft white glint travels across the enamel face while the pointer is over it.
+        if (pulse?.shine) {
+          pulse.shine.visible = isHovered;
+          if (isHovered) {
+            const sweep = (t * 0.62 + idx * 0.17) % 1;
+            pulse.shine.position.x = -2.45 + sweep * 4.9;
+            pulse.shine.material.opacity = 0.7;
+          } else {
+            pulse.shine.material.opacity = 0;
+            pulse.shine.position.x = -2.45;
+          }
+        }
+
         if (pulse?.spark && pulse?.basePts?.length) {
           const totalPts = pulse.basePts.length;
-          const travel = ((t * (isHovered || isActive ? 28 : 11) + idx * 9) % totalPts);
+          const travel = ((t * (isHovered ? 22 : isActive ? 14 : 7) + idx * 9) % totalPts);
           const i0 = Math.floor(travel) % totalPts;
           const i1 = (i0 + 1) % totalPts;
           const frac = travel - Math.floor(travel);
           const p0 = pulse.basePts[i0];
           const p1 = pulse.basePts[i1];
           pulse.spark.position.set(
-            pulse.offset + p0.x + (p1.x - p0.x) * frac,
+            p0.x + (p1.x - p0.x) * frac,
             p0.y + (p1.y - p0.y) * frac,
-            p0.z + (p1.z - p0.z) * frac
+            p0.z + 0.015
           );
-          const sSpark = isHovered ? 2.15 + Math.sin(t * 12) * 0.18 : isActive ? 1.45 : 0.95;
-          pulse.spark.scale.set(sSpark, sSpark, sSpark);
+          const sparkScale = isHovered ? 1.7 + Math.sin(t * 10) * 0.14 : isActive ? 1.25 : 0.85;
+          pulse.spark.scale.setScalar(sparkScale);
         }
       });
 
