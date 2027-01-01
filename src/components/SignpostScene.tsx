@@ -590,7 +590,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
     let prevY = 0;
     let targetRotY = 0;
     let targetCamY = 1.35;
+    let targetLookY = 0.2;
     let targetDist = 11.8;
+    let lastFocusedId = null;
     let hoveredMesh = null;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -704,6 +706,22 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const currentActiveId = activeWsRef.current;
       const isDesktop = window.innerWidth >= 1024;
 
+      // Both board clicks and the 01–08 dock use the same camera focus path.
+      if (currentActiveId !== lastFocusedId) {
+        if (currentActiveId) {
+          const focusedBoard = boards.find((board) => board.userData?.workspace?.id === currentActiveId);
+          if (focusedBoard) {
+            targetRotY = -focusedBoard.userData.baseRotY;
+            targetLookY = focusedBoard.userData.baseY;
+            targetCamY = targetLookY + 1.35;
+          }
+        } else {
+          targetLookY = 0.2;
+          targetCamY = 1.35;
+        }
+        lastFocusedId = currentActiveId;
+      }
+
       const cinematicIdle = !isDragging && !hoveredMesh && !currentActiveId;
       if (!isDragging && !hoveredMesh) {
         targetRotY += currentActiveId ? 0.00035 : 0.00072;
@@ -724,7 +742,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
       const desiredDist = currentActiveId ? (isDesktop ? 13.0 : 12.6) : targetDist + cameraDolly;
       camera.position.z += (desiredDist - camera.position.z) * 0.035;
       const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
-      const lookY = 0.2 + (cinematicIdle ? Math.sin(t * 0.12) * 0.09 : 0);
+      const lookY = currentActiveId
+        ? targetLookY
+        : 0.2 + (cinematicIdle ? Math.sin(t * 0.12) * 0.09 : 0);
       camera.lookAt(lookX, lookY, 0);
 
       dust.rotation.y = t * 0.015;
@@ -895,8 +915,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, projec
           <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#e2b857] mb-2">
             {projectName} • 8 Interactive Workspaces
           </div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-[#f4f0e8] leading-[0.95]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
-            Read the<br />Signs
+          <h1 className="clarivo-display text-4xl sm:text-5xl text-[#f4f0e8] leading-[0.92]">
+            Read the<br /><span className="clarivo-italic-accent text-[#e2b857]">Signs</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-300/80 mt-3 leading-relaxed">
             Drag to orbit, scroll to zoom, and click any 3D signboard to launch its live project intelligence workspace.
