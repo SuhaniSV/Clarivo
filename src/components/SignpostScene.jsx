@@ -6,59 +6,62 @@ import { modules } from "../data/modules.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
-function makeSignTexture(module, width = 1024, height = 256) {
+function makeSignTexture(module) {
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = 1400;
+  canvas.height = 280;
   const ctx = canvas.getContext("2d");
+
   const accent = module.accent;
+  const fill = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  fill.addColorStop(0, "#10191b");
+  fill.addColorStop(0.55, "#0a1215");
+  fill.addColorStop(1, "#080d10");
+  ctx.fillStyle = fill;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "rgba(5, 12, 17, 0.84)";
-  ctx.fillRect(0, 0, width, height);
-
-  const gradient = ctx.createLinearGradient(0, 0, width, height);
-  gradient.addColorStop(0, "rgba(255,255,255,0.045)");
-  gradient.addColorStop(0.52, "rgba(10,20,27,0.08)");
-  gradient.addColorStop(1, "rgba(0,0,0,0.18)");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.fillStyle = accent;
-  ctx.globalAlpha = 0.16;
-  ctx.fillRect(28, 28, 112, height - 56);
-  ctx.globalAlpha = 1;
+  const sheen = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  sheen.addColorStop(0, "rgba(255,255,255,0.10)");
+  sheen.addColorStop(0.35, "rgba(255,255,255,0.015)");
+  sheen.addColorStop(1, "rgba(0,0,0,0.16)");
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.strokeStyle = accent;
-  ctx.globalAlpha = 0.58;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(18, 18, width - 36, height - 36);
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(13, 13, canvas.width - 26, canvas.height - 26);
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.12;
+  ctx.fillRect(30, 30, 125, canvas.height - 60);
   ctx.globalAlpha = 1;
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "500 94px 'DM Mono', monospace";
   ctx.fillStyle = accent;
-  ctx.fillText(module.icon, 84, height / 2 + 1);
+  ctx.font = "600 112px Arial, sans-serif";
+  ctx.fillText(module.icon, 92, 143);
 
   ctx.textAlign = "left";
-  ctx.fillStyle = "#f4f0e7";
-  ctx.font = "700 53px 'Space Grotesk', sans-serif";
-  const title = module.title.toUpperCase();
-  ctx.fillText(title, 170, height / 2 - 13, width - 220);
+  ctx.fillStyle = "#f4f2eb";
+  ctx.font = "700 66px Arial, sans-serif";
+  ctx.fillText(module.title.toUpperCase(), 190, 116, 1110);
 
-  ctx.fillStyle = "rgba(230, 235, 231, 0.78)";
-  ctx.font = "400 24px 'Manrope', sans-serif";
-  ctx.fillText(module.short, 174, height / 2 + 52, width - 230);
+  ctx.fillStyle = "rgba(232,238,232,0.82)";
+  ctx.font = "400 29px Arial, sans-serif";
+  ctx.fillText(module.short, 194, 190, 1100);
 
   ctx.textAlign = "right";
   ctx.fillStyle = accent;
-  ctx.font = "500 23px 'DM Mono', monospace";
-  ctx.fillText(module.number, width - 44, 48);
+  ctx.font = "500 25px monospace";
+  ctx.fillText(module.number, canvas.width - 42, 49);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
+  texture.needsUpdate = true;
   return texture;
 }
 
@@ -66,7 +69,8 @@ function makeArrowShape(width, height, direction) {
   const shape = new THREE.Shape();
   const halfW = width / 2;
   const halfH = height / 2;
-  const tip = Math.min(0.42, width * 0.16);
+  const tip = Math.min(0.42, width * 0.15);
+
   if (direction > 0) {
     shape.moveTo(-halfW, -halfH);
     shape.lineTo(halfW - tip, -halfH);
@@ -84,42 +88,45 @@ function makeArrowShape(width, height, direction) {
   return shape;
 }
 
-function makeLineBetween(start, end, material, radius = 0.035) {
-  const vector = new THREE.Vector3().subVectors(end, start);
-  const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius, radius, vector.length(), 10),
+function makeRod(start, end, material, radius = 0.035) {
+  const delta = new THREE.Vector3().subVectors(end, start);
+  const rod = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, delta.length(), 10),
     material
   );
-  mesh.position.copy(start).add(end).multiplyScalar(0.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vector.normalize());
-  return mesh;
+  rod.position.copy(start).add(end).multiplyScalar(0.5);
+  rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+  return rod;
 }
 
-function createBoard(scene, module, options, postX, interactiveBoards) {
+function createBoard(scene, module, options, postX, boards) {
   const { y, direction, width, height, rotation = 0, z = 0 } = options;
   const group = new THREE.Group();
-  const x = postX + direction * (width * 0.43 + 0.13);
+
+  // Keep a visible gap between the signboard's inner edge and the central mast.
+  const offset = width / 2 + 0.34;
+  const x = postX + direction * offset;
   group.position.set(x, y, z);
   group.rotation.z = rotation;
-  group.rotation.y = direction > 0 ? -0.055 : 0.055;
+  group.rotation.y = direction > 0 ? -0.035 : 0.035;
 
   const accent = new THREE.Color(module.accent);
   const bodyMaterial = new THREE.MeshStandardMaterial({
-    color: 0x0b1519,
-    metalness: 0.78,
+    color: 0x10191b,
+    metalness: 0.72,
     roughness: 0.3,
     emissive: accent,
-    emissiveIntensity: 0.045,
+    emissiveIntensity: 0.07,
   });
-  const edgeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x8c9291,
-    metalness: 0.9,
+  const bevelMaterial = new THREE.MeshStandardMaterial({
+    color: 0x747b76,
+    metalness: 0.88,
     roughness: 0.22,
     emissive: accent,
-    emissiveIntensity: 0.22,
+    emissiveIntensity: 0.18,
   });
 
-  const boardGeometry = new THREE.ExtrudeGeometry(makeArrowShape(width, height, direction), {
+  const geometry = new THREE.ExtrudeGeometry(makeArrowShape(width, height, direction), {
     depth: 0.16,
     bevelEnabled: true,
     bevelSegments: 3,
@@ -128,150 +135,252 @@ function createBoard(scene, module, options, postX, interactiveBoards) {
     bevelThickness: 0.04,
     curveSegments: 8,
   });
-  boardGeometry.computeVertexNormals();
-  const plate = new THREE.Mesh(boardGeometry, [bodyMaterial, edgeMaterial]);
-  group.add(plate);
+  geometry.computeVertexNormals();
+  group.add(new THREE.Mesh(geometry, [bodyMaterial, bevelMaterial]));
 
-  const faceTexture = makeSignTexture(module);
+  // ExtrudeGeometry's front bevel extends beyond z=0.16; place the label plane
+  // in front of that bevel so the canvas texture is not hidden by depth testing.
   const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(width * 0.82, height * 0.77),
-    new THREE.MeshBasicMaterial({ map: faceTexture, transparent: false, toneMapped: false })
+    new THREE.PlaneGeometry(width * 0.84, height * 0.73),
+    new THREE.MeshBasicMaterial({
+      map: makeSignTexture(module),
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    })
   );
-  face.position.set(direction * -0.025, 0, 0.185);
+  face.position.set(0, 0, 0.245);
+  face.renderOrder = 3;
   group.add(face);
 
   const edgeLines = new THREE.LineSegments(
-    new THREE.EdgesGeometry(boardGeometry, 24),
-    new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.7 })
+    new THREE.EdgesGeometry(geometry, 24),
+    new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.72 })
   );
-  edgeLines.position.z = 0.008;
+  edgeLines.position.z = 0.205;
   group.add(edgeLines);
 
-  const glowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(width * 1.12, height * 1.55),
-    new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.055, depthWrite: false })
+  const glow = new THREE.Mesh(
+    new THREE.PlaneGeometry(width * 1.12, height * 1.65),
+    new THREE.MeshBasicMaterial({
+      color: accent,
+      transparent: true,
+      opacity: 0.045,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
   );
-  glowPlane.position.z = -0.045;
-  group.add(glowPlane);
+  glow.position.z = -0.07;
+  group.add(glow);
 
-  const armStart = new THREE.Vector3(postX, y, z - 0.01);
-  const armEnd = new THREE.Vector3(x - direction * width * 0.43, y, z - 0.01);
-  const arm = makeLineBetween(armStart, armEnd, edgeMaterial, 0.035);
-  scene.add(arm);
+  const armMaterial = new THREE.MeshStandardMaterial({
+    color: 0x737b76,
+    metalness: 0.9,
+    roughness: 0.24,
+    emissive: accent,
+    emissiveIntensity: 0.11,
+  });
+  const armStart = new THREE.Vector3(postX, y, z - 0.02);
+  const armEnd = new THREE.Vector3(
+    x - direction * (width / 2 + 0.06),
+    y,
+    z - 0.02
+  );
+  scene.add(makeRod(armStart, armEnd, armMaterial, 0.035));
 
-  const rivetMaterial = new THREE.MeshStandardMaterial({ color: 0xd4b46e, metalness: 0.9, roughness: 0.22 });
-  const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), rivetMaterial);
-  rivet.position.set(-direction * (width * 0.43) + direction * 0.12, -height * 0.34, 0.205);
-  group.add(rivet);
+  const bracket = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, height * 0.52, 0.16),
+    armMaterial
+  );
+  bracket.position.set(
+    postX + direction * 0.13,
+    y,
+    z - 0.035
+  );
+  scene.add(bracket);
+
+  const rivetMaterial = new THREE.MeshStandardMaterial({
+    color: 0xe1c184,
+    metalness: 0.92,
+    roughness: 0.18,
+    emissive: 0x76552c,
+    emissiveIntensity: 0.2,
+  });
+  [-1, 1].forEach((side) => {
+    const rivet = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 12, 12),
+      rivetMaterial
+    );
+    rivet.position.set(side * (width * 0.39), -height * 0.31, 0.255);
+    group.add(rivet);
+  });
 
   group.userData.moduleId = module.id;
   group.userData.baseZ = z;
-  group.userData.glow = glowPlane;
+  group.userData.glow = glow;
   group.userData.edgeMaterial = edgeLines.material;
   group.userData.bodyMaterial = bodyMaterial;
-  group.userData.targetScale = 1;
-  group.userData.targetZ = z;
   group.userData.module = module;
-  interactiveBoards.push(group);
+  boards.push(group);
   scene.add(group);
-  return group;
 }
 
 function addArchitecture(scene, postX) {
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x101b20, metalness: 0.88, roughness: 0.34 });
-  const trim = new THREE.MeshStandardMaterial({ color: 0x9c8359, metalness: 0.88, roughness: 0.26, emissive: 0x9a5a24, emissiveIntensity: 0.16 });
-  const redLight = new THREE.PointLight(0xff465b, 7, 14, 2);
-  redLight.position.set(postX - 1.8, 4.2, 3);
-  scene.add(redLight);
+  const metal = new THREE.MeshStandardMaterial({
+    color: 0x172126,
+    metalness: 0.88,
+    roughness: 0.3,
+  });
+  const trim = new THREE.MeshStandardMaterial({
+    color: 0x94734d,
+    metalness: 0.9,
+    roughness: 0.23,
+    emissive: 0x8b4e26,
+    emissiveIntensity: 0.12,
+  });
 
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.12, 9.2, 18), darkMetal);
-  pole.position.set(postX, 0.15, 0.15);
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.14, 9.35, 20),
+    metal
+  );
+  pole.position.set(postX, 0.12, 0.1);
   scene.add(pole);
 
-  const poleCore = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.018, 0.018, 8.9, 8),
-    new THREE.MeshBasicMaterial({ color: 0x71d7c0 })
+  const poleHighlight = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.012, 0.012, 9.1, 8),
+    new THREE.MeshBasicMaterial({ color: 0x72cdb8 })
   );
-  poleCore.position.set(postX + 0.02, 0.16, 0.25);
-  scene.add(poleCore);
+  poleHighlight.position.set(postX + 0.09, 0.12, 0.205);
+  scene.add(poleHighlight);
 
-  for (let i = 0; i < 7; i += 1) {
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11 + (i % 2) * 0.015, 0.018, 8, 36), trim);
+  for (let i = 0; i < 9; i += 1) {
+    const collar = new THREE.Mesh(
+      new THREE.TorusGeometry(0.12, 0.018, 8, 32),
+      trim
+    );
     collar.rotation.x = Math.PI / 2;
-    collar.position.set(postX, -3.8 + i * 1.28, 0.14);
+    collar.position.set(postX, -4.25 + i * 1.05, 0.1);
     scene.add(collar);
   }
 
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 18), new THREE.MeshStandardMaterial({ color: 0x252f34, metalness: 0.9, roughness: 0.2, emissive: 0xff304b, emissiveIntensity: 0.7 }));
-  cap.position.set(postX, 4.82, 0.14);
-  scene.add(cap);
-
-  const beacon = new THREE.PointLight(0xff3e55, 5, 4, 2);
-  beacon.position.set(postX, 4.75, 0.5);
+  const beacon = new THREE.Mesh(
+    new THREE.SphereGeometry(0.145, 20, 20),
+    new THREE.MeshStandardMaterial({
+      color: 0xf4d39a,
+      emissive: 0xffaa55,
+      emissiveIntensity: 1.1,
+      metalness: 0.3,
+      roughness: 0.15,
+    })
+  );
+  beacon.position.set(postX, 4.86, 0.1);
   scene.add(beacon);
+  const beaconLight = new THREE.PointLight(0xffaa66, 5, 5, 2);
+  beaconLight.position.copy(beacon.position);
+  scene.add(beaconLight);
 
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.94, 0.32, 48), darkMetal);
-  base.position.set(postX, -4.62, 0.12);
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.58, 0.82, 0.28, 48),
+    metal
+  );
+  base.position.set(postX, -4.62, 0.1);
   scene.add(base);
-  for (let i = 0; i < 3; i += 1) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.7 + i * 0.19, 0.026, 8, 100), new THREE.MeshStandardMaterial({ color: i === 1 ? 0x9a6a3c : 0x2a7978, emissive: i === 1 ? 0xff7b2d : 0x1cb5a0, emissiveIntensity: 0.65, metalness: 0.75, roughness: 0.25 }));
-    ring.rotation.x = Math.PI / 2;
-    ring.position.set(postX, -4.43 + i * 0.025, 0.12);
-    scene.add(ring);
-  }
 
-  const archMaterial = new THREE.MeshStandardMaterial({ color: 0x172329, metalness: 0.8, roughness: 0.38, emissive: 0x1b3436, emissiveIntensity: 0.18 });
-  [-5.4, 9.5].forEach((x, index) => {
-    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 8.8, 16), archMaterial);
-    column.position.set(x, -0.1, -2.8);
+  [0.64, 0.82, 1].forEach((radius, index) => {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(radius, 0.022, 8, 90),
+      new THREE.MeshStandardMaterial({
+        color: index === 1 ? 0xb28754 : 0x267e76,
+        emissive: index === 1 ? 0xe69b4a : 0x137f75,
+        emissiveIntensity: 0.65,
+        metalness: 0.8,
+        roughness: 0.2,
+      })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(postX, -4.46 + index * 0.018, 0.1);
+    scene.add(ring);
+  });
+
+  const archMaterial = new THREE.MeshStandardMaterial({
+    color: 0x172329,
+    metalness: 0.82,
+    roughness: 0.38,
+    emissive: 0x102e2d,
+    emissiveIntensity: 0.16,
+  });
+  [postX - 5.1, postX + 5.1].forEach((x, index) => {
+    const column = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.23, 8.6, 16),
+      archMaterial
+    );
+    column.position.set(x, -0.15, -3);
     scene.add(column);
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.075, 10, 80, Math.PI), trim);
-    arch.position.set(x, 2.8, -2.8);
+
+    const arch = new THREE.Mesh(
+      new THREE.TorusGeometry(1.85, 0.065, 10, 72, Math.PI),
+      trim
+    );
+    arch.position.set(x, 2.55, -3);
     arch.rotation.z = index === 0 ? Math.PI : 0;
     scene.add(arch);
-    const lamp = new THREE.SpotLight(0xffb16b, 30, 15, Math.PI / 5, 0.45, 1.4);
-    lamp.position.set(x + (index === 0 ? 1.3 : -1.3), 4.4, 2.4);
-    lamp.target.position.set(x, 0, -1.5);
+
+    const lamp = new THREE.SpotLight(0xffc17d, 24, 15, Math.PI / 5, 0.5, 1.4);
+    lamp.position.set(x + (index === 0 ? 1.15 : -1.15), 4.1, 2.1);
+    lamp.target.position.set(x, 0, -1.8);
     scene.add(lamp, lamp.target);
   });
 
-  const frameRing = new THREE.Mesh(
-    new THREE.TorusGeometry(5.35, 0.018, 6, 150),
-    new THREE.MeshBasicMaterial({ color: 0x9e3d4b, transparent: true, opacity: 0.45 })
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(5.05, 0.014, 6, 140),
+    new THREE.MeshBasicMaterial({
+      color: 0x9a4858,
+      transparent: true,
+      opacity: 0.42,
+    })
   );
-  frameRing.position.set(postX, 0.05, -2.1);
-  scene.add(frameRing);
+  halo.position.set(postX, 0.1, -2.25);
+  scene.add(halo);
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(70, 70),
-    new THREE.MeshStandardMaterial({ color: 0x070c10, metalness: 0.58, roughness: 0.32 })
+    new THREE.MeshStandardMaterial({
+      color: 0x080d10,
+      metalness: 0.62,
+      roughness: 0.27,
+    })
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(postX, -4.82, 0);
+  floor.position.set(postX, -4.83, 0);
   scene.add(floor);
 
-  const grid = new THREE.GridHelper(60, 70, 0x4b2831, 0x183239);
-  grid.position.set(postX, -4.805, 0);
+  const grid = new THREE.GridHelper(60, 70, 0x503d36, 0x173b3b);
+  grid.position.set(postX, -4.81, 0);
   grid.material.transparent = true;
-  grid.material.opacity = 0.16;
+  grid.material.opacity = 0.13;
   scene.add(grid);
 
-  const floorLight = new THREE.PointLight(0x1b8f8a, 9, 16, 2);
-  floorLight.position.set(postX + 1.8, -3.8, 2);
+  const floorLight = new THREE.PointLight(0x168d80, 9, 18, 2);
+  floorLight.position.set(postX + 0.2, -3.7, 2);
   scene.add(floorLight);
 }
 
 function addParticles(scene) {
-  const count = 440;
+  const count = 260;
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i += 1) {
-    positions[i * 3] = (Math.random() - 0.5) * 26;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 13;
+    positions[i * 3] = (Math.random() - 0.5) * 22;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 12;
     positions[i * 3 + 2] = -5 + Math.random() * 8;
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const material = new THREE.PointsMaterial({ color: 0x9abfbb, size: 0.018, transparent: true, opacity: 0.48, sizeAttenuation: true });
+  const material = new THREE.PointsMaterial({
+    color: 0xa8c7be,
+    size: 0.017,
+    transparent: true,
+    opacity: 0.38,
+    sizeAttenuation: true,
+  });
   const particles = new THREE.Points(geometry, material);
   scene.add(particles);
   return particles;
@@ -281,6 +390,7 @@ export default function SignpostScene({ onSelect, onStageChange }) {
   const canvasRef = useRef(null);
   const onSelectRef = useRef(onSelect);
   const onStageRef = useRef(onStageChange);
+
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
   useEffect(() => { onStageRef.current = onStageChange; }, [onStageChange]);
 
@@ -291,46 +401,54 @@ export default function SignpostScene({ onSelect, onStageChange }) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x07090d);
-    scene.fog = new THREE.FogExp2(0x07090d, 0.022);
+    scene.fog = new THREE.FogExp2(0x07090d, 0.018);
 
-    const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 90);
-    camera.position.set(2.8, 0.1, 18.4);
-    camera.lookAt(2.8, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 90);
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.28;
+    renderer.toneMappingExposure = 1.34;
 
-    scene.add(new THREE.HemisphereLight(0xb9d2d4, 0x101419, 1.5));
-    const key = new THREE.DirectionalLight(0xe3ebdf, 2.1);
-    key.position.set(5, 8, 10);
+    scene.add(new THREE.HemisphereLight(0xc4d9d6, 0x101419, 1.45));
+    const key = new THREE.DirectionalLight(0xe7eee7, 2.25);
+    key.position.set(4, 8, 10);
     scene.add(key);
-    const teal = new THREE.PointLight(0x1c9d91, 24, 24, 2);
-    teal.position.set(5, -0.6, 4);
-    scene.add(teal);
-    const red = new THREE.PointLight(0xff3150, 17, 18, 2);
-    red.position.set(5, 2.5, -1);
-    scene.add(red);
+
+    const tealLight = new THREE.PointLight(0x1c9d91, 20, 24, 2);
+    tealLight.position.set(5.2, -0.5, 4);
+    scene.add(tealLight);
+
+    const goldLight = new THREE.PointLight(0xffb76c, 9, 18, 2);
+    goldLight.position.set(3.8, 3.2, 3);
+    scene.add(goldLight);
 
     const world = new THREE.Group();
     scene.add(world);
-    const postX = 2.8;
+
+    const postX = 3.8;
+    const desktopFocusX = 1.55;
+    let focusX = desktopFocusX;
+
     addArchitecture(world, postX);
     const particleField = addParticles(world);
 
     const boards = [];
     const specs = [
-      ["ai-analysis", { y: 3.55, direction: 1, width: 3.42, height: 0.82, rotation: -0.025, z: 0.42 }],
-      ["unclear", { y: 2.58, direction: -1, width: 3.36, height: 0.84, rotation: 0.045, z: 0.25 }],
-      ["confirmed", { y: 1.54, direction: 1, width: 3.76, height: 0.92, rotation: -0.018, z: 0.46 }],
-      ["missing", { y: 0.52, direction: -1, width: 3.52, height: 0.86, rotation: 0.025, z: 0.32 }],
-      ["how-it-works", { y: -0.42, direction: 1, width: 3.64, height: 1.05, rotation: -0.018, z: 0.5 }],
-      ["project-brief", { y: -1.58, direction: -1, width: 3.6, height: 0.98, rotation: 0.02, z: 0.38 }],
-      ["contradiction", { y: -1.72, direction: 1, width: 3.58, height: 0.88, rotation: -0.025, z: 0.58 }],
-      ["risk", { y: -2.82, direction: -1, width: 3.26, height: 0.82, rotation: 0.025, z: 0.34 }],
-      ["dependency", { y: -2.83, direction: 1, width: 3.5, height: 0.86, rotation: -0.03, z: 0.42 }],
+      ["ai-analysis",   { y: 3.78, direction:  1, width: 3.25, height: 0.76, rotation: -0.018, z: 0.40 }],
+      ["confirmed",     { y: 2.82, direction: -1, width: 3.35, height: 0.78, rotation:  0.018, z: 0.34 }],
+      ["unclear",       { y: 1.86, direction:  1, width: 3.25, height: 0.76, rotation: -0.016, z: 0.44 }],
+      ["missing",       { y: 0.90, direction: -1, width: 3.35, height: 0.78, rotation:  0.018, z: 0.34 }],
+      ["how-it-works",  { y: -0.08, direction: 1, width: 3.50, height: 0.84, rotation: -0.012, z: 0.46 }],
+      ["contradiction", { y: -1.08, direction:-1, width: 3.50, height: 0.80, rotation:  0.016, z: 0.36 }],
+      ["dependency",    { y: -2.06, direction: 1, width: 3.45, height: 0.78, rotation: -0.016, z: 0.46 }],
+      ["risk",          { y: -3.04, direction:-1, width: 3.30, height: 0.76, rotation:  0.018, z: 0.34 }],
+      ["project-brief", { y: -4.00, direction: 1, width: 3.25, height: 0.76, rotation: -0.014, z: 0.46 }],
     ];
 
     specs.forEach(([id, options]) => {
@@ -341,7 +459,6 @@ export default function SignpostScene({ onSelect, onStageChange }) {
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2(10, 10);
     let hovered = null;
-    let active = null;
     let disposed = false;
     let frameId = 0;
     const clock = new THREE.Clock();
@@ -350,14 +467,16 @@ export default function SignpostScene({ onSelect, onStageChange }) {
       const rect = canvas.getBoundingClientRect();
       const width = Math.max(1, rect.width);
       const height = Math.max(1, rect.height);
+      const isMobile = width < 720;
+
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      const isMobile = width < 720;
-      camera.fov = isMobile ? 43 : 37;
-      camera.position.x = isMobile ? 2.8 : camera.position.x;
+      camera.fov = isMobile ? 45 : 38;
+      focusX = isMobile ? postX * 0.78 : desktopFocusX;
+      camera.position.set(focusX, isMobile ? 0.05 : 0.05, isMobile ? 21.5 : 18.4);
+      camera.lookAt(focusX, 0, 0);
       camera.updateProjectionMatrix();
-      if (isMobile) world.scale.setScalar(0.78);
-      else world.scale.setScalar(1);
+      world.scale.setScalar(isMobile ? 0.78 : 1);
     };
 
     const findBoard = (object) => {
@@ -372,45 +491,45 @@ export default function SignpostScene({ onSelect, onStageChange }) {
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const intersections = raycaster.intersectObjects(boards, true);
-      const board = intersections.length ? findBoard(intersections[0].object) : null;
-      if (board !== hovered) {
-        hovered = board;
-        renderer.domElement.style.cursor = board ? "pointer" : "grab";
-      }
+      hovered = intersections.length ? findBoard(intersections[0].object) : null;
+      renderer.domElement.style.cursor = hovered ? "pointer" : "default";
     };
 
     const onPointerMove = (event) => updatePointer(event);
     const onPointerLeave = () => {
       hovered = null;
-      renderer.domElement.style.cursor = "grab";
       pointer.set(10, 10);
+      renderer.domElement.style.cursor = "default";
     };
     const onClick = (event) => {
       updatePointer(event);
-      if (hovered?.userData.moduleId) onSelectRef.current?.(hovered.userData.moduleId);
+      if (hovered?.userData.moduleId) {
+        onSelectRef.current?.(hovered.userData.moduleId);
+      }
     };
 
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerleave", onPointerLeave);
     renderer.domElement.addEventListener("click", onClick);
 
-    const experience = document.querySelector(".experience");
-    let stageTrigger;
+    const experience = canvas.closest(".experience");
+    let stageTrigger = null;
+
     if (!reducedMotion && experience) {
       stageTrigger = ScrollTrigger.create({
         trigger: experience,
         start: "top top",
         end: "bottom bottom",
-        scrub: 1.1,
+        scrub: 1,
         onUpdate: (self) => {
-          const p = self.progress;
-          camera.position.x = 2.8 + Math.sin(p * Math.PI * 0.75) * 0.52;
-          camera.position.y = 0.1 + p * 0.36;
-          camera.position.z = 18.4 - p * 3.4;
-          world.rotation.y = -0.08 + p * 0.2;
-          world.rotation.z = p * -0.018;
-          const stage = Math.min(4, Math.floor(p * 5));
-          onStageRef.current?.(stage);
+          const progress = self.progress;
+          const orbit = Math.sin(progress * Math.PI);
+          camera.position.x = focusX + (window.innerWidth < 720 ? 0 : orbit * 0.26);
+          camera.position.y = 0.05 + progress * 0.18;
+          camera.position.z = (window.innerWidth < 720 ? 21.5 : 18.4) - progress * 1.45;
+          world.rotation.y = -0.025 + progress * 0.11;
+          world.rotation.z = -progress * 0.008;
+          onStageRef.current?.(Math.min(4, Math.floor(progress * 5)));
         },
       });
     }
@@ -423,24 +542,42 @@ export default function SignpostScene({ onSelect, onStageChange }) {
       if (disposed) return;
       frameId = requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
+
       if (!reducedMotion) {
-        world.position.y = Math.sin(elapsed * 0.34) * 0.035;
-        world.rotation.y += 0.00022;
-        particleField.rotation.y = elapsed * 0.003;
+        world.position.y = Math.sin(elapsed * 0.32) * 0.025;
+        particleField.rotation.y = elapsed * 0.0025;
+
         boards.forEach((board) => {
-          const isHot = board === hovered || board === active;
-          const targetScale = isHot ? 1.15 : 1;
-          const targetZ = isHot ? board.userData.baseZ + 0.48 : board.userData.baseZ;
-          board.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.13);
-          board.position.z = THREE.MathUtils.lerp(board.position.z, targetZ, 0.12);
-          board.userData.glow.material.opacity = THREE.MathUtils.lerp(board.userData.glow.material.opacity, isHot ? 0.18 : 0.055, 0.14);
-          board.userData.edgeMaterial.opacity = THREE.MathUtils.lerp(board.userData.edgeMaterial.opacity, isHot ? 1 : 0.7, 0.14);
-          board.userData.bodyMaterial.emissiveIntensity = THREE.MathUtils.lerp(board.userData.bodyMaterial.emissiveIntensity, isHot ? 0.18 : 0.045, 0.12);
+          const isHot = board === hovered;
+          const scaleTarget = isHot ? 1.18 : 1;
+          const zTarget = board.userData.baseZ + (isHot ? 0.42 : 0);
+          board.scale.lerp(
+            new THREE.Vector3(scaleTarget, scaleTarget, scaleTarget),
+            0.14
+          );
+          board.position.z = THREE.MathUtils.lerp(board.position.z, zTarget, 0.14);
+          board.userData.glow.material.opacity = THREE.MathUtils.lerp(
+            board.userData.glow.material.opacity,
+            isHot ? 0.19 : 0.045,
+            0.14
+          );
+          board.userData.edgeMaterial.opacity = THREE.MathUtils.lerp(
+            board.userData.edgeMaterial.opacity,
+            isHot ? 1 : 0.72,
+            0.14
+          );
+          board.userData.bodyMaterial.emissiveIntensity = THREE.MathUtils.lerp(
+            board.userData.bodyMaterial.emissiveIntensity,
+            isHot ? 0.2 : 0.07,
+            0.14
+          );
         });
       }
-      camera.lookAt(2.8, 0, 0);
+
+      camera.lookAt(focusX, 0, 0);
       renderer.render(scene, camera);
     };
+
     animate();
 
     return () => {
@@ -448,12 +585,10 @@ export default function SignpostScene({ onSelect, onStageChange }) {
       cancelAnimationFrame(frameId);
       observer.disconnect();
       stageTrigger?.kill();
-      ScrollTrigger.getAll().forEach((trigger) => {
-        if (trigger.vars?.trigger === experience) trigger.kill();
-      });
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
       renderer.domElement.removeEventListener("click", onClick);
+
       renderer.dispose();
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
@@ -468,5 +603,11 @@ export default function SignpostScene({ onSelect, onStageChange }) {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="signpost-canvas" aria-label="Interactive 3D Clarivo signpost. Hover over a sign and click to explore a module." />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="signpost-canvas"
+      aria-label="Interactive 3D Clarivo signpost. Hover over a sign and click to explore a module."
+    />
+  );
 }

@@ -181,3 +181,40 @@ main { overflow: clip; background: var(--bg); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Layout safeguards and hero/signpost composition fixes */
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.experience,
+.experience-sticky {
+  width: 100%;
+  max-width: 100%;
+}
+.hero-copy {
+  width: min(35vw, 500px);
+  max-width: calc(100vw - 56px);
+  left: clamp(28px, 6.2vw, 112px);
+}
+.hero-copy h1 {
+  font-size: clamp(46px, 4.65vw, 72px);
+}
+.signpost-canvas {
+  touch-action: pan-y;
+}
+@media (max-width: 900px) {
+  .hero-copy {
+    width: min(39vw, 440px);
+  }
+}
+@media (max-width: 640px) {
+  .hero-copy {
+    width: calc(100% - 46px);
+    max-width: 440px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(40px, 11.5vw, 56px);
+  }
+}
