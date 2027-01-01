@@ -1742,14 +1742,14 @@ export default function App() {
       {/* Floating 3D Flip Workspace Card Overlay */}
       {activeWs && activeWsMeta && (
         <div
-          className={"fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 overflow-hidden transition-[background-color,backdrop-filter] duration-900 ease-[cubic-bezier(0.22,0.61,0.36,1)] " + (isFlipped || isClosing ? 'bg-[#030811]/55 backdrop-blur-[7px]' : 'bg-transparent pointer-events-none')}
+          className={"fixed inset-0 z-40 flex items-center justify-center lg:justify-end lg:pr-10 xl:pr-14 p-4 sm:p-6 pt-20 overflow-hidden transition-[background-color,backdrop-filter] duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] " + (isFlipped || isClosing ? 'bg-[#030811]/55 backdrop-blur-[7px]' : 'bg-transparent pointer-events-none')}
           style={{ perspective: '2100px', perspectiveOrigin: '50% 46%' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeWorkspace(); }}
         >
           {/* Atmospheric workspace backdrop: soft aurora, fine grid and floating light. */}
           <div
             aria-hidden="true"
-            className={"pointer-events-none absolute inset-0 transition-opacity duration-900 ease-out " + (isFlipped || isClosing ? 'opacity-100' : 'opacity-0')}
+            className={"pointer-events-none absolute inset-0 transition-opacity duration-[900ms] ease-out " + (isFlipped || isClosing ? 'opacity-100' : 'opacity-0')}
             style={{
               background: 'radial-gradient(ellipse at 78% 48%, ' + activeWsMeta.color + '32 0%, transparent 42%), radial-gradient(ellipse at 18% 82%, rgba(34,211,238,0.13) 0%, transparent 38%), linear-gradient(135deg, rgba(3,8,17,0.92), rgba(5,17,28,0.82))',
             }}
@@ -1776,15 +1776,7 @@ export default function App() {
               style={{ background: 'linear-gradient(90deg, transparent, ' + activeWsMeta.color + ', rgba(255,255,255,0.55), transparent)' }}
             />
           </div>
-          <style>{'
-            @keyframes clarivoWorkspaceAurora {
-              0%, 100% { transform: translate3d(0, 0, 0) scale(0.94); opacity: 0.48; }
-              50% { transform: translate3d(-34px, 26px, 0) scale(1.08); opacity: 0.82; }
-            }
-            @media (prefers-reduced-motion: reduce) {
-              .clarivo-workspace-motion { transition-duration: 1ms !important; }
-            }
-          '}</style>
+<style>{"@keyframes clarivoWorkspaceAurora {\n  0%, 100% { transform: translate3d(0, 0, 0) scale(0.94); opacity: 0.48; }\n  50% { transform: translate3d(-34px, 26px, 0) scale(1.08); opacity: 0.82; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .clarivo-workspace-motion { transition-duration: 1ms !important; }\n}"}</style>
           <div
             onClick={(e) => e.stopPropagation()}
             className="clarivo-workspace-motion relative z-10 w-full max-w-[920px] h-[82vh] max-h-[820px]"
