@@ -182,7 +182,7 @@ function AtmosphereScene({ palette, pointerRef, pulseRef }) {
           <meshBasicMaterial
             color={palette.ribbonColors[index]}
             transparent
-            opacity={index === 1 ? 0.17 : 0.13}
+            opacity={index === 1 ? 0.3 : 0.22}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
             toneMapped={false}
@@ -218,8 +218,8 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
     const onPointerDown = (event) => {
       const width = Math.max(1, window.innerWidth);
       const height = Math.max(1, window.innerHeight);
-      pulseRef.current.x = ((event.clientX / width) - 0.5) * (width / 28);
-      pulseRef.current.y = (0.5 - (event.clientY / height)) * (height / 28);
+      pulseRef.current.x = ((event.clientX / width) - 0.5) * (width / 32);
+      pulseRef.current.y = (0.5 - (event.clientY / height)) * (height / 32);
       pulseRef.current.startedAt = -100;
       pulseRef.current.pending = true;
     };
@@ -245,7 +245,7 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
+      className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
       style={{
         background: `radial-gradient(ellipse at 22% 24%, ${palette.glowA}, transparent 48%), radial-gradient(ellipse at 78% 76%, ${palette.glowB}, transparent 42%), linear-gradient(128deg, #04060c 0%, #070b14 48%, #0a1020 100%)`,
       }}
@@ -260,8 +260,7 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
       <Canvas
         className="absolute inset-0"
         style={{ pointerEvents: 'none' }}
-        orthographic
-        camera={{ position: [0, 0, 30], zoom: 28, near: 0.1, far: 100 }}
+        camera={{ position: [0, 0, 30], fov: 58, near: 0.1, far: 100 }}
         dpr={[1, 1.35]}
         gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
         onCreated={({ gl }) => {
