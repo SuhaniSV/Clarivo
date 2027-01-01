@@ -428,6 +428,56 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       neonFrame.position.set(0, 0, -0.075);
       visualGroup.add(neonFrame);
 
+      // Holographic orbit system: twin elliptical energy rings around the sign.
+      const haloGroup = new THREE.Group();
+      haloGroup.position.set(0, 0, -0.16);
+      visualGroup.add(haloGroup);
+
+      const haloOuter = new THREE.Mesh(
+        new THREE.TorusGeometry(1.55, 0.012, 8, 112),
+        new THREE.MeshBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.12, depthWrite: false })
+      );
+      haloOuter.scale.set(1.43, 0.56, 1);
+      haloGroup.add(haloOuter);
+
+      const haloInner = new THREE.Mesh(
+        new THREE.TorusGeometry(1.38, 0.007, 8, 112),
+        new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.08, depthWrite: false })
+      );
+      haloInner.scale.set(1.43, 0.56, 1);
+      haloInner.rotation.z = Math.PI / 2.8;
+      haloGroup.add(haloInner);
+
+      // Orbiting holo-nodes light up in sequence on hover.
+      const orbitDots = [];
+      for (let dotIndex = 0; dotIndex < 4; dotIndex++) {
+        const dotMaterial = new THREE.MeshBasicMaterial({
+          color: dotIndex % 2 === 0 ? boardPalette.glow : '#FFFFFF',
+          transparent: true,
+          opacity: 0.08,
+        });
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), dotMaterial);
+        haloGroup.add(dot);
+        orbitDots.push(dot);
+      }
+
+      // Expanding activation ripples pulse behind the board.
+      const rippleRings = [0, 1].map((ringIndex) => {
+        const ripple = new THREE.Mesh(
+          new THREE.RingGeometry(0.92, 1, 72),
+          new THREE.MeshBasicMaterial({
+            color: boardPalette.glow,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          })
+        );
+        ripple.position.z = -0.015 - ringIndex * 0.008;
+        haloGroup.add(ripple);
+        return ripple;
+      });
+
       // Local coloured key light makes every enamel sign visibly glow in the 3D scene.
       const boardLight = new THREE.PointLight(boardPalette.glow, 0.95, 5.2, 1.8);
       boardLight.position.set(0, 0.05, 0.9);
@@ -497,7 +547,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       sparkMesh.position.copy(basePts[0]);
       visualGroup.add(sparkMesh);
 
-      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, offset: 0, pointerX: 0, pointerY: 0 };
+      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, haloGroup, haloOuter, haloInner, orbitDots, rippleRings, offset: 0, pointerX: 0, pointerY: 0 };
     });
 
     // Ambient dust particles
@@ -669,6 +719,40 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
           pulse.neonFrame.material.opacity = isHovered
             ? 0.95 + Math.sin(t * 9 + idx) * 0.05
             : isActive ? 0.68 : 0.38;
+        }
+
+        // Hover activation sequence: orbital halo, travelling nodes and expanding ripples.
+        if (pulse?.haloGroup) {
+          const targetHaloScale = isHovered ? 1.08 : 0.94;
+          const currentHaloScale = pulse.haloGroup.scale.x;
+          pulse.haloGroup.scale.setScalar(currentHaloScale + (targetHaloScale - currentHaloScale) * 0.12);
+          pulse.haloGroup.rotation.z = isHovered
+            ? Math.sin(t * 1.2 + idx) * 0.11
+            : Math.sin(t * 0.2 + idx) * 0.018;
+
+          if (pulse.haloOuter?.material) {
+            pulse.haloOuter.material.opacity = isHovered ? 0.82 + Math.sin(t * 6 + idx) * 0.12 : 0.12;
+            pulse.haloOuter.rotation.z = t * (isHovered ? 0.38 : 0.045);
+          }
+          if (pulse.haloInner?.material) {
+            pulse.haloInner.material.opacity = isHovered ? 0.48 : 0.08;
+            pulse.haloInner.rotation.z = Math.PI / 2.8 - t * (isHovered ? 0.62 : 0.025);
+          }
+
+          pulse.orbitDots?.forEach((dot, dotIndex) => {
+            const angle = t * (isHovered ? 1.8 : 0.32) + (dotIndex / 4) * Math.PI * 2 + idx * 0.4;
+            dot.position.set(Math.cos(angle) * 2.45, Math.sin(angle) * 0.68, -0.02);
+            const dotScale = isHovered ? 1.5 + Math.sin(t * 8 + dotIndex) * 0.35 : 0.7;
+            dot.scale.setScalar(dotScale);
+            dot.material.opacity = isHovered ? 0.95 : 0.08;
+          });
+
+          pulse.rippleRings?.forEach((ripple, rippleIndex) => {
+            const phase = (t * 0.72 + rippleIndex * 0.5 + idx * 0.07) % 1;
+            const expansion = isHovered ? 1 + phase * 0.42 : 0.88;
+            ripple.scale.set(2.32 * expansion, 0.68 * expansion, 1);
+            ripple.material.opacity = isHovered ? (1 - phase) * 0.58 : 0;
+          });
         }
 
         if (pulse?.line?.geometry) {
