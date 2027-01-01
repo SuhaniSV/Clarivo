@@ -680,6 +680,24 @@ button { cursor:pointer; }
 
 
 /* Every signpost gets its own oversized centre-stage hover title. */
+.clarivo-signpost-hover-title::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: -50vh -50vw;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 239, 194, .20), transparent 42%),
+    linear-gradient(108deg, transparent 22%, rgba(226, 184, 87, .10) 46%, rgba(214, 246, 255, .16) 51%, transparent 76%);
+  opacity: 0;
+  animation: clarivoPageFlash 1.8s ease-out both;
+}
+@keyframes clarivoPageFlash {
+  0% { opacity: 0; filter: brightness(1); transform: scale(.94); }
+  24% { opacity: .95; filter: brightness(1.28); }
+  58% { opacity: .48; filter: brightness(1.12); transform: scale(1.02); }
+  100% { opacity: 0; filter: brightness(1); transform: scale(1.06); }
+}
 .clarivo-signpost-hover-title {
   position: fixed;
   z-index: 35;
@@ -719,5 +737,5 @@ button { cursor:pointer; }
   .clarivo-signpost-hover-kicker, .clarivo-signpost-hover-hint { font-size: 8px; letter-spacing: .18em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .clarivo-signpost-hover-title { animation: none; }
+  .clarivo-signpost-hover-title, .clarivo-signpost-hover-title::before { animation: none; }
 }
