@@ -20,14 +20,24 @@ const WORKSPACES = [
 ];
 
 const BOARD_PALETTES = {
-  ai: { top: '#D1F0ED', bottom: '#A6DCD6', ink: '#082F33', muted: '#285254', edge: '#087D79', badge: '#07514F', glow: '#36E0D0' },
-  requirements: { top: '#DCECD9', bottom: '#B5D2A8', ink: '#1B351F', muted: '#405A3D', edge: '#4B8545', badge: '#315D30', glow: '#92E879' },
-  client: { top: '#F6E7BD', bottom: '#E3C77F', ink: '#49330B', muted: '#6A5425', edge: '#A77B1D', badge: '#77520E', glow: '#FFD66B' },
-  brief: { top: '#F5D8C1', bottom: '#E4B08C', ink: '#4B2817', muted: '#754A32', edge: '#B76436', badge: '#854321', glow: '#FFB17A' },
-  scope: { top: '#D9E8F6', bottom: '#A9C8E3', ink: '#112F4E', muted: '#3E5D7B', edge: '#3478B5', badge: '#1D5688', glow: '#83C9FF' },
-  tasks: { top: '#F3EBC0', bottom: '#DCCB82', ink: '#413707', muted: '#6D5C20', edge: '#9C7D1C', badge: '#71560D', glow: '#FFE36E' },
-  export: { top: '#CDEADF', bottom: '#9CCFBA', ink: '#103A2E', muted: '#3E6153', edge: '#278268', badge: '#155C49', glow: '#70E8BF' },
-  analytics: { top: '#F1D1D8', bottom: '#DDA6B4', ink: '#4D1C2D', muted: '#754454', edge: '#AC4563', badge: '#812D4A', glow: '#FF91B0' },
+  ai: { top: '#C9FFF8', bottom: '#56E7D7', ink: '#052E32', muted: '#174C50', edge: '#00A99A', badge: '#07534E', glow: '#42FFF0' },
+  requirements: { top: '#E0FFAF', bottom: '#A9F36B', ink: '#18340D', muted: '#365723', edge: '#61B52D', badge: '#315E18', glow: '#B8FF62' },
+  client: { top: '#FFF0A6', bottom: '#FFD14F', ink: '#493006', muted: '#6A4B12', edge: '#D28A00', badge: '#78500B', glow: '#FFE66B' },
+  brief: { top: '#FFD2AF', bottom: '#FF9B68', ink: '#4B200D', muted: '#74391F', edge: '#E2672C', badge: '#873B19', glow: '#FFB17D' },
+  scope: { top: '#C8E8FF', bottom: '#79C5FF', ink: '#0A2D4D', muted: '#254E70', edge: '#1689D4', badge: '#15558A', glow: '#80D2FF' },
+  tasks: { top: '#FFF5A6', bottom: '#FFDA4D', ink: '#403307', muted: '#6A5710', edge: '#C18A00', badge: '#785708', glow: '#FFE96B' },
+  export: { top: '#C8FFE8', bottom: '#61E8B7', ink: '#08382B', muted: '#285B47', edge: '#159A72', badge: '#105B45', glow: '#7DFFD0' },
+  analytics: { top: '#FFD3E2', bottom: '#FF91B7', ink: '#4B1830', muted: '#74324B', edge: '#CF3D78', badge: '#802A4E', glow: '#FF9EC4' },
+};
+const BOARD_DESCRIPTIONS = {
+  ai: 'SMART REQUEST ANALYSIS',
+  requirements: 'CAPTURE  •  CLARIFY  •  CONFIRM',
+  client: 'CLIENT MESSAGES & DECISIONS',
+  brief: 'BUILD A CLEAR PROJECT BRIEF',
+  scope: 'FEATURES  •  DEPENDENCIES  •  SRS',
+  tasks: 'DELIVERABLES & MILESTONES',
+  export: 'DOWNLOAD BRIEFS  •  CSV  •  PDF',
+  analytics: 'PROJECT INSIGHTS & ACTIVITY',
 };
 
 const THEMES = {
@@ -192,11 +202,11 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
     const camera = new THREE.PerspectiveCamera(45, (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
     camera.position.set(0, 1.35, 11.8);
 
-    scene.add(new THREE.AmbientLight('#c7f9ff', 0.42));
-    const keyLight = new THREE.DirectionalLight('#f4d28b', 1.5);
+    scene.add(new THREE.AmbientLight('#e6fffb', 0.58));
+    const keyLight = new THREE.DirectionalLight('#fff2d0', 1.9);
     keyLight.position.set(7, 10, 9);
     scene.add(keyLight);
-    const tealRim = new THREE.DirectionalLight('#22d3ee', 0.95);
+    const tealRim = new THREE.DirectionalLight('#70f5ff', 1.25);
     tealRim.position.set(-9, 5, -7);
     scene.add(tealRim);
 
@@ -315,23 +325,33 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       ctx.font = '800 17px "JetBrains Mono", monospace';
       ctx.fillText('CLARIVO  /  PROJECT WORKSPACE', 280, 66);
 
+      ctx.fillStyle = palette.edge;
+      ctx.font = '900 18px "JetBrains Mono", monospace';
+      ctx.fillText('CLARIVO  /  WORKSPACE', 280, 64);
+
       ctx.fillStyle = palette.ink;
-      let titleSize = 78;
-      ctx.font = `800 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
-      while (ctx.measureText(ws.title).width > 850 && titleSize > 60) {
+      let titleSize = 92;
+      ctx.font = `900 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
+      while (ctx.measureText(ws.title).width > 865 && titleSize > 64) {
         titleSize -= 2;
-        ctx.font = `800 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
+        ctx.font = `900 ${titleSize}px "Space Grotesk", "Inter", sans-serif`;
       }
-      ctx.fillText(ws.title, 278, 151);
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeText(ws.title, 278, 153);
+      ctx.fillText(ws.title, 278, 153);
 
       ctx.fillStyle = palette.muted;
-      let descSize = 27;
-      ctx.font = `600 ${descSize}px "Inter", sans-serif`;
-      while (ctx.measureText(ws.desc).width > 860 && descSize > 20) {
+      const boardDescription = BOARD_DESCRIPTIONS[ws.id] || ws.desc;
+      let descSize = 32;
+      ctx.font = `800 ${descSize}px "Inter", sans-serif`;
+      while (ctx.measureText(boardDescription).width > 860 && descSize > 24) {
         descSize -= 1;
-        ctx.font = `600 ${descSize}px "Inter", sans-serif`;
+        ctx.font = `800 ${descSize}px "Inter", sans-serif`;
       }
-      ctx.fillText(ws.desc, 281, 205);
+      ctx.fillText(boardDescription, 281, 210);
 
       // Compact footer label anchors the composition.
       ctx.fillStyle = palette.edge;
@@ -402,11 +422,25 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
 
       // Fine glowing outline, independent from the printed face.
       const neonFrame = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(4.46, 1.1, 0.09)),
-        new THREE.LineBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.28 })
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(4.48, 1.12, 0.1)),
+        new THREE.LineBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.5 })
       );
       neonFrame.position.set(0, 0, -0.075);
       visualGroup.add(neonFrame);
+
+      // Local coloured key light makes every enamel sign visibly glow in the 3D scene.
+      const boardLight = new THREE.PointLight(boardPalette.glow, 0.95, 5.2, 1.8);
+      boardLight.position.set(0, 0.05, 0.9);
+      visualGroup.add(boardLight);
+
+      // Two tiny luminous markers make the top edge read like an illuminated sign.
+      const markerMaterial = new THREE.MeshBasicMaterial({ color: boardPalette.glow });
+      const markerGeometry = new THREE.SphereGeometry(0.035, 10, 10);
+      [-1.98, 1.98].forEach((x) => {
+        const marker = new THREE.Mesh(markerGeometry, markerMaterial);
+        marker.position.set(x, 0.48, 0.09);
+        visualGroup.add(marker);
+      });
 
       const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.15), poleMat);
       bracket.position.x = offset > 0 ? 0.16 : -0.16;
@@ -463,7 +497,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
       sparkMesh.position.copy(basePts[0]);
       visualGroup.add(sparkMesh);
 
-      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, offset: 0 };
+      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, boardLight, offset: 0 };
     });
 
     // Ambient dust particles
@@ -587,7 +621,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
         const visual = pulse?.visualGroup;
 
         // Hover has a spring-like scale, forward lift and a controlled, tactile tilt.
-        const targetScale = isHovered ? 1.28 + Math.sin(t * 7.2 + idx) * 0.012 : isActive ? 1.08 : 1;
+        const targetScale = isHovered ? 1.32 + Math.sin(t * 7.2 + idx) * 0.014 : isActive ? 1.08 : 1;
         scaleVec.set(targetScale, targetScale, targetScale);
         if (visual) {
           visual.scale.lerp(scaleVec, isHovered ? 0.2 : 0.11);
@@ -609,10 +643,17 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
           face.emissiveIntensity = isHovered ? 0.12 : isActive ? 0.055 : 0.018;
         }
 
+        if (pulse?.boardLight) {
+          pulse.boardLight.intensity = isHovered
+            ? 2.7 + Math.sin(t * 8 + idx) * 0.22
+            : isActive ? 1.25 : 0.72;
+          pulse.boardLight.distance = isHovered ? 6.2 : 5.2;
+        }
+
         if (pulse?.neonFrame?.material) {
           pulse.neonFrame.material.opacity = isHovered
-            ? 0.72 + Math.sin(t * 8.5 + idx) * 0.13
-            : isActive ? 0.48 : 0.2;
+            ? 0.95 + Math.sin(t * 9 + idx) * 0.05
+            : isActive ? 0.68 : 0.38;
         }
 
         if (pulse?.line?.geometry) {
@@ -654,7 +695,7 @@ function Signpost3D({ activeWorkspace, onOpenWorkspace, projectName, themeBg = '
             p0.y + (p1.y - p0.y) * frac,
             p0.z + 0.015
           );
-          const sparkScale = isHovered ? 1.7 + Math.sin(t * 10) * 0.14 : isActive ? 1.25 : 0.85;
+          const sparkScale = isHovered ? 2.0 + Math.sin(t * 10) * 0.16 : isActive ? 1.3 : 0.9;
           pulse.spark.scale.setScalar(sparkScale);
         }
       });
