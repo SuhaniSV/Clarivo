@@ -546,6 +546,37 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       pulseLine.position.x = 0;
       visualGroup.add(pulseLine);
 
+      // Add a brighter vertical light strip along both short sides of each board.
+      const sideLightMaterial = new THREE.MeshBasicMaterial({
+        color: boardPalette.glow,
+        transparent: true,
+        opacity: 0.92,
+        toneMapped: false,
+      });
+      [-bw, bw].forEach((sideX) => {
+        const sideStrip = new THREE.Mesh(
+          new THREE.BoxGeometry(0.055, bh * 1.92, 0.045),
+          sideLightMaterial.clone()
+        );
+        sideStrip.position.set(sideX, 0, 0.205);
+        sideStrip.renderOrder = 6;
+        visualGroup.add(sideStrip);
+        const sideHalo = new THREE.Mesh(
+          new THREE.BoxGeometry(0.13, bh * 1.96, 0.025),
+          new THREE.MeshBasicMaterial({
+            color: boardPalette.glow,
+            transparent: true,
+            opacity: 0.2,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            toneMapped: false,
+          })
+        );
+        sideHalo.position.set(sideX, 0, 0.18);
+        sideHalo.renderOrder = 5;
+        visualGroup.add(sideHalo);
+      });
+
       // Warm fairy lights use equal physical spacing around the full sign perimeter.
       // Keep the existing brightness while making each bulb smaller and more refined.
       const fairyBulbs = [];
