@@ -736,10 +736,48 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
     const focusWhite = new THREE.Color('#ffffff');
     const focusDim = new THREE.Color('#66737a');
     const sideFocusDim = new THREE.Color('#344148');
+    let rotationAudioContext = null;
+    let rotationAudioGain = null;
+    let rotationOscillator = null;
+    const startRotationSound = () => {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass || rotationAudioContext) return;
+        rotationAudioContext = new AudioContextClass();
+        rotationAudioGain = rotationAudioContext.createGain();
+        rotationAudioGain.gain.setValueAtTime(0.0001, rotationAudioContext.currentTime);
+        rotationAudioGain.gain.linearRampToValueAtTime(0.028, rotationAudioContext.currentTime + 0.12);
+        const filter = rotationAudioContext.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 520;
+        rotationOscillator = rotationAudioContext.createOscillator();
+        rotationOscillator.type = 'sawtooth';
+        rotationOscillator.frequency.value = 74;
+        rotationOscillator.connect(filter);
+        filter.connect(rotationAudioGain);
+        rotationAudioGain.connect(rotationAudioContext.destination);
+        rotationOscillator.start();
+        rotationAudioContext.resume().catch(() => {});
+      } catch {}
+    };
+    const stopRotationSound = () => {
+      if (!rotationAudioContext) return;
+      const context = rotationAudioContext;
+      try {
+        rotationAudioGain.gain.cancelScheduledValues(context.currentTime);
+        rotationAudioGain.gain.setTargetAtTime(0.0001, context.currentTime, 0.08);
+        rotationOscillator.stop(context.currentTime + 0.32);
+      } catch {}
+      rotationAudioContext = null;
+      rotationAudioGain = null;
+      rotationOscillator = null;
+      window.setTimeout(() => context.close().catch(() => {}), 420);
+    };
 
     const onPointerDown = (e) => {
       if (e.target !== renderer.domElement) return;
       isDragging = true;
+      startRotationSound();
       prevX = e.clientX;
       prevY = e.clientY;
     };
@@ -802,7 +840,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       }
     };
 
-    const onPointerUp = () => { isDragging = false; };
+    const onPointerUp = () => { isDragging = false; stopRotationSound(); };
     const onResetView = (e) => {
       if (e.target !== renderer.domElement || activeWsRef.current) return;
       targetRotY = 0;
@@ -1182,6 +1220,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      stopRotationSound();
       renderer.domElement.removeEventListener('click', onClick);
       renderer.domElement.removeEventListener('dblclick', onResetView);
       renderer.domElement.removeEventListener('wheel', onWheel);
