@@ -66,14 +66,14 @@ export const CLARIVO_MODULES = [
 ];
 
 export const BOARD_PALETTES = {
-  ai: { top: '#C9FFF8', bottom: '#56E7D7', ink: '#052E32', muted: '#174C50', edge: '#00A99A', badge: '#07534E', glow: '#42FFF0' },
-  requirements: { top: '#E0FFAF', bottom: '#A9F36B', ink: '#18340D', muted: '#365723', edge: '#61B52D', badge: '#315E18', glow: '#B8FF62' },
-  client: { top: '#FFF0A6', bottom: '#FFD14F', ink: '#493006', muted: '#6A4B12', edge: '#D28A00', badge: '#78500B', glow: '#FFE66B' },
-  brief: { top: '#FFD2AF', bottom: '#FF9B68', ink: '#4B200D', muted: '#74391F', edge: '#E2672C', badge: '#873B19', glow: '#FFB17D' },
-  scope: { top: '#C8E8FF', bottom: '#79C5FF', ink: '#0A2D4D', muted: '#254E70', edge: '#1689D4', badge: '#15558A', glow: '#80D2FF' },
-  tasks: { top: '#FFF5A6', bottom: '#FFDA4D', ink: '#403307', muted: '#6A5710', edge: '#C18A00', badge: '#785708', glow: '#FFE96B' },
-  export: { top: '#C8FFE8', bottom: '#61E8B7', ink: '#08382B', muted: '#285B47', edge: '#159A72', badge: '#105B45', glow: '#7DFFD0' },
-  analytics: { top: '#FFD3E2', bottom: '#FF91B7', ink: '#4B1830', muted: '#74324B', edge: '#CF3D78', badge: '#802A4E', glow: '#FF9EC4' },
+  ai: { top: '#C9FFF8', bottom: '#56E7D7', ink: '#001D20', muted: '#0A3033', edge: '#00A99A', badge: '#07534E', glow: '#42FFF0' },
+  requirements: { top: '#E0FFAF', bottom: '#A9F36B', ink: '#102306', muted: '#263F14', edge: '#61B52D', badge: '#315E18', glow: '#B8FF62' },
+  client: { top: '#FFF0A6', bottom: '#FFD14F', ink: '#2C1B00', muted: '#493006', edge: '#D28A00', badge: '#78500B', glow: '#FFE66B' },
+  brief: { top: '#FFD2AF', bottom: '#FF9B68', ink: '#321205', muted: '#542313', edge: '#E2672C', badge: '#873B19', glow: '#FFB17D' },
+  scope: { top: '#C8E8FF', bottom: '#79C5FF', ink: '#061D35', muted: '#173957', edge: '#1689D4', badge: '#15558A', glow: '#80D2FF' },
+  tasks: { top: '#FFF5A6', bottom: '#FFDA4D', ink: '#281F00', muted: '#493900', edge: '#C18A00', badge: '#785708', glow: '#FFE96B' },
+  export: { top: '#C8FFE8', bottom: '#61E8B7', ink: '#03251B', muted: '#174431', edge: '#159A72', badge: '#105B45', glow: '#7DFFD0' },
+  analytics: { top: '#FFD3E2', bottom: '#FF91B7', ink: '#30091C', muted: '#542039', edge: '#CF3D78', badge: '#802A4E', glow: '#FF9EC4' },
 };
 
 const BRIEF_KEYS = [
