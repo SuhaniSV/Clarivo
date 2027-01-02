@@ -1228,7 +1228,7 @@ export default function App() {
                 transform: 'rotateY(0deg) translateZ(1px)',
               }}
             >
-              <div className="clarivo-workspace-topbar relative z-10 px-4 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0" style={{ borderBottom: `1px solid ${activeWsMeta.color}38`, background: `linear-gradient(90deg, ${activeWsMeta.color}0d, transparent 70%)` }}>
+              <div className="clarivo-workspace-topbar relative z-10 px-4 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0" style={{ borderBottom: `1px solid ${activeWsMeta.color}55`, background: `linear-gradient(90deg, ${activeWsMeta.color}20, ${activeWsMeta.color}08 58%, transparent)`, boxShadow: `0 5px 24px ${activeWsMeta.color}10` }}>
                 <div className="flex items-center gap-3.5">
                   <button onClick={closeWorkspace} className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/12 border border-white/15 text-xs font-mono text-slate-100 flex items-center gap-1.5">
                     <Icon name="arrowLeft" className="w-3.5 h-3.5" />
@@ -1249,12 +1249,12 @@ export default function App() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-400/10 border border-emerald-300/25 text-[11px] font-semibold text-emerald-200">{saveStatus}</span>
-                  <button onClick={manualSave} className="px-3.5 py-1.5 rounded-full text-[#040d10] font-semibold text-xs flex items-center gap-1.5" style={{ backgroundColor: activeTheme.accent }}>
+                  <button onClick={manualSave} className="px-3.5 py-1.5 rounded-full text-[#040d10] font-semibold text-xs flex items-center gap-1.5" style={{ backgroundColor: activeWsMeta.color, boxShadow: `0 0 18px ${activeWsMeta.color}44` }}>
                     <Icon name="save" className="w-3.5 h-3.5" /><span>Save</span>
                   </button>
                 </div>
               </div>
-              <div ref={workspaceScrollRef} key={activeWs} className="clarivo-workspace-content relative z-10 flex-1 p-5 sm:p-7 overflow-y-auto w-full">
+              <div ref={workspaceScrollRef} key={activeWs} className="clarivo-workspace-content relative z-10 flex-1 p-5 sm:p-7 overflow-y-auto w-full" style={{ background: `radial-gradient(ellipse at 0% 0%, ${activeWsMeta.color}18, transparent 58%), radial-gradient(ellipse at 100% 100%, ${activeWsMeta.color}10, transparent 52%), linear-gradient(145deg, #071521 0%, #06111c 60%, #040b13 100%)`, boxShadow: `inset 0 0 90px ${activeWsMeta.color}0c` }}>
                 {activeWs === 'ai' && <WorkspaceAI data={data} setData={setData} logActivity={logActivity} showToast={showToast} onJump={openWorkspace} />}
                 {activeWs === 'requirements' && <WorkspaceRequirements data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
                 {activeWs === 'client' && <WorkspaceClient data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
