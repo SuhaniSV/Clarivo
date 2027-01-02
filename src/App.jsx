@@ -280,53 +280,6 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
   const [mounted, setMounted] = useState(false);
-  const [introFinished, setIntroFinished] = useState(false);
-  const [scrollZoom, setScrollZoom] = useState(0);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-
-  useEffect(() => {
-    if (introFinished) return undefined;
-    let touchStartY = null;
-    const advance = (amount) => {
-      setScrollZoom((current) => {
-        const next = Math.max(0, Math.min(1, current + amount));
-        if (next >= 1) window.setTimeout(() => setIntroFinished(true), 360);
-        return next;
-      });
-    };
-    const onWheel = (event) => {
-      if (event.deltaY > 0) {
-        event.preventDefault();
-        advance(Math.min(0.24, event.deltaY / 950));
-      } else if (event.deltaY < 0) {
-        event.preventDefault();
-        advance(Math.max(-0.18, event.deltaY / 950));
-      }
-    };
-    const onTouchStart = (event) => { touchStartY = event.touches?.[0]?.clientY ?? null; };
-    const onTouchMove = (event) => {
-      if (touchStartY === null) return;
-      const nextY = event.touches?.[0]?.clientY ?? touchStartY;
-      const delta = touchStartY - nextY;
-      if (Math.abs(delta) > 2) {
-        event.preventDefault();
-        advance(delta / 520);
-        touchStartY = nextY;
-      }
-    };
-    window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: false });
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
-    };
-  }, [introFinished]);
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -365,79 +318,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
       }`}
     >
       <AnimatedBackground paletteId={paletteId} />
-      {!introFinished && (
-        <div className="fixed inset-0 z-[140] overflow-hidden bg-[#030403] text-[#eee9d7]" aria-label="Scroll to enter Clarivo">
-          <div className="absolute inset-0 opacity-45" style={{ background: 'radial-gradient(ellipse at 50% 55%, rgba(80,91,48,.22), transparent 58%), radial-gradient(circle at 15% 20%, rgba(255,255,255,.08) 1px, transparent 1.5px)' }} />
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center will-change-transform"
-            style={{
-              transform: `scale(${1 + scrollZoom * 2.7})`,
-              opacity: Math.max(0, 1 - scrollZoom * 1.12),
-              transition: 'transform 90ms linear, opacity 180ms ease-out',
-            }}
-          >
-            <div className="clarivo-display font-black uppercase leading-[.78] tracking-[-.075em] whitespace-nowrap" style={{ fontSize: 'clamp(4.4rem, 17vw, 16rem)', color: '#d8c98e', textShadow: '0 0 28px rgba(190,165,91,.18)' }}>
-              PIXEL PAIR
-            </div>
-            <div className="mt-5 clarivo-display font-black uppercase leading-[.78] tracking-[-.075em] whitespace-nowrap" style={{ fontSize: 'clamp(4.8rem, 19vw, 18rem)', color: '#eee9d7' }}>
-              CLARIVO
-            </div>
-          </div>
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] font-mono uppercase tracking-[.38em] text-[#d8c98e]/75" style={{ opacity: 1 - scrollZoom }}>
-            <span>Scroll to enter</span>
-            <span className="text-xl leading-none animate-bounce">↓</span>
-          </div>
-        </div>
-      )}
-      {!introFinished && (
-        <div className="clarivo-login-ignition pointer-events-none fixed inset-0 z-[150] overflow-hidden" aria-hidden="true">
-          <div className="clarivo-ignition-vignette absolute inset-0" />
-          <div className="clarivo-ignition-pole absolute left-1/2 top-0 h-full w-[3px]" />
-          <div className="clarivo-ignition-board clarivo-ignition-board-one absolute left-[12%] top-[32%] h-12 w-[34%] rounded-sm" />
-          <div className="clarivo-ignition-board clarivo-ignition-board-two absolute right-[10%] top-[49%] h-12 w-[32%] rounded-sm" />
-          <div className="clarivo-ignition-bulbs absolute inset-0">
-            {Array.from({ length: 18 }, (_, i) => (
-              <span key={i} style={{ '--bulb-index': i }} />
-            ))}
-          </div>
-          <div className="clarivo-ignition-flare absolute left-1/2 top-1/2 h-48 w-48 rounded-full" />
-        </div>
-      )}
       <style>{`
-        @keyframes clarivoIgnitionFade {
-          0%, 68% { opacity: 1; visibility: visible; }
-          100% { opacity: 0; visibility: hidden; }
-        }
-        @keyframes clarivoPoleGlow {
-          0%, 18% { opacity: 0; box-shadow: none; }
-          34%, 70% { opacity: 1; box-shadow: 0 0 18px rgba(214,190,112,.8), 0 0 42px rgba(117,139,79,.42); }
-          100% { opacity: 0; }
-        }
-        @keyframes clarivoBoardIgnite {
-          0%, 28% { opacity: 0; transform: scaleX(.72); filter: brightness(.35); }
-          38% { opacity: 1; transform: scaleX(1.02); filter: brightness(2.1); }
-          48%, 70% { opacity: .9; transform: scaleX(1); filter: brightness(1.25); }
-          100% { opacity: 0; }
-        }
-        @keyframes clarivoBulbIgnite {
-          0%, 25% { opacity: .04; transform: scale(.55); }
-          38%, 68% { opacity: 1; transform: scale(1.15); }
-          100% { opacity: 0; transform: scale(.8); }
-        }
-        @keyframes clarivoFlareIgnite {
-          0%, 24% { opacity: 0; transform: translate(-50%,-50%) scale(.12); }
-          42% { opacity: .9; transform: translate(-50%,-50%) scale(1.2); }
-          70% { opacity: .2; transform: translate(-50%,-50%) scale(2.2); }
-          100% { opacity: 0; transform: translate(-50%,-50%) scale(3); }
-        }
-        .clarivo-login-ignition { animation: clarivoIgnitionFade 2.3s ease forwards; background: #020302; }
-        .clarivo-ignition-vignette { background: radial-gradient(ellipse at center, rgba(15,22,13,.18), #020302 72%); }
-        .clarivo-ignition-pole { background: linear-gradient(180deg, transparent, #8c8a58 35%, #c8b66d 50%, #8c8a58 65%, transparent); opacity: 0; animation: clarivoPoleGlow 1.8s .12s ease forwards; }
-        .clarivo-ignition-board { border: 2px solid rgba(205,184,112,.9); background: linear-gradient(100deg, rgba(80,103,57,.45), rgba(199,179,105,.24), rgba(80,103,57,.45)); box-shadow: 0 0 12px rgba(203,180,103,.45), inset 0 0 16px rgba(209,190,126,.22); opacity: 0; animation: clarivoBoardIgnite 1.9s .2s ease forwards; }
-        .clarivo-ignition-board-two { animation-delay: .48s; }
-        .clarivo-ignition-bulbs span { position: absolute; left: calc(15% + var(--bulb-index) * 4%); top: 31%; width: 5px; height: 5px; border-radius: 999px; background: #fff1b5; box-shadow: 0 0 8px #f5d77e, 0 0 18px #d4a94d; opacity: 0; animation: clarivoBulbIgnite .9s calc(.45s + var(--bulb-index) * .055s) ease-out forwards; }
-        .clarivo-ignition-flare { background: radial-gradient(circle, rgba(255,236,170,.72), rgba(181,158,88,.18) 38%, transparent 72%); filter: blur(12px); opacity: 0; animation: clarivoFlareIgnite 1.65s .48s ease-out forwards; }
-        @media (prefers-reduced-motion: reduce) { .clarivo-login-ignition, .clarivo-ignition-pole, .clarivo-ignition-board, .clarivo-ignition-bulbs span, .clarivo-ignition-flare { animation-duration: .01ms !important; } }
         @keyframes clarivoFloat {
           0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
           50% { transform: translate3d(18px, -22px, 0px) scale(1.08); }
@@ -447,6 +328,10 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
           100% { transform: translateX(260%) skewX(-18deg); }
         }
       `}</style>
+      <div className={`pointer-events-none absolute bottom-5 left-1/2 z-20 -translate-x-1/2 flex flex-col items-center gap-1 text-[9px] font-mono uppercase tracking-[.32em] text-[#d8c98e]/65 transition-opacity duration-700 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+        <span>Scroll to explore Clarivo</span>
+        <span className="text-lg leading-none animate-bounce">⌄</span>
+      </div>
 
       {/* Left Showcase Panel */}
       <div
