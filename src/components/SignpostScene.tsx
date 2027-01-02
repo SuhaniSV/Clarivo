@@ -273,6 +273,10 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, c.width, c.height);
 
+      // Slightly deepen the enamel so the signboards feel richer and less washed out.
+      ctx.fillStyle = 'rgba(12, 16, 12, 0.20)';
+      ctx.fillRect(0, 0, c.width, c.height);
+
       const sheen = ctx.createLinearGradient(0, 0, 0, c.height);
       sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
       sheen.addColorStop(0.45, 'rgba(255,255,255,0.06)');
