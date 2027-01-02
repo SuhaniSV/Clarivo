@@ -112,6 +112,28 @@ function runHeuristicAnalysis(text) {
   return { sentenceCount: sentences.length, objectives, features, vagueHits, contradictions };
 }
 
+function playCardHoverSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(260, now);
+    oscillator.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.035, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.24);
+    window.setTimeout(() => context.close().catch(() => {}), 400);
+  } catch {}
+}
+
 function playWorkspaceFlipSound(delaySeconds = 1.05) {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -871,6 +893,7 @@ export default function App() {
   const [workspaceInitialized, setWorkspaceInitialized] = useState(false);
   const [activeWs, setActiveWs] = useState(null);
   const [hoveredSignpost, setHoveredSignpost] = useState(null);
+  const [navInfoId, setNavInfoId] = useState(null);
   const [workspaceIntro, setWorkspaceIntro] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -1060,8 +1083,8 @@ export default function App() {
         {WORKSPACES.map((item, index) => {
           const selected = activeWs === item.id;
           return (
-            <button key={item.id} type="button" title={item.title} aria-label={item.title} onClick={() => openWorkspace(item.id)}
-              className={`clarivo-constellation-bubble group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-bold transition-all duration-300 ${selected ? 'is-active' : ''}`}
+            <button key={item.id} type="button" title={item.title} aria-label={item.title} onClick={() => setNavInfoId((current) => current === item.id ? null : item.id)}
+              className={`clarivo-constellation-bubble group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] font-bold transition-all duration-300 ${selected || navInfoId === item.id ? 'is-active' : ''}`}
               style={{ '--bubble-accent': item.color, '--bubble-border': item.borderHex, '--bubble-bg': item.bgHex, '--bubble-index': index }}>
               {item.num || String(index + 1).padStart(2, '0')}
               <span className="clarivo-constellation-tooltip">{item.title}</span>
@@ -1069,6 +1092,21 @@ export default function App() {
           );
         })}
       </nav>
+      {navInfoId && (() => {
+        const info = WORKSPACES.find((item) => item.id === navInfoId);
+        if (!info) return null;
+        return (
+          <div className="fixed left-[76px] top-1/2 z-50 w-[min(300px,calc(100vw-100px))] -translate-y-1/2 rounded-2xl border p-4 text-left shadow-2xl backdrop-blur-2xl" style={{ borderColor: `${info.color}88`, background: 'linear-gradient(145deg, rgba(5,18,30,.97), rgba(3,9,18,.97))', boxShadow: `0 0 30px ${info.color}22` }}>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <span className="font-mono text-[10px] tracking-[.2em]" style={{ color: info.color }}>WORKSPACE {info.num}</span>
+              <button type="button" onClick={() => setNavInfoId(null)} className="text-slate-400 hover:text-white" aria-label="Close workspace information">×</button>
+            </div>
+            <h3 className="mb-2 text-sm font-bold text-white">{info.title}</h3>
+            <p className="text-xs leading-relaxed text-slate-300">{info.desc}. {info.summary}.</p>
+            <button type="button" onClick={() => { setNavInfoId(null); openWorkspace(info.id); }} className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-slate-950" style={{ background: info.color }}>Open workspace →</button>
+          </div>
+        );
+      })()}
 
       {/* Profile shortcut — top right */}
       <button type="button" onClick={() => setActiveSettingsSection('profile')}
@@ -1141,6 +1179,7 @@ export default function App() {
             isFlipped={isFlipped}
             onClick={(e) => e.stopPropagation()}
             accentColor={activeWsMeta.color}
+            onMouseEnter={playCardHoverSound}
             className="clarivo-workspace-frame relative w-full max-w-[1080px] h-[88vh] max-h-[920px]"
           >
             {/* Front Face */}
