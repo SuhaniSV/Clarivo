@@ -112,13 +112,13 @@ function runHeuristicAnalysis(text) {
   return { sentenceCount: sentences.length, objectives, features, vagueHits, contradictions };
 }
 
-function playWorkspaceFlipSound() {
+function playWorkspaceFlipSound(delaySeconds = 1.05) {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     const context = new AudioContextClass();
-    const start = context.currentTime;
-    const duration = 1.05;
+    const start = context.currentTime + delaySeconds;
+    const duration = 0.88;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, start);
     master.gain.linearRampToValueAtTime(0.095, start + 0.12);
@@ -165,7 +165,8 @@ function playWorkspaceFlipSound() {
     tone.start(start);
     tone.stop(start + duration);
 
-    window.setTimeout(() => context.close().catch(() => {}), 1400);
+    context.resume().catch(() => {});
+    window.setTimeout(() => context.close().catch(() => {}), Math.ceil((delaySeconds + duration + 0.35) * 1000));
   } catch {
     // Audio is an enhancement; never interrupt workspace navigation.
   }
@@ -992,11 +993,13 @@ export default function App() {
     setProfileOpen(false);
     if (workspaceScrollRef.current) workspaceScrollRef.current.scrollTop = 0;
     if (activeWs === id && isFlipped) return;
+    // Create/resume audio synchronously inside the signpost click gesture;
+    // schedule the whoosh to begin exactly when the card starts rotating.
+    playWorkspaceFlipSound(1.05);
     setWorkspaceIntro(true);
     setActiveWs(id);
     setIsFlipped(false);
     introTimerRef.current = setTimeout(() => {
-      playWorkspaceFlipSound();
       setWorkspaceIntro(false);
       setIsFlipped(true);
     }, 1050);
