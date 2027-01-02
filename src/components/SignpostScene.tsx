@@ -415,7 +415,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       const sideMat = new THREE.MeshPhysicalMaterial({
         color: boardPalette.badge,
         emissive: boardPalette.edge,
-        emissiveIntensity: 0.12,
+        emissiveIntensity: 0.24,
         metalness: 0.72,
         roughness: 0.22,
         clearcoat: 0.42,
@@ -433,7 +433,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       // Fine glowing outline, independent from the printed face.
       const neonFrame = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(4.52, 1.18, 0.16)),
-        new THREE.LineBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.5 })
+        new THREE.LineBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.82 })
       );
       neonFrame.position.set(0, 0, -0.075);
       visualGroup.add(neonFrame);
@@ -489,7 +489,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       });
 
       // Local coloured key light makes every enamel sign visibly glow in the 3D scene.
-      const boardLight = new THREE.PointLight(boardPalette.glow, 0.95, 5.2, 1.8);
+      const boardLight = new THREE.PointLight(boardPalette.glow, 1.65, 7.2, 1.8);
       boardLight.position.set(0, 0.05, 0.9);
       visualGroup.add(boardLight);
 
@@ -1013,11 +1013,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
         if (face) {
           face.color.lerp(dimmed ? focusDim : focusWhite, 0.16);
           face.emissive.set((isIgniting || isLit) ? (pulse?.palette?.glow || '#ffffff') : '#ffffff');
-          face.emissiveIntensity = dimmed ? 0.002 : isIgniting ? 0.28 + localIgnition * 0.82 : isLit ? 0.34 + Math.sin(t * 2.8 + idx) * 0.035 : isHovered ? 0.2 : isActive ? 0.12 : 0.025;
+          face.emissiveIntensity = dimmed ? 0.002 : isIgniting ? 0.28 + localIgnition * 0.82 : isLit ? 0.34 + Math.sin(t * 2.8 + idx) * 0.035 : isHovered ? 0.2 : isActive ? 0.2 : 0.075;
         }
         if (pulse?.sideMaterial) {
           pulse.sideMaterial.color.lerp(dimmed ? sideFocusDim : pulse.sideColor, 0.14);
-          pulse.sideMaterial.emissiveIntensity = dimmed ? 0.025 : isIgniting ? 0.75 + localIgnition * 0.9 : isLit ? 0.62 : isHovered ? 0.3 : isActive ? 0.42 : 0.12;
+          pulse.sideMaterial.emissiveIntensity = dimmed ? 0.025 : isIgniting ? 0.75 + localIgnition * 0.9 : isLit ? 0.62 : isHovered ? 0.3 : isActive ? 0.55 : 0.22;
         }
 
         if (pulse?.boardLight) {
@@ -1026,8 +1026,8 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
             : isLit ? 3.8 + Math.sin(t * 2.4 + idx) * 0.22
             : isHovered
               ? 4.2 + Math.sin(t * 10 + idx) * 0.32
-              : isActive ? 2.2 : 0.72 + scrollPop * 1.5;
-          pulse.boardLight.distance = isIgniting ? 11.5 : isLit ? 9.2 : isHovered ? 7.8 : 6.2;
+              : isActive ? 3.0 : 1.65 + scrollPop * 1.5;
+          pulse.boardLight.distance = isIgniting ? 11.5 : isLit ? 9.2 : isHovered ? 7.8 : 8.0;
           pulse.boardLight.position.x += (((isHovered ? pointerX * 1.45 : 0)) - pulse.boardLight.position.x) * 0.2;
           pulse.boardLight.position.y += (((isHovered ? pointerY * 0.34 : 0.05)) - pulse.boardLight.position.y) * 0.2;
         }
@@ -1037,7 +1037,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
             ? 0.72 + localIgnition * 0.55 + Math.sin(t * 30 + idx) * 0.12 * localIgnition
             : isLit ? 0.92 + Math.sin(t * 3.2 + idx) * 0.045
             : isHovered ? 1 + Math.sin(t * 9 + idx) * 0.05
-            : isActive ? 0.92 : 0.38;
+            : isActive ? 1 : 0.72;
         }
 
         // Gentle asynchronous twinkle keeps the festive bulbs lively without flashing harshly.
