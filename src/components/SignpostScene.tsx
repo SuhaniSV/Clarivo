@@ -278,9 +278,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       ctx.fillRect(0, 0, c.width, c.height);
 
       const sheen = ctx.createLinearGradient(0, 0, 0, c.height);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
-      sheen.addColorStop(0.45, 'rgba(255,255,255,0.06)');
-      sheen.addColorStop(1, 'rgba(12,28,35,0.08)');
+      sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
+      sheen.addColorStop(0.45, 'rgba(255,255,255,0.025)');
+      sheen.addColorStop(1, 'rgba(12,28,35,0.04)');
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, c.width, c.height);
 
@@ -410,11 +410,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       const boardPalette = BOARD_PALETTES[ws.id] || BOARD_PALETTES.ai;
       const faceMat = new THREE.MeshPhysicalMaterial({
         map: tex,
-        roughness: 0.24,
-        metalness: 0.14,
-        clearcoat: 0.34,
-        clearcoatRoughness: 0.2,
-        envMapIntensity: 0.72,
+        roughness: 0.12,
+        metalness: 0.08,
+        clearcoat: 0.82,
+        clearcoatRoughness: 0.07,
+        envMapIntensity: 0.48,
       });
       const sideMat = new THREE.MeshPhysicalMaterial({
         color: boardPalette.badge,
