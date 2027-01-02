@@ -291,11 +291,13 @@ button { cursor:pointer; }
   justify-content: center;
   gap: .015em;
   color: rgba(235, 245, 255, .15);
-  font-size: clamp(6.5rem, 19.5vw, 23rem);
+  font-size: clamp(7rem, 21vw, 25rem);
   font-weight: 800;
   line-height: .74;
-  letter-spacing: -.095em;
+  letter-spacing: -.035em;
   text-align: center;
+  transform: scaleX(1.16);
+  transform-origin: center center;
   white-space: nowrap;
   -webkit-text-stroke: 1px rgba(194, 220, 232, .12);
   text-shadow: 0 0 85px rgba(34, 211, 238, .10);
