@@ -346,7 +346,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
       {/* Left Showcase Panel */}
       <div
-        className={`relative z-10 overflow-hidden w-full max-w-[470px] border-0 bg-transparent p-2 sm:p-3 space-y-5 transition-all duration-700 ${
+        className={`relative z-10 overflow-hidden w-full max-w-[420px] border-0 bg-transparent p-2 sm:p-3 lg:scale-90 origin-center space-y-5 transition-all duration-700 ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
@@ -381,7 +381,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
       {/* Right Auth Card */}
       <div
-        className={`relative z-10 overflow-hidden w-full max-w-[440px] rounded-[28px] border border-violet-400/60 bg-[#050817]/95 backdrop-blur-xl p-5 sm:p-6 shadow-[0_0_18px_rgba(125,65,255,.42),0_0_42px_rgba(37,99,235,.18),inset_0_0_20px_rgba(40,70,150,.08)] transition-all duration-700 delay-100 ${
+        className={`relative z-10 overflow-hidden w-full max-w-[400px] rounded-[26px] border border-violet-400/60 bg-[#050817]/95 backdrop-blur-xl p-4 sm:p-5 lg:scale-90 origin-center shadow-[0_0_18px_rgba(125,65,255,.42),0_0_42px_rgba(37,99,235,.18),inset_0_0_20px_rgba(40,70,150,.08)] transition-all duration-700 delay-100 ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
         }`}
       >
