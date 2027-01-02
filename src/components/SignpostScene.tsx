@@ -116,9 +116,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
 
     // Clean machined central pole: satin gunmetal with restrained champagne trim.
     const poleMat = new THREE.MeshStandardMaterial({
-      color: '#182a35',
-      metalness: 0.88,
-      roughness: 0.28,
+      color: '#0b1114',
+      metalness: 0.92,
+      roughness: 0.24,
     });
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.285, 15, 64), poleMat);
     pole.position.y = 0.2;
@@ -274,7 +274,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       ctx.fillRect(0, 0, c.width, c.height);
 
       // Slightly deepen the enamel so the signboards feel richer and less washed out.
-      ctx.fillStyle = 'rgba(12, 16, 12, 0.20)';
+      ctx.fillStyle = 'rgba(5, 9, 8, 0.38)';
       ctx.fillRect(0, 0, c.width, c.height);
 
       // Keep the sign face optically clear: no milky white wash over the printed enamel.
@@ -286,6 +286,21 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       ctx.strokeStyle = 'rgba(255,255,255,0.72)';
       ctx.lineWidth = 2;
       ctx.strokeRect(29, 29, c.width - 58, c.height - 58);
+
+      // Subtle corner hardware and a dark inset rail give each board a finished sign-shop look.
+      ctx.strokeStyle = 'rgba(10, 15, 12, 0.62)';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(38, 38, c.width - 76, c.height - 76);
+      [[38, 38], [c.width - 38, 38], [38, c.height - 38], [c.width - 38, c.height - 38]].forEach(([x, y]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16, 22, 17, 0.92)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = palette.glow;
+        ctx.fill();
+      });
 
       // Dark enamel number plate.
       ctx.fillStyle = palette.badge;
