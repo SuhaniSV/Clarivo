@@ -487,7 +487,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
         <button
           type="button"
-          onClick={() => setError('Demo sign-in is disabled. Please create an account or sign in.')}
+          onClick={() => onAuthSuccess({ fullName: 'Clarivo Demo User', email: 'demo@clarivo.app', remember: false })}
           className="mt-3 w-full py-2 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-violet-300/25 text-[11px] font-mono text-slate-300 transition"
         >
           Instant Demo Sign-In
