@@ -346,7 +346,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
       {/* Left Showcase Panel */}
       <div
-        className={`relative z-10 overflow-hidden w-full max-w-[420px] border-0 bg-transparent p-2 sm:p-3 lg:scale-90 origin-center space-y-5 transition-all duration-700 ${
+        className={`relative z-10 overflow-hidden w-full max-w-[540px] border-0 bg-transparent p-2 sm:p-3 lg:scale-100 origin-center space-y-6 transition-all duration-700 ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
@@ -356,7 +356,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
         />
         <div className="space-y-1.5 relative">
           <div
-            className="clarivo-display text-4xl sm:text-5xl leading-none"
+            className="clarivo-display text-5xl sm:text-6xl lg:text-7xl leading-none"
             style={{ color: '#bd79ff', textShadow: '0 0 18px rgba(168,85,247,.5)' }}
           >
             PIXEL PAIR
@@ -365,16 +365,16 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
             PRESENTS
           </div>
           <div
-            className="clarivo-display text-4xl sm:text-5xl tracking-wide leading-none text-white italic drop-shadow-[0_0_18px_rgba(147,75,255,.22)]"
+            className="clarivo-display text-5xl sm:text-6xl lg:text-7xl tracking-wide leading-none text-white italic drop-shadow-[0_0_18px_rgba(147,75,255,.22)]"
           >
             CLARIVO
           </div>
         </div>
-        <h1 className="clarivo-display text-2xl sm:text-3xl leading-tight relative">
+        <h1 className="clarivo-display text-3xl sm:text-4xl leading-tight relative">
           Turn Unclear Ideas
           <span className="clarivo-italic-accent mt-1 block" style={{ color: '#c17aff', textShadow: '0 0 16px rgba(168,85,247,.35)' }}>Into Clear Project Briefs.</span>
         </h1>
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed relative">
+        <p className="text-sm sm:text-base text-slate-300 leading-relaxed relative max-w-[34rem]">
           Explore all 8 interactive workspaces on a 3D signpost, detect contradictions, and export client-ready briefs.
         </p>
       </div>
