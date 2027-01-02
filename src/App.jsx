@@ -1173,8 +1173,11 @@ export default function App() {
 
             {/* Back Face */}
             <div
-              className="clarivo-workspace-backface absolute inset-0 rounded-3xl border border-white/15 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100"
+              className="clarivo-workspace-backface absolute inset-0 rounded-3xl backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100"
               style={{
+                border: `1px solid ${activeWsMeta.color}88`,
+                background: `radial-gradient(ellipse at 0% 0%, ${activeWsMeta.color}18, transparent 48%), radial-gradient(ellipse at 100% 100%, ${activeWsMeta.color}0c, transparent 42%), linear-gradient(145deg, #071521 0%, #06111c 58%, #040b13 100%)`,
+                boxShadow: `0 0 0 1px ${activeWsMeta.color}22, 0 28px 90px rgba(0,0,0,.62), 0 0 55px ${activeWsMeta.color}20`,
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
                 transformStyle: 'preserve-3d',
@@ -1183,7 +1186,7 @@ export default function App() {
                 transform: 'rotateY(0deg) translateZ(1px)',
               }}
             >
-              <div className="clarivo-workspace-topbar relative z-10 px-4 sm:px-7 py-4 border-b border-cyan-100/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="clarivo-workspace-topbar relative z-10 px-4 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0" style={{ borderBottom: `1px solid ${activeWsMeta.color}38`, background: `linear-gradient(90deg, ${activeWsMeta.color}0d, transparent 70%)` }}>
                 <div className="flex items-center gap-3.5">
                   <button onClick={closeWorkspace} className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/12 border border-white/15 text-xs font-mono text-slate-100 flex items-center gap-1.5">
                     <Icon name="arrowLeft" className="w-3.5 h-3.5" />
