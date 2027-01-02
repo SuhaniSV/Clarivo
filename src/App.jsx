@@ -281,6 +281,11 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
   const [error, setError] = useState('');
   const [mounted, setMounted] = useState(false);
 
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
