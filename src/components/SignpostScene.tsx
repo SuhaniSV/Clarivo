@@ -310,7 +310,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = palette.edge;
       ctx.font = '800 17px "JetBrains Mono", monospace';
-      ctx.fillText('CLARIVO  /  PROJECT WORKSPACE', 280, 66);
+      // Keep a single clean header line; remove the overlapping dark-looking duplicate label.
 
       ctx.fillStyle = palette.edge;
       ctx.font = '900 18px "JetBrains Mono", monospace';
@@ -564,9 +564,9 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       // Warm fairy lights use equal physical spacing around the full sign perimeter.
       // Keep the existing brightness while making each bulb smaller and more refined.
       const fairyBulbs = [];
-      const bulbCount = 128;
-      const bulbGeometry = new THREE.SphereGeometry(0.012, 14, 12);
-      const glowGeometry = new THREE.SphereGeometry(0.028, 12, 10);
+      const bulbCount = 144;
+      const bulbGeometry = new THREE.SphereGeometry(0.015, 14, 12);
+      const glowGeometry = new THREE.SphereGeometry(0.034, 12, 10);
       const perimeterWidth = bw * 2;
       const perimeterHeight = bh * 2;
       const perimeterLength = 2 * (perimeterWidth + perimeterHeight);
