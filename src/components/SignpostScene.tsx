@@ -489,9 +489,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       });
 
       // Local coloured key light makes every enamel sign visibly glow in the 3D scene.
-      const boardLight = new THREE.PointLight(boardPalette.glow, 1.65, 7.2, 1.8);
+      const boardLight = new THREE.PointLight(boardPalette.glow, 2.8, 8.5, 1.8);
       boardLight.position.set(0, 0.05, 0.9);
-      visualGroup.add(boardLight);
+      const boardBackLight = new THREE.PointLight(boardPalette.glow, 2.8, 8.5, 1.8);
+      boardBackLight.position.set(0, 0.05, -0.9);
+      visualGroup.add(boardLight, boardBackLight);
 
       // Two tiny luminous markers make the top edge read like an illuminated sign.
       const markerMaterial = new THREE.MeshBasicMaterial({ color: boardPalette.glow });
@@ -554,27 +556,29 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
         toneMapped: false,
       });
       [-bw, bw].forEach((sideX) => {
-        const sideStrip = new THREE.Mesh(
-          new THREE.BoxGeometry(0.055, bh * 1.92, 0.045),
-          sideLightMaterial.clone()
-        );
-        sideStrip.position.set(sideX, 0, 0.205);
-        sideStrip.renderOrder = 6;
-        visualGroup.add(sideStrip);
-        const sideHalo = new THREE.Mesh(
-          new THREE.BoxGeometry(0.13, bh * 1.96, 0.025),
-          new THREE.MeshBasicMaterial({
-            color: boardPalette.glow,
-            transparent: true,
-            opacity: 0.2,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-            toneMapped: false,
-          })
-        );
-        sideHalo.position.set(sideX, 0, 0.18);
-        sideHalo.renderOrder = 5;
-        visualGroup.add(sideHalo);
+        [1, -1].forEach((faceSide) => {
+          const sideStrip = new THREE.Mesh(
+            new THREE.BoxGeometry(0.055, bh * 1.92, 0.045),
+            sideLightMaterial.clone()
+          );
+          sideStrip.position.set(sideX, 0, faceSide * 0.205);
+          sideStrip.renderOrder = 6;
+          visualGroup.add(sideStrip);
+          const sideHalo = new THREE.Mesh(
+            new THREE.BoxGeometry(0.13, bh * 1.96, 0.025),
+            new THREE.MeshBasicMaterial({
+              color: boardPalette.glow,
+              transparent: true,
+              opacity: 0.34,
+              blending: THREE.AdditiveBlending,
+              depthWrite: false,
+              toneMapped: false,
+            })
+          );
+          sideHalo.position.set(sideX, 0, faceSide * 0.18);
+          sideHalo.renderOrder = 5;
+          visualGroup.add(sideHalo);
+        });
       });
 
       // Warm fairy lights use equal physical spacing around the full sign perimeter.
@@ -654,7 +658,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       sparkMesh.position.copy(basePts[0]);
       visualGroup.add(sparkMesh);
 
-      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, fairyBulbs, boardLight, haloGroup, haloOuter, haloInner, orbitDots, rippleRings, sideMaterial: sideMat, sideColor: new THREE.Color(boardPalette.badge), palette: boardPalette, offset: 0, pointerX: 0, pointerY: 0 };
+      mesh.userData.pulse = { visualGroup, line: pulseLine, basePts, neonFrame, shine, spark: sparkMesh, fairyBulbs, boardLight, boardBackLight, haloGroup, haloOuter, haloInner, orbitDots, rippleRings, sideMaterial: sideMat, sideColor: new THREE.Color(boardPalette.badge), palette: boardPalette, offset: 0, pointerX: 0, pointerY: 0 };
     });
 
     sceneRefs.current.refreshModuleTextures = (statuses) => {
@@ -1027,9 +1031,15 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
             : isHovered
               ? 4.2 + Math.sin(t * 10 + idx) * 0.32
               : isActive ? 3.0 : 1.65 + scrollPop * 1.5;
-          pulse.boardLight.distance = isIgniting ? 11.5 : isLit ? 9.2 : isHovered ? 7.8 : 8.0;
+          pulse.boardLight.distance = isIgniting ? 12.5 : isLit ? 10.2 : isHovered ? 8.8 : 9.2;
           pulse.boardLight.position.x += (((isHovered ? pointerX * 1.45 : 0)) - pulse.boardLight.position.x) * 0.2;
           pulse.boardLight.position.y += (((isHovered ? pointerY * 0.34 : 0.05)) - pulse.boardLight.position.y) * 0.2;
+          if (pulse.boardBackLight) {
+            pulse.boardBackLight.intensity = pulse.boardLight.intensity * 0.92;
+            pulse.boardBackLight.distance = pulse.boardLight.distance;
+            pulse.boardBackLight.position.x = pulse.boardLight.position.x;
+            pulse.boardBackLight.position.y = pulse.boardLight.position.y;
+          }
         }
 
         if (pulse?.neonFrame?.material) {
