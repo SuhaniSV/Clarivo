@@ -313,12 +313,8 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
     }
   };
 
-  const handleOAuthLogin = (provider) => {
-    if (provider === 'Google') {
-      window.location.href = `${API_BASE}/api/auth/google`;
-      return;
-    }
-    setError('Fiverr sign-in is not available yet because approved Fiverr API access is required.');
+  const handleGoogleLogin = () => {
+    window.location.href = `${API_BASE}/api/auth/google`;
   };
 
   return (
@@ -479,20 +475,13 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
           <div className="flex-1 h-px bg-white/10" />
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 text-xs">
+        <div className="grid grid-cols-1 gap-2.5 text-xs">
           <button
             type="button"
-            onClick={() => handleOAuthLogin('Google')}
+            onClick={handleGoogleLogin}
             className="py-2.5 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-cyan-300/30 text-white font-medium transition"
           >
             Google
-          </button>
-          <button
-            type="button"
-            onClick={() => handleOAuthLogin('Fiverr')}
-            className="py-2.5 rounded-xl bg-[#050b19] hover:bg-emerald-500/10 border border-emerald-300/30 text-emerald-200 font-semibold transition"
-          >
-            Fiverr
           </button>
         </div>
 
