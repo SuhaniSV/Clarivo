@@ -112,6 +112,53 @@ function runHeuristicAnalysis(text) {
   return { sentenceCount: sentences.length, objectives, features, vagueHits, contradictions };
 }
 
+function playWorkspaceFlipSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const start = context.currentTime;
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.0001, start);
+    master.gain.exponentialRampToValueAtTime(0.13, start + 0.035);
+    master.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
+    master.connect(context.destination);
+
+    // Soft airy sweep as the card rotates into view.
+    const noiseBuffer = context.createBuffer(1, Math.floor(context.sampleRate * 0.42), context.sampleRate);
+    const noise = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < noise.length; i++) noise[i] = (Math.random() * 2 - 1) * (1 - i / noise.length);
+    const sweep = context.createBufferSource();
+    sweep.buffer = noiseBuffer;
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(520, start);
+    filter.frequency.exponentialRampToValueAtTime(1450, start + 0.3);
+    filter.Q.value = 0.7;
+    sweep.connect(filter);
+    filter.connect(master);
+    sweep.start(start);
+    sweep.stop(start + 0.42);
+
+    // A tiny, warm glassy tick at the end of the flip.
+    const tone = context.createOscillator();
+    const toneGain = context.createGain();
+    tone.type = 'sine';
+    tone.frequency.setValueAtTime(620, start + 0.22);
+    tone.frequency.exponentialRampToValueAtTime(920, start + 0.36);
+    toneGain.gain.setValueAtTime(0.0001, start + 0.22);
+    toneGain.gain.exponentialRampToValueAtTime(0.055, start + 0.25);
+    toneGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.43);
+    tone.connect(toneGain);
+    toneGain.connect(context.destination);
+    tone.start(start + 0.22);
+    tone.stop(start + 0.45);
+    window.setTimeout(() => context.close().catch(() => {}), 700);
+  } catch {
+    // Audio is an enhancement; never interrupt workspace navigation.
+  }
+}
+
 function Icon({ name, className = 'w-4 h-4' }) {
   const paths = {
     arrowLeft: <path d="M19 12H5M12 19l-7-7 7-7" />,
@@ -933,6 +980,7 @@ export default function App() {
     setProfileOpen(false);
     if (workspaceScrollRef.current) workspaceScrollRef.current.scrollTop = 0;
     if (activeWs === id && isFlipped) return;
+    playWorkspaceFlipSound();
     setWorkspaceIntro(true);
     setActiveWs(id);
     setIsFlipped(false);
