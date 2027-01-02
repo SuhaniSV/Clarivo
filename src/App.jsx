@@ -112,88 +112,6 @@ function runHeuristicAnalysis(text) {
   return { sentenceCount: sentences.length, objectives, features, vagueHits, contradictions };
 }
 
-function playCardHoverSound() {
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    const context = new AudioContextClass();
-    const now = context.currentTime;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(260, now);
-    oscillator.frequency.exponentialRampToValueAtTime(520, now + 0.16);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.035, now + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start(now);
-    oscillator.stop(now + 0.24);
-    window.setTimeout(() => context.close().catch(() => {}), 400);
-  } catch {}
-}
-
-function playWorkspaceFlipSound(delaySeconds = 1.05) {
-  try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    const context = new AudioContextClass();
-    const start = context.currentTime + delaySeconds;
-    const duration = 0.88;
-    const master = context.createGain();
-    master.gain.setValueAtTime(0.0001, start);
-    master.gain.linearRampToValueAtTime(0.095, start + 0.12);
-    master.gain.setValueAtTime(0.095, start + 0.72);
-    master.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    master.connect(context.destination);
-
-    // Continuous airy mechanical sweep for the full card rotation.
-    const noiseBuffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
-    const noise = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < noise.length; i++) noise[i] = (Math.random() * 2 - 1) * 0.72;
-    const sweep = context.createBufferSource();
-    sweep.buffer = noiseBuffer;
-    const filter = context.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = 0.65;
-    filter.frequency.setValueAtTime(380, start);
-    filter.frequency.linearRampToValueAtTime(1250, start + 0.48);
-    filter.frequency.linearRampToValueAtTime(720, start + duration);
-    const noiseGain = context.createGain();
-    noiseGain.gain.setValueAtTime(0.0001, start);
-    noiseGain.gain.linearRampToValueAtTime(0.82, start + 0.12);
-    noiseGain.gain.setValueAtTime(0.82, start + 0.72);
-    noiseGain.gain.linearRampToValueAtTime(0.0001, start + duration);
-    sweep.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(master);
-    sweep.start(start);
-    sweep.stop(start + duration);
-
-    // Low, smooth tonal layer underneath the whoosh.
-    const tone = context.createOscillator();
-    const toneGain = context.createGain();
-    tone.type = 'sine';
-    tone.frequency.setValueAtTime(105, start);
-    tone.frequency.linearRampToValueAtTime(185, start + 0.5);
-    tone.frequency.linearRampToValueAtTime(125, start + duration);
-    toneGain.gain.setValueAtTime(0.0001, start);
-    toneGain.gain.linearRampToValueAtTime(0.12, start + 0.14);
-    toneGain.gain.setValueAtTime(0.12, start + 0.72);
-    toneGain.gain.linearRampToValueAtTime(0.0001, start + duration);
-    tone.connect(toneGain);
-    toneGain.connect(master);
-    tone.start(start);
-    tone.stop(start + duration);
-
-    context.resume().catch(() => {});
-    window.setTimeout(() => context.close().catch(() => {}), Math.ceil((delaySeconds + duration + 0.35) * 1000));
-  } catch {
-    // Audio is an enhancement; never interrupt workspace navigation.
-  }
-}
-
 function Icon({ name, className = 'w-4 h-4' }) {
   const paths = {
     arrowLeft: <path d="M19 12H5M12 19l-7-7 7-7" />,
@@ -907,9 +825,6 @@ export default function App() {
     setProfileOpen(false);
     if (workspaceScrollRef.current) workspaceScrollRef.current.scrollTop = 0;
     if (activeWs === id && isFlipped) return;
-    // Create/resume audio synchronously inside the signpost click gesture;
-    // schedule the whoosh to begin exactly when the card starts rotating.
-    playWorkspaceFlipSound(1.05);
     setWorkspaceIntro(true);
     setActiveWs(id);
     setIsFlipped(false);
@@ -1070,7 +985,6 @@ export default function App() {
             isFlipped={isFlipped}
             onClick={(e) => e.stopPropagation()}
             accentColor={activeWsMeta.color}
-            onMouseEnter={playCardHoverSound}
             className="clarivo-workspace-frame relative w-full max-w-[1080px] h-[88vh] max-h-[920px]"
           >
             {/* Front Face */}
