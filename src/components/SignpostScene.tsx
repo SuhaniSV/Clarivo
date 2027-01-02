@@ -120,7 +120,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       metalness: 0.88,
       roughness: 0.28,
     });
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.225, 15, 64), poleMat);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.285, 15, 64), poleMat);
     pole.position.y = 0.2;
     rootGroup.add(pole);
 
@@ -138,14 +138,14 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
     // Only a few precise collars keep the pole visually structured, not busy.
     [-6.95, -3.55, 0.2, 3.95, 7.35].forEach((y, index) => {
       const collar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.232, 0.232, index === 2 ? 0.055 : 0.07, 64),
+        new THREE.CylinderGeometry(0.292, 0.292, index === 2 ? 0.075 : 0.09, 64),
         collarMat
       );
       collar.position.y = y;
       rootGroup.add(collar);
 
       const edge = new THREE.Mesh(
-        new THREE.TorusGeometry(0.235, 0.009, 10, 64),
+        new THREE.TorusGeometry(0.296, 0.012, 12, 64),
         collarEdgeMat
       );
       edge.rotation.x = Math.PI / 2;
@@ -392,7 +392,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
     CLARIVO_MODULES.forEach((ws, idx) => {
       const yPos = 3.2 - idx * 0.96;
       const angle = idx * 0.78 - 0.35;
-      const offset = idx % 2 === 0 ? 1.88 : -1.88;
+      const offset = idx % 2 === 0 ? 2.12 : -2.12;
 
       const boardGroup = new THREE.Group();
       boardGroup.position.set(0, yPos, 0);
@@ -423,7 +423,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       });
 
       const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(4.25, 0.92, 0.13),
+        new THREE.BoxGeometry(4.35, 1.02, 0.2),
         [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]
       );
       mesh.position.x = 0;
@@ -432,7 +432,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
 
       // Fine glowing outline, independent from the printed face.
       const neonFrame = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(4.48, 1.12, 0.1)),
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(4.52, 1.18, 0.16)),
         new THREE.LineBasicMaterial({ color: boardPalette.glow, transparent: true, opacity: 0.5 })
       );
       neonFrame.position.set(0, 0, -0.075);
@@ -502,9 +502,34 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
         visualGroup.add(marker);
       });
 
-      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.15), poleMat);
-      bracket.position.x = offset > 0 ? 0.16 : -0.16;
-      boardGroup.add(bracket);
+      // Reinforced radial support arm joins the board to a proper pole clamp.
+      const arm = new THREE.Mesh(
+        new THREE.BoxGeometry(1.92, 0.2, 0.24),
+        new THREE.MeshStandardMaterial({ color: '#526574', metalness: 0.9, roughness: 0.24 })
+      );
+      arm.position.set((offset > 0 ? 1 : -1) * 1.12, -0.02, -0.015);
+      boardGroup.add(arm);
+
+      const mountClamp = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.335, 0.335, 0.24, 48),
+        new THREE.MeshStandardMaterial({ color: '#9aa9b4', metalness: 0.94, roughness: 0.2 })
+      );
+      boardGroup.add(mountClamp);
+      const clampRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.338, 0.018, 10, 48),
+        collarEdgeMat
+      );
+      clampRim.rotation.x = Math.PI / 2;
+      clampRim.position.y = 0.105;
+      boardGroup.add(clampRim);
+
+      const boltMat = new THREE.MeshStandardMaterial({ color: '#dce5ec', metalness: 0.96, roughness: 0.18 });
+      [-0.075, 0.075].forEach((y) => {
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.025, 16), boltMat);
+        bolt.rotation.z = Math.PI / 2;
+        bolt.position.set((offset > 0 ? 1 : -1) * 1.92, y, 0.13);
+        boardGroup.add(bolt);
+      });
 
       rootGroup.add(boardGroup);
       boards.push(mesh);
