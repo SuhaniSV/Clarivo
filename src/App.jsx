@@ -973,10 +973,19 @@ export default function App() {
 
   return (
     <div
-      className="relative isolate w-screen h-screen overflow-hidden select-none sm:select-auto transition-colors duration-300"
+      className="clarivo-app-entrance relative isolate w-screen h-screen overflow-hidden select-none sm:select-auto transition-colors duration-300"
       style={{ fontFamily: "'Inter', sans-serif", backgroundColor: 'transparent' }}
       onClick={() => { setDdOpen(false); setProfileOpen(false); }}
     >
+      <style>{`
+        @keyframes clarivoAppEntrance {
+          0% { opacity: 0; transform: translate3d(0, 34px, 0) scale(.975); filter: blur(9px); }
+          55% { opacity: 1; filter: blur(1px); }
+          100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+        }
+        .clarivo-app-entrance { animation: clarivoAppEntrance 1.65s cubic-bezier(.16,1,.3,1) both; }
+        @media (prefers-reduced-motion: reduce) { .clarivo-app-entrance { animation: none; } }
+      `}</style>
       <AnimatedBackground paletteId={motionPalette} />
 
       {/* Enter the workspaces directly after authentication; no extra centered brand splash. */}
