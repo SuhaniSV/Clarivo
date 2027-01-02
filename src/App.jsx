@@ -283,6 +283,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
   const [mounted] = useState(true);
   const [introVisible, setIntroVisible] = useState(true);
   const [introProgress, setIntroProgress] = useState(0);
+  const [introZoomOrigin, setIntroZoomOrigin] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
     if (!introVisible) return undefined;
@@ -360,13 +361,25 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
         <div className="fixed inset-0 z-[120] overflow-hidden bg-[#030403] text-[#eee9d7]" aria-label="Scroll to enter Clarivo">
           <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 48%, rgba(92,105,61,.20), transparent 58%), radial-gradient(ellipse at 50% 100%, rgba(24,39,28,.28), transparent 60%)' }} />
           <div className="absolute inset-0 opacity-35" style={{ backgroundImage: 'radial-gradient(rgba(232,222,180,.55) .7px, transparent .9px)', backgroundSize: '47px 47px' }} />
-          <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+          <div
+            className="absolute inset-0 flex items-center justify-center overflow-hidden will-change-transform"
+            onMouseMove={(event) => {
+              const bounds = event.currentTarget.getBoundingClientRect();
+              setIntroZoomOrigin({
+                x: Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100)),
+                y: Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100)),
+              });
+            }}
+            style={{
+              transform: `scale(${1 + introProgress * 3.1})`,
+              transformOrigin: `${introZoomOrigin.x}% ${introZoomOrigin.y}%`,
+              opacity: Math.max(0, 1 - introProgress * 1.12),
+              transition: 'transform 80ms linear, opacity 180ms ease-out',
+            }}
+          >
             <div
               className="w-full px-[4vw] text-left font-black uppercase leading-[.78] tracking-[-.075em] will-change-transform"
               style={{
-                transform: `scale(${1 + introProgress * 3.1})`,
-                opacity: Math.max(0, 1 - introProgress * 1.12),
-                transition: 'transform 80ms linear, opacity 180ms ease-out',
                 fontFamily: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
               }}
             >
