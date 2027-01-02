@@ -954,8 +954,8 @@ export default function App() {
         fullName: fullName || p.profile.fullName,
       },
     }));
-    setWorkspaceInitialized(false);
-    setShowPostLoginLoader(true);
+    setWorkspaceInitialized(true);
+    setShowPostLoginLoader(false);
     setIsAuthenticated(true);
     try { localStorage.removeItem(AUTH_KEY); } catch {}
   };
@@ -979,18 +979,7 @@ export default function App() {
     >
       <AnimatedBackground paletteId={motionPalette} />
 
-      {/* Post-Login Cinematic Brand Reveal & Loading Screen (shown once after login) */}
-      {showPostLoginLoader && (
-        <PostLoginCinematicLoader
-          theme={activeTheme}
-          userName={settings.profile.fullName}
-          isInitialized={workspaceInitialized}
-          onComplete={() => {
-            setShowPostLoginLoader(false);
-            showToast('Signed in successfully');
-          }}
-        />
-      )}
+      {/* Enter the workspaces directly after authentication; no extra centered brand splash. */}
 
       {/* Floating constellation navigation — no sidebar panel */}
       <nav className="clarivo-constellation-nav fixed left-5 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-3" aria-label="Workspace navigation">
