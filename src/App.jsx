@@ -994,7 +994,7 @@ export default function App() {
       {/* CLARIVO brand mark */}
       {!activeWs && (
         <div className="fixed left-4 top-3 z-50 pointer-events-none select-none sm:left-6 sm:top-4">
-          <svg viewBox="0 0 520 150" role="img" aria-label="CLARIVO — Clarity Before Creation" className="h-auto w-[205px] drop-shadow-[0_8px_24px_rgba(30,120,220,.2)] sm:w-[285px] lg:w-[330px]">
+          <svg viewBox="0 0 520 150" role="img" aria-label="CLARIVO — Clarity Before Creation" className="h-auto w-[155px] drop-shadow-[0_5px_18px_rgba(190,205,220,.16)] sm:w-[215px] lg:w-[245px]">
             <defs>
               <linearGradient id="clarivo-logo-star" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stopColor="#19d5e8"/><stop offset=".28" stopColor="#4169e8"/><stop offset=".53" stopColor="#b44cce"/><stop offset=".76" stopColor="#ff7652"/><stop offset="1" stopColor="#ffd05a"/>
@@ -1011,7 +1011,7 @@ export default function App() {
               <path d="M68 8 L68 43 L91 53 M137 69 L105 69 L94 87 M69 132 L69 99 L44 88 M4 70 L34 70 L45 53" opacity=".9"/>
             </g>
             <text x="158" y="82" fill="url(#clarivo-logo-type)" fontFamily="Arial,sans-serif" fontSize="61" fontWeight="700" letterSpacing="2">CLARIVO</text>
-            <text x="160" y="119" fill="#eab45d" fontFamily="Arial,sans-serif" fontSize="17" fontWeight="700" letterSpacing="3.2">CLARITY BEFORE CREATION</text>
+            <text x="160" y="119" fill="#aebbc7" fontFamily="Arial,sans-serif" fontSize="17" fontWeight="700" letterSpacing="3.2">CLARITY BEFORE CREATION</text>
           </svg>
         </div>
       )}
