@@ -1023,6 +1023,22 @@ export default function App() {
         <div className="clarivo-datetime-time"><span className="clarivo-clock-dot" />{clockNow.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}</div>
       </div>
 
+      {/* Centered metallic CLARIVO background identity */}
+      {!activeWs && (
+        <div className="fixed inset-0 z-[5] flex items-center justify-center pointer-events-none select-none overflow-hidden">
+          <div className="flex flex-col items-center opacity-[0.20]">
+            <div className="flex items-center gap-5 sm:gap-7">
+              <svg viewBox="0 0 150 150" className="w-16 h-16 sm:w-24 sm:h-24" aria-hidden="true">
+                <path d="M75 5 L96 48 L145 75 L96 96 L75 145 L54 96 L5 75 L54 48 Z" fill="none" stroke="#dbe4ec" strokeWidth="8" strokeLinejoin="bevel"/>
+                <path d="M75 5 L75 48 L96 48 M145 75 L102 75 L96 96 M75 145 L75 102 L54 96 M5 75 L48 75 L54 48" fill="none" stroke="#9eabb8" strokeWidth="5"/>
+              </svg>
+              <span className="font-semibold tracking-[0.12em] text-[clamp(3rem,8vw,8rem)] text-transparent bg-clip-text bg-gradient-to-b from-slate-100 via-slate-400 to-slate-600">CLARIVO</span>
+            </div>
+            <span className="mt-3 text-[clamp(.65rem,1.2vw,1rem)] tracking-[.42em] text-slate-300">CLARITY BEFORE CREATION</span>
+          </div>
+        </div>
+      )}
+
       {/* 3D Signpost Canvas */}
       <div className="fixed inset-0 z-10">
         <SignpostScene
