@@ -392,7 +392,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
     CLARIVO_MODULES.forEach((ws, idx) => {
       const yPos = 3.2 - idx * 0.96;
       const angle = idx * 0.78 - 0.35;
-      const offset = idx % 2 === 0 ? 2.12 : -2.12;
+      const offset = idx % 2 === 0 ? 2.55 : -2.55;
 
       const boardGroup = new THREE.Group();
       boardGroup.position.set(0, yPos, 0);
