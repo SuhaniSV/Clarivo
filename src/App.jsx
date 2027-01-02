@@ -118,42 +118,54 @@ function playWorkspaceFlipSound() {
     if (!AudioContextClass) return;
     const context = new AudioContextClass();
     const start = context.currentTime;
+    const duration = 1.05;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, start);
-    master.gain.exponentialRampToValueAtTime(0.13, start + 0.035);
-    master.gain.exponentialRampToValueAtTime(0.0001, start + 0.48);
+    master.gain.linearRampToValueAtTime(0.095, start + 0.12);
+    master.gain.setValueAtTime(0.095, start + 0.72);
+    master.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     master.connect(context.destination);
 
-    // Soft airy sweep as the card rotates into view.
-    const noiseBuffer = context.createBuffer(1, Math.floor(context.sampleRate * 0.42), context.sampleRate);
+    // Continuous airy mechanical sweep for the full card rotation.
+    const noiseBuffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
     const noise = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < noise.length; i++) noise[i] = (Math.random() * 2 - 1) * (1 - i / noise.length);
+    for (let i = 0; i < noise.length; i++) noise[i] = (Math.random() * 2 - 1) * 0.72;
     const sweep = context.createBufferSource();
     sweep.buffer = noiseBuffer;
     const filter = context.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(520, start);
-    filter.frequency.exponentialRampToValueAtTime(1450, start + 0.3);
-    filter.Q.value = 0.7;
+    filter.Q.value = 0.65;
+    filter.frequency.setValueAtTime(380, start);
+    filter.frequency.linearRampToValueAtTime(1250, start + 0.48);
+    filter.frequency.linearRampToValueAtTime(720, start + duration);
+    const noiseGain = context.createGain();
+    noiseGain.gain.setValueAtTime(0.0001, start);
+    noiseGain.gain.linearRampToValueAtTime(0.82, start + 0.12);
+    noiseGain.gain.setValueAtTime(0.82, start + 0.72);
+    noiseGain.gain.linearRampToValueAtTime(0.0001, start + duration);
     sweep.connect(filter);
-    filter.connect(master);
+    filter.connect(noiseGain);
+    noiseGain.connect(master);
     sweep.start(start);
-    sweep.stop(start + 0.42);
+    sweep.stop(start + duration);
 
-    // A tiny, warm glassy tick at the end of the flip.
+    // Low, smooth tonal layer underneath the whoosh.
     const tone = context.createOscillator();
     const toneGain = context.createGain();
     tone.type = 'sine';
-    tone.frequency.setValueAtTime(620, start + 0.22);
-    tone.frequency.exponentialRampToValueAtTime(920, start + 0.36);
-    toneGain.gain.setValueAtTime(0.0001, start + 0.22);
-    toneGain.gain.exponentialRampToValueAtTime(0.055, start + 0.25);
-    toneGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.43);
+    tone.frequency.setValueAtTime(105, start);
+    tone.frequency.linearRampToValueAtTime(185, start + 0.5);
+    tone.frequency.linearRampToValueAtTime(125, start + duration);
+    toneGain.gain.setValueAtTime(0.0001, start);
+    toneGain.gain.linearRampToValueAtTime(0.12, start + 0.14);
+    toneGain.gain.setValueAtTime(0.12, start + 0.72);
+    toneGain.gain.linearRampToValueAtTime(0.0001, start + duration);
     tone.connect(toneGain);
-    toneGain.connect(context.destination);
-    tone.start(start + 0.22);
-    tone.stop(start + 0.45);
-    window.setTimeout(() => context.close().catch(() => {}), 700);
+    toneGain.connect(master);
+    tone.start(start);
+    tone.stop(start + duration);
+
+    window.setTimeout(() => context.close().catch(() => {}), 1400);
   } catch {
     // Audio is an enhancement; never interrupt workspace navigation.
   }
@@ -980,11 +992,11 @@ export default function App() {
     setProfileOpen(false);
     if (workspaceScrollRef.current) workspaceScrollRef.current.scrollTop = 0;
     if (activeWs === id && isFlipped) return;
-    playWorkspaceFlipSound();
     setWorkspaceIntro(true);
     setActiveWs(id);
     setIsFlipped(false);
     introTimerRef.current = setTimeout(() => {
+      playWorkspaceFlipSound();
       setWorkspaceIntro(false);
       setIsFlipped(true);
     }, 1050);
