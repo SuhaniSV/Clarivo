@@ -740,6 +740,25 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
 
     const onPointerDown = (e) => {
       if (e.target !== renderer.domElement) return;
+
+      // Touch devices do not reliably emit a hover move before tap.
+      // Raycast immediately on pointer-down so the following click opens that board.
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(boards, false);
+      if (hits.length > 0) {
+        hoveredMesh = hits[0].object;
+        setHoverInfo(hoveredMesh.userData.workspace);
+        if (lastHoverIdRef.current !== hoveredMesh.userData.workspace.id) {
+          lastHoverIdRef.current = hoveredMesh.userData.workspace.id;
+          onHoverWorkspaceRef.current?.(hoveredMesh.userData.workspace);
+        }
+      } else {
+        hoveredMesh = null;
+      }
+
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
