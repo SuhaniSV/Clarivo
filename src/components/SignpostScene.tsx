@@ -53,7 +53,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.15 : 1.5));
     renderer.setSize(el.clientWidth || window.innerWidth, el.clientHeight || window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.28;
     renderer.setClearColor(0x000000, 0);
     el.appendChild(renderer.domElement);
 
@@ -88,25 +88,25 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
     camera.position.set(0.15, 1.35, getOverviewDistance());
 
     // Cinematic street-photography lighting: warm key, soft neutral fill and cool edge separation.
-    scene.add(new THREE.AmbientLight('#e9e0d7', 0.36));
-    const keyLight = new THREE.DirectionalLight('#ffe4c1', 2.05);
+    scene.add(new THREE.AmbientLight('#e9e0d7', 0.52));
+    const keyLight = new THREE.DirectionalLight('#ffe4c1', 2.65);
     keyLight.position.set(7, 10, 9);
     scene.add(keyLight);
-    const coolRim = new THREE.DirectionalLight('#9aa8c4', 0.78);
+    const coolRim = new THREE.DirectionalLight('#9aa8c4', 1.05);
     coolRim.position.set(-9, 5, -7);
     scene.add(coolRim);
 
-    const warmSpot = new THREE.SpotLight('#ffd09a', 18, 34, Math.PI / 5, 0.72, 1.25);
+    const warmSpot = new THREE.SpotLight('#ffd09a', 24, 38, Math.PI / 5, 0.72, 1.25);
     warmSpot.position.set(5.5, 8.5, 8);
     warmSpot.target.position.set(0, 0, 0);
     scene.add(warmSpot, warmSpot.target);
 
-    const edgeSpot = new THREE.SpotLight('#aab8d4', 8, 30, Math.PI / 4.5, 0.78, 1.35);
+    const edgeSpot = new THREE.SpotLight('#aab8d4', 11, 34, Math.PI / 4.5, 0.78, 1.35);
     edgeSpot.position.set(-8, 5.5, -4.5);
     edgeSpot.target.position.set(0, 0.5, 0);
     scene.add(edgeSpot, edgeSpot.target);
 
-    const amberBounce = new THREE.PointLight('#ffb875', 0.85, 18, 2);
+    const amberBounce = new THREE.PointLight('#ffb875', 1.25, 20, 2);
     amberBounce.position.set(-5, 1.8, 4);
     scene.add(amberBounce);
 
@@ -503,7 +503,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       });
 
       // Local coloured key light makes every enamel sign visibly glow in the 3D scene.
-      const boardLight = new THREE.PointLight(boardPalette.glow, 2.8, 8.5, 1.8);
+      const boardLight = new THREE.PointLight(boardPalette.glow, 4.6, 10.5, 1.65);
       boardLight.position.set(0, 0.05, 0.9);
       const boardBackLight = new THREE.PointLight(boardPalette.glow, 2.8, 8.5, 1.8);
       boardBackLight.position.set(0, 0.05, -0.9);
@@ -1040,12 +1040,12 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
 
         if (pulse?.boardLight) {
           pulse.boardLight.intensity = dimmed ? 0.12 : isIgniting
-            ? 5.8 + Math.sin(t * 28 + idx) * 1.15 * localIgnition
+            ? 7.4 + Math.sin(t * 28 + idx) * 1.35 * localIgnition
             : isLit ? 3.8 + Math.sin(t * 2.4 + idx) * 0.22
             : isHovered
-              ? 4.2 + Math.sin(t * 10 + idx) * 0.32
-              : isActive ? 3.0 : 1.65 + scrollPop * 1.5;
-          pulse.boardLight.distance = isIgniting ? 12.5 : isLit ? 10.2 : isHovered ? 8.8 : 9.2;
+              ? 6.2 + Math.sin(t * 10 + idx) * 0.42
+              : isActive ? 4.8 : 3.1 + scrollPop * 1.8;
+          pulse.boardLight.distance = isIgniting ? 14 : isLit ? 12 : isHovered ? 11 : 10.5;
           pulse.boardLight.position.x += (((isHovered ? pointerX * 1.45 : 0)) - pulse.boardLight.position.x) * 0.2;
           pulse.boardLight.position.y += (((isHovered ? pointerY * 0.34 : 0.05)) - pulse.boardLight.position.y) * 0.2;
           if (pulse.boardBackLight) {
@@ -1061,7 +1061,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
             ? 0.72 + localIgnition * 0.55 + Math.sin(t * 30 + idx) * 0.12 * localIgnition
             : isLit ? 0.92 + Math.sin(t * 3.2 + idx) * 0.045
             : isHovered ? 1 + Math.sin(t * 9 + idx) * 0.05
-            : isActive ? 1 : 0.72;
+            : isActive ? 1 : 0.88;
         }
 
         // Gentle asynchronous twinkle keeps the festive bulbs lively without flashing harshly.
