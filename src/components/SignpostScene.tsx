@@ -277,12 +277,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       ctx.fillStyle = 'rgba(12, 16, 12, 0.20)';
       ctx.fillRect(0, 0, c.width, c.height);
 
-      const sheen = ctx.createLinearGradient(0, 0, 0, c.height);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
-      sheen.addColorStop(0.45, 'rgba(255,255,255,0.025)');
-      sheen.addColorStop(1, 'rgba(12,28,35,0.04)');
-      ctx.fillStyle = sheen;
-      ctx.fillRect(0, 0, c.width, c.height);
+      // Keep the sign face optically clear: no milky white wash over the printed enamel.
 
       // Two clean pinstripes frame the sign without competing with its words.
       ctx.strokeStyle = palette.edge;
@@ -410,11 +405,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       const boardPalette = BOARD_PALETTES[ws.id] || BOARD_PALETTES.ai;
       const faceMat = new THREE.MeshPhysicalMaterial({
         map: tex,
-        roughness: 0.12,
-        metalness: 0.08,
-        clearcoat: 0.82,
-        clearcoatRoughness: 0.07,
-        envMapIntensity: 0.48,
+        roughness: 0.035,
+        metalness: 0.02,
+        clearcoat: 1,
+        clearcoatRoughness: 0.015,
+        envMapIntensity: 1,
       });
       const sideMat = new THREE.MeshPhysicalMaterial({
         color: boardPalette.badge,
