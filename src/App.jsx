@@ -133,7 +133,7 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
     <div className="fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[84vh] rounded-3xl border border-violet-400/25 bg-[#080611] text-slate-100 shadow-[0_24px_90px_rgba(0,0,0,.65),0_0_38px_rgba(124,58,237,.14)] overflow-hidden flex flex-col"
+        className="w-full max-w-3xl max-h-[84vh] rounded-3xl border border-amber-300/30 bg-[#080b09] text-[#f3f0df] shadow-[0_24px_90px_rgba(0,0,0,.72),0_0_34px_rgba(214,174,74,.12)] overflow-hidden flex flex-col"
       >
         <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
           <div className="font-bold text-sm tracking-wide">Profile &amp; Settings</div>
@@ -160,18 +160,18 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
           <div className="flex-1 p-5 overflow-y-auto text-xs space-y-4">
             {section === 'profile' && (
               <div className="space-y-4">
-                <div className="relative overflow-hidden rounded-2xl border border-violet-400/25 bg-gradient-to-br from-[#211044] via-[#100b25] to-[#090817] p-5 shadow-[0_0_30px_rgba(124,58,237,.12)]">
+                <div className="relative overflow-hidden rounded-2xl border border-amber-300/30 bg-gradient-to-br from-[#263326] via-[#17231d] to-[#0b100e] p-5 shadow-[0_0_30px_rgba(206,174,88,.13)]">
                   <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full border border-violet-300/15" />
                   <div className="pointer-events-none absolute -right-2 -top-6 h-24 w-24 rounded-full border border-fuchsia-300/15" />
                   <div className="relative flex items-center gap-4">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-violet-300/50 bg-gradient-to-br from-violet-300 to-fuchsia-500 text-2xl font-extrabold text-white shadow-[0_0_28px_rgba(168,85,247,.32)]">{settings.profile.fullName.slice(0, 1).toUpperCase()}</div>
+                    <div className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-amber-200/60 bg-gradient-to-br from-[#d7c98c] to-[#788b56] text-2xl font-extrabold text-[#172018] shadow-[0_0_25px_rgba(214,174,74,.3)]">{settings.profile.fullName.slice(0, 1).toUpperCase()}</div>
                     <div className="min-w-0">
-                      <div className="clarivo-mono text-[9px] text-violet-200/75">ACCOUNT IDENTITY</div>
+                      <div className="clarivo-mono text-[9px] text-[#d9c98f]/80">ACCOUNT IDENTITY</div>
                       <h3 className="mt-1 truncate text-lg font-bold text-white">My Profile</h3>
                       <p className="mt-0.5 truncate text-[11px] text-slate-400">Manage your Clarivo identity</p>
                     </div>
                   </div>
-                  <div className="relative mt-4 flex items-center gap-2 text-[10px] text-violet-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.8)]" /> Local session active</div>
+                  <div className="relative mt-4 flex items-center gap-2 text-[10px] text-[#e5d49b]"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.8)]" /> Local session active</div>
                 </div>
                 <label className="block space-y-1">
                   <span className="text-slate-400">Full Name</span>
@@ -179,7 +179,7 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
                     value={settings.profile.fullName}
                     readOnly
                     aria-readonly="true"
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-violet-300/20 text-slate-300 cursor-not-allowed"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-amber-200/20 text-slate-300 cursor-not-allowed"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -188,7 +188,7 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
                     value={settings.profile.email}
                     readOnly
                     aria-readonly="true"
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-violet-300/20 text-slate-300 cursor-not-allowed"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-amber-200/20 text-slate-300 cursor-not-allowed"
                   />
                 </label>
               </div>
@@ -204,7 +204,7 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
                         setSettings((p) => ({ ...p, appearance: { ...p.appearance, themeId: t.id, bgColor: '', motionPalette: t.palette } }));
                         showToast(`Applied ${t.name} theme`);
                       }}
-                      className={`p-3.5 rounded-2xl border text-left transition ${settings.appearance.themeId === t.id ? 'border-[#e2b857] bg-white/10' : 'border-white/10 bg-black/25 hover:bg-white/5'}`}
+                      className={`p-3.5 rounded-2xl border text-left transition ${settings.appearance.themeId === t.id ? 'border-amber-300/70 bg-amber-300/10' : 'border-white/10 bg-black/25 hover:bg-white/5'}`}
                     >
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-semibold text-white">{t.name}</span>
@@ -347,7 +347,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
         <div className="space-y-1.5 relative">
           <div
             className="clarivo-display text-5xl sm:text-6xl lg:text-7xl leading-none"
-            style={{ color: '#bd79ff', textShadow: '0 0 18px rgba(168,85,247,.5)' }}
+            style={{ color: '#d8c98e', textShadow: '0 0 18px rgba(190,165,91,.35)' }}
           >
             PIXEL PAIR
           </div>
@@ -355,14 +355,14 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
             PRESENTS
           </div>
           <div
-            className="clarivo-display text-5xl sm:text-6xl lg:text-7xl tracking-wide leading-none text-white italic drop-shadow-[0_0_18px_rgba(147,75,255,.22)]"
+            className="clarivo-display text-5xl sm:text-6xl lg:text-7xl tracking-wide leading-none text-[#eee9d7] italic drop-shadow-[0_0_18px_rgba(205,169,75,.18)]"
           >
             CLARIVO
           </div>
         </div>
         <h1 className="clarivo-display text-3xl sm:text-4xl leading-tight relative">
           Turn Unclear Ideas
-          <span className="clarivo-italic-accent mt-1 block" style={{ color: '#c17aff', textShadow: '0 0 16px rgba(168,85,247,.35)' }}>Into Clear Project Briefs.</span>
+          <span className="clarivo-italic-accent mt-1 block" style={{ color: '#b8c58b', textShadow: '0 0 16px rgba(139,164,102,.3)' }}>Into Clear Project Briefs.</span>
         </h1>
         <p className="text-sm sm:text-base text-slate-300 leading-relaxed relative max-w-[34rem]">
           Explore all 8 interactive workspaces on a 3D signpost, detect contradictions, and export client-ready briefs.
@@ -371,7 +371,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
       {/* Right Auth Card */}
       <div
-        className={`relative z-10 overflow-hidden w-full max-w-[400px] rounded-[26px] border border-violet-400/60 bg-[#050817]/95 backdrop-blur-xl p-4 sm:p-5 lg:scale-90 origin-center shadow-[0_0_18px_rgba(125,65,255,.42),0_0_42px_rgba(37,99,235,.18),inset_0_0_20px_rgba(40,70,150,.08)] transition-all duration-700 delay-100 ${
+        className={`relative z-10 overflow-hidden w-full max-w-[400px] rounded-[26px] border border-amber-300/50 bg-[#080d0b]/95 backdrop-blur-xl p-4 sm:p-5 lg:scale-90 origin-center shadow-[0_0_16px_rgba(205,169,75,.28),0_0_42px_rgba(72,103,65,.18),inset_0_0_20px_rgba(110,130,76,.08)] transition-all duration-700 delay-100 ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
         }`}
       >
@@ -380,7 +380,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
             type="button"
             onClick={() => { setMode('login'); setError(''); }}
             className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
-              mode === 'login' ? 'bg-gradient-to-r from-violet-700 to-indigo-600 text-white shadow-[0_0_16px_rgba(139,92,246,.4)]' : 'text-slate-400 hover:text-white'
+              mode === 'login' ? 'bg-gradient-to-r from-[#526b43] to-[#a58a45] text-white shadow-[0_0_16px_rgba(205,169,75,.35)]' : 'text-slate-400 hover:text-white'
             }`}
           >
             Sign In
@@ -389,7 +389,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
             type="button"
             onClick={() => { setMode('signup'); setError(''); }}
             className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
-              mode === 'signup' ? 'bg-gradient-to-r from-violet-700 to-indigo-600 text-white shadow-[0_0_16px_rgba(139,92,246,.4)]' : 'text-slate-400 hover:text-white'
+              mode === 'signup' ? 'bg-gradient-to-r from-[#526b43] to-[#a58a45] text-white shadow-[0_0_16px_rgba(205,169,75,.35)]' : 'text-slate-400 hover:text-white'
             }`}
           >
             Create Account
@@ -405,7 +405,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Aarav Sharma"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#020511] border border-indigo-300/35 text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400 focus:shadow-[0_0_12px_rgba(139,92,246,.24)]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#020511] border border-amber-200/25 text-[#f5f0dc] placeholder:text-slate-500 focus:outline-none focus:border-amber-300 focus:shadow-[0_0_12px_rgba(205,169,75,.22)]"
               />
             </label>
           )}
@@ -417,7 +417,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@clarivo.app"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-amber-100/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-300/70"
             />
           </label>
 
@@ -429,7 +429,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-black/45 border border-white/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+                className="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-black/45 border border-amber-100/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-300/70"
               />
               <button
                 type="button"
@@ -461,7 +461,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-violet-700 via-fuchsia-600 to-indigo-600 border border-violet-300/60 shadow-[0_0_18px_rgba(168,85,247,.5)] transition hover:brightness-125 hover:shadow-[0_0_28px_rgba(168,85,247,.75)] active:scale-[0.99]"
+            className="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#526b43] via-[#8a8b4d] to-[#b18b43] border border-amber-200/60 text-[#10170f] shadow-[0_0_18px_rgba(205,169,75,.38)] transition hover:brightness-110 hover:shadow-[0_0_28px_rgba(205,169,75,.58)] active:scale-[0.99]"
             style={{}}
           >
             {submitting ? 'Connecting…' : mode === 'login' ? 'Sign In to CLARIVO' : 'Create Account & Enter'}
@@ -478,7 +478,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="py-2.5 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-cyan-300/30 text-white font-medium transition"
+            className="py-2.5 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-amber-200/35 text-white font-medium transition"
           >
             Google
           </button>
@@ -487,7 +487,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
         <button
           type="button"
           onClick={() => onAuthSuccess({ fullName: 'Clarivo Demo User', email: 'demo@clarivo.app', remember: false })}
-          className="mt-3 w-full py-2 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-violet-300/25 text-[11px] font-mono text-slate-300 transition"
+          className="mt-3 w-full py-2 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-amber-200/25 text-[11px] font-mono text-slate-300 transition"
         >
           Instant Demo Sign-In
         </button>
