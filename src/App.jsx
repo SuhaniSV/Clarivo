@@ -997,10 +997,10 @@ export default function App() {
           <svg viewBox="0 0 520 150" role="img" aria-label="CLARIVO — Clarity Before Creation" className="h-auto w-[155px] drop-shadow-[0_5px_18px_rgba(190,205,220,.16)] sm:w-[215px] lg:w-[245px]">
             <defs>
               <linearGradient id="clarivo-logo-star" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#19d5e8"/><stop offset=".28" stopColor="#4169e8"/><stop offset=".53" stopColor="#b44cce"/><stop offset=".76" stopColor="#ff7652"/><stop offset="1" stopColor="#ffd05a"/>
+                <stop offset="0" stopColor="#f8fbff"/><stop offset=".28" stopColor="#7d8b98"/><stop offset=".52" stopColor="#f1f5f8"/><stop offset=".76" stopColor="#687887"/><stop offset="1" stopColor="#dce4eb"/>
               </linearGradient>
-              <linearGradient id="clarivo-logo-type" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#26bfe8"/><stop offset=".38" stopColor="#a45bd4"/><stop offset=".68" stopColor="#ff755c"/><stop offset="1" stopColor="#f6bd55"/>
+              <linearGradient id="clarivo-logo-type" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#ffffff"/><stop offset=".32" stopColor="#aebbc7"/><stop offset=".58" stopColor="#f4f7fa"/><stop offset="1" stopColor="#667786"/>
               </linearGradient>
               <filter id="clarivo-logo-glow" x="-40%" y="-40%" width="180%" height="180%">
                 <feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
