@@ -502,14 +502,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
         visualGroup.add(marker);
       });
 
-      // Reinforced radial support arm joins the board to a proper pole clamp.
-      const arm = new THREE.Mesh(
-        new THREE.BoxGeometry(1.92, 0.16, 0.18),
-        new THREE.MeshStandardMaterial({ color: '#8796a3', metalness: 0.92, roughness: 0.22 })
-      );
-      arm.position.set((offset > 0 ? 1 : -1) * 1.12, -0.02, -0.24);
-      boardGroup.add(arm);
-
+      // Boards are cleanly mounted at the pole with no projecting horizontal support bars.
       const mountClamp = new THREE.Mesh(
         new THREE.CylinderGeometry(0.335, 0.335, 0.24, 48),
         new THREE.MeshStandardMaterial({ color: '#9aa9b4', metalness: 0.94, roughness: 0.2 })
@@ -522,14 +515,6 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       clampRim.rotation.x = Math.PI / 2;
       clampRim.position.y = 0.105;
       boardGroup.add(clampRim);
-
-      const boltMat = new THREE.MeshStandardMaterial({ color: '#dce5ec', metalness: 0.96, roughness: 0.18 });
-      [-0.075, 0.075].forEach((y) => {
-        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.025, 16), boltMat);
-        bolt.rotation.z = Math.PI / 2;
-        bolt.position.set((offset > 0 ? 1 : -1) * 1.92, y, -0.12);
-        boardGroup.add(bolt);
-      });
 
       rootGroup.add(boardGroup);
       boards.push(mesh);
