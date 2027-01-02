@@ -13,7 +13,7 @@ const API_BASE = 'https://clarivo-ly2n.onrender.com';
 const WORKSPACES = CLARIVO_MODULES;
 
 const THEMES = {
-  midnight: { id: 'midnight', name: 'Midnight Navy', bg: '#030812', accent: '#e2b857', secondary: '#22d3ee', mode: 'dark', palette: 'cyanGold' },
+  midnight: { id: 'midnight', name: 'Midnight Neon', bg: '#050817', accent: '#a78bfa', secondary: '#818cf8', mode: 'dark', palette: 'violetPulse' },
   dark: { id: 'dark', name: 'Premium Dark', bg: '#09090b', accent: '#f4d28b', secondary: '#a1a1aa', mode: 'dark', palette: 'cyanGold' },
   light: { id: 'light', name: 'Light Minimal', bg: '#f1f5f9', accent: '#0f766e', secondary: '#0284c7', mode: 'light', palette: 'cyanGold' },
   teal: { id: 'teal', name: 'Ocean Teal', bg: '#041217', accent: '#2dd4bf', secondary: '#38bdf8', mode: 'dark', palette: 'emeraldNeon' },
@@ -35,7 +35,7 @@ const SETTINGS_SECTIONS = [
 
 const DEFAULT_SETTINGS = {
   profile: { fullName: 'Aarav Sharma', username: 'aarav_pm', email: 'aarav@clarivo.app' },
-  appearance: { themeId: 'midnight', bgColor: '', motionPalette: 'cyanGold' },
+  appearance: { themeId: 'midnight', bgColor: '', motionPalette: 'violetPulse' },
 };
 
 const BRIEF_SECTION_KEYS = [
