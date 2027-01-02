@@ -328,7 +328,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
   return (
     <div
-      className={`relative isolate min-h-screen w-full overflow-hidden flex flex-col lg:flex-row items-center justify-center p-4 sm:p-8 gap-6 transition-all duration-700 ${
+      className={`relative isolate min-h-screen w-full overflow-hidden flex flex-col lg:flex-row items-center justify-center px-5 py-8 sm:px-10 lg:px-[7vw] gap-8 lg:gap-[7vw] transition-all duration-700 ${
         isLight ? 'text-slate-900' : 'text-slate-100'
       }`}
     >
@@ -338,7 +338,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
           0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
           50% { transform: translate3d(18px, -22px, 0px) scale(1.08); }
         }
-        @keyframes clarivoSweep {
+        @keyframes clarivoNeonPulse { 0%,100% { box-shadow:0 0 12px rgba(126,65,255,.34),0 0 28px rgba(126,65,255,.16); } 50% { box-shadow:0 0 22px rgba(155,75,255,.68),0 0 48px rgba(43,170,255,.28); } }\n        @keyframes clarivoSweep {
           0% { transform: translateX(-140%) skewX(-18deg); }
           100% { transform: translateX(260%) skewX(-18deg); }
         }
@@ -346,7 +346,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
       {/* Left Showcase Panel */}
       <div
-        className={`relative z-10 overflow-hidden w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.04] backdrop-blur-xl p-7 sm:p-8 space-y-5 transition-all duration-700 ${
+        className={`relative z-10 overflow-hidden w-full max-w-[470px] border-0 bg-transparent p-2 sm:p-3 space-y-5 transition-all duration-700 ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
         }`}
       >
@@ -357,22 +357,22 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
         <div className="space-y-1.5 relative">
           <div
             className="clarivo-display text-4xl sm:text-5xl leading-none"
-            style={{ color: theme.accent }}
+            style={{ color: '#bd79ff', textShadow: '0 0 18px rgba(168,85,247,.5)' }}
           >
             PIXEL PAIR
           </div>
-          <div className="text-[11px] font-mono uppercase tracking-[0.34em] text-cyan-300/90 py-0.5">
+          <div className="text-[11px] font-mono uppercase tracking-[0.34em] text-slate-300/90 py-0.5">
             PRESENTS
           </div>
           <div
-            className="clarivo-display text-4xl sm:text-5xl tracking-wide leading-none text-white"
+            className="clarivo-display text-4xl sm:text-5xl tracking-wide leading-none text-white italic drop-shadow-[0_0_18px_rgba(147,75,255,.22)]"
           >
             CLARIVO
           </div>
         </div>
         <h1 className="clarivo-display text-2xl sm:text-3xl leading-tight relative">
           Turn Unclear Ideas
-          <span className="clarivo-italic-accent mt-1 block" style={{ color: theme.accent }}>Into Clear Project Briefs.</span>
+          <span className="clarivo-italic-accent mt-1 block" style={{ color: '#c17aff', textShadow: '0 0 16px rgba(168,85,247,.35)' }}>Into Clear Project Briefs.</span>
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed relative">
           Explore all 8 interactive workspaces on a 3D signpost, detect contradictions, and export client-ready briefs.
@@ -381,7 +381,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
       {/* Right Auth Card */}
       <div
-        className={`relative z-10 overflow-hidden w-full max-w-md rounded-3xl border border-white/15 bg-[#07161b]/90 backdrop-blur-xl p-7 sm:p-8 shadow-2xl transition-all duration-700 delay-100 ${
+        className={`relative z-10 overflow-hidden w-full max-w-[440px] rounded-[28px] border border-violet-400/60 bg-[#050817]/95 backdrop-blur-xl p-5 sm:p-6 shadow-[0_0_18px_rgba(125,65,255,.42),0_0_42px_rgba(37,99,235,.18),inset_0_0_20px_rgba(40,70,150,.08)] transition-all duration-700 delay-100 ${
           mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
         }`}
       >
@@ -390,7 +390,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
             type="button"
             onClick={() => { setMode('login'); setError(''); }}
             className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
-              mode === 'login' ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+              mode === 'login' ? 'bg-gradient-to-r from-violet-700 to-indigo-600 text-white shadow-[0_0_16px_rgba(139,92,246,.4)]' : 'text-slate-400 hover:text-white'
             }`}
           >
             Sign In
@@ -399,7 +399,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
             type="button"
             onClick={() => { setMode('signup'); setError(''); }}
             className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
-              mode === 'signup' ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
+              mode === 'signup' ? 'bg-gradient-to-r from-violet-700 to-indigo-600 text-white shadow-[0_0_16px_rgba(139,92,246,.4)]' : 'text-slate-400 hover:text-white'
             }`}
           >
             Create Account
@@ -415,7 +415,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Aarav Sharma"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#020511] border border-indigo-300/35 text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-400 focus:shadow-[0_0_12px_rgba(139,92,246,.24)]"
               />
             </label>
           )}
@@ -471,8 +471,8 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl font-semibold text-[#040d10] shadow-lg transition hover:brightness-110 active:scale-[0.99]"
-            style={{ backgroundColor: theme.accent }}
+            className="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-violet-700 via-fuchsia-600 to-indigo-600 border border-violet-300/60 shadow-[0_0_18px_rgba(168,85,247,.5)] transition hover:brightness-125 hover:shadow-[0_0_28px_rgba(168,85,247,.75)] active:scale-[0.99]"
+            style={{}}
           >
             {mode === 'login' ? 'Sign In to CLARIVO' : 'Create Account & Enter'}
           </button>
@@ -488,14 +488,14 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
           <button
             type="button"
             onClick={() => handleOAuthLogin('Google')}
-            className="py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/12 border border-white/15 text-white font-medium transition"
+            className="py-2.5 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-cyan-300/30 text-white font-medium transition"
           >
             Google
           </button>
           <button
             type="button"
             onClick={() => handleOAuthLogin('Fiverr')}
-            className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-medium transition"
+            className="py-2.5 rounded-xl bg-[#050b19] hover:bg-emerald-500/10 border border-emerald-300/30 text-emerald-200 font-semibold transition"
           >
             Fiverr
           </button>
@@ -504,7 +504,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
         <button
           type="button"
           onClick={handleDemoLogin}
-          className="mt-3 w-full py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-[11px] font-mono text-slate-300 transition"
+          className="mt-3 w-full py-2 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-violet-300/25 text-[11px] font-mono text-slate-300 transition"
         >
           Instant Demo Sign-In
         </button>
