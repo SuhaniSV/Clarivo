@@ -281,7 +281,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
   const [error, setError] = useState('');
   // Render the login content immediately; avoid a hidden first frame if animation timing stalls.
   const [mounted] = useState(true);
-  const [introVisible, setIntroVisible] = useState(false);
+  const [introVisible, setIntroVisible] = useState(true);
   const [introProgress, setIntroProgress] = useState(0);
 
   useEffect(() => {
@@ -350,67 +350,176 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
   };
 
   return (
-    <div className="relative isolate min-h-screen w-full overflow-hidden bg-[#06130d] px-4 py-7 text-[#f5f5e9] sm:px-8 lg:px-12">
-      <AnimatedBackground paletteId="emeraldNeon" />
-      <div className="pointer-events-none absolute inset-0 -z-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(25,104,58,.24), transparent 48%), linear-gradient(115deg, rgba(3,12,8,.82), rgba(4,19,12,.54) 52%, rgba(3,12,8,.78))' }} />
-      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-[1450px] flex-col">
-        <header className="mb-7 flex flex-col items-center text-center">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-200/45 bg-emerald-300/10 text-3xl shadow-[0_0_24px_rgba(74,222,128,.22)]">☏</div>
-            <div className="text-5xl font-black tracking-[-.055em] text-[#f6f6ef] sm:text-6xl" style={{ textShadow: '0 0 24px rgba(111,220,132,.16)' }}>Clarivo<span className="text-[#d6c85f]">.</span></div>
+    <div
+      className={`relative isolate min-h-screen w-full overflow-hidden flex flex-col lg:flex-row items-center justify-center px-5 py-8 sm:px-10 lg:px-[7vw] gap-8 lg:gap-[7vw] transition-all duration-700 ${
+        isLight ? 'text-slate-900' : 'text-slate-100'
+      }`}
+    >
+      <AnimatedBackground paletteId={paletteId} />
+      {introVisible && (
+        <div className="fixed inset-0 z-[120] overflow-hidden bg-[#030403] text-[#eee9d7]" aria-label="Scroll to enter Clarivo">
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 48%, rgba(92,105,61,.20), transparent 58%), radial-gradient(ellipse at 50% 100%, rgba(24,39,28,.28), transparent 60%)' }} />
+          <div className="absolute inset-0 opacity-35" style={{ backgroundImage: 'radial-gradient(rgba(232,222,180,.55) .7px, transparent .9px)', backgroundSize: '47px 47px' }} />
+          <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+            <div
+              className="w-full px-[4vw] text-left font-black uppercase leading-[.78] tracking-[-.075em] will-change-transform"
+              style={{
+                transform: `scale(${1 + introProgress * 3.1})`,
+                opacity: Math.max(0, 1 - introProgress * 1.12),
+                transition: 'transform 80ms linear, opacity 180ms ease-out',
+                fontFamily: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
+              }}
+            >
+              <div className="whitespace-nowrap" style={{ fontSize: 'clamp(4.6rem, 19vw, 20rem)', color: '#d8c98e', textShadow: '0 0 24px rgba(190,165,91,.20)' }}>PIXEL PAIR</div>
+              <div className="mt-[2.5vh] whitespace-nowrap" style={{ fontSize: 'clamp(4.2rem, 16vw, 17rem)', color: '#eee9d7', textShadow: '0 0 18px rgba(205,169,75,.12)' }}>CLARIVO</div>
+              <div className="mt-5 text-[clamp(10px,1.2vw,17px)] font-mono font-medium tracking-[.42em] text-[#b8c58b]">TURN UNCLEAR IDEAS INTO CLEAR PROJECT BRIEFS</div>
+            </div>
           </div>
-          <div className="mt-2 flex items-center gap-3 text-xs tracking-[.12em] text-emerald-100/75 sm:text-sm"><span className="h-px w-8 bg-emerald-200/40" />Clarity Before Creation.<span className="h-px w-8 bg-emerald-200/40" /></div>
-        </header>
+          <div className="absolute right-6 top-6 border border-amber-200/25 px-3 py-2 text-xs font-mono tracking-widest text-[#d8c98e]/75">PIXEL PAIR · 01 / 08</div>
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] font-mono uppercase tracking-[.38em] text-[#d8c98e]/75" style={{ opacity: 1 - introProgress }}>
+            <span>Scroll to enter</span>
+            <span className="text-2xl leading-none animate-bounce">↓</span>
+          </div>
+          <button type="button" onClick={() => setIntroVisible(false)} className="absolute bottom-7 right-7 border border-amber-200/25 px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-[#d8c98e]/70 hover:text-[#eee9d7] hover:border-amber-200/60">Skip intro ↗</button>
+        </div>
+      )}
+      <style>{`
+        @keyframes clarivoFloat {
+          0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
+          50% { transform: translate3d(18px, -22px, 0px) scale(1.08); }
+        }
+        @keyframes clarivoNeonPulse { 0%,100% { box-shadow:0 0 12px rgba(126,65,255,.34),0 0 28px rgba(126,65,255,.16); } 50% { box-shadow:0 0 22px rgba(155,75,255,.68),0 0 48px rgba(43,170,255,.28); } }\n        @keyframes clarivoSweep {
+          0% { transform: translateX(-140%) skewX(-18deg); }
+          100% { transform: translateX(260%) skewX(-18deg); }
+        }
+      `}</style>
+      <div className={`pointer-events-none absolute bottom-5 left-1/2 z-20 -translate-x-1/2 flex flex-col items-center gap-1 text-[9px] font-mono uppercase tracking-[.32em] text-[#d8c98e]/65 transition-opacity duration-700 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+        <span>Scroll to explore Clarivo</span>
+        <span className="text-lg leading-none animate-bounce">⌄</span>
+      </div>
 
-        <main className="grid flex-1 items-center gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(390px,510px)_minmax(220px,.72fr)] lg:gap-8">
-          <section className="hidden min-w-0 items-center justify-center lg:flex">
-            <div className="w-full max-w-[510px]">
-              <div className="relative overflow-hidden rounded-[28px] border border-emerald-200/25 bg-[#061b15]/80 p-5 shadow-[0_20px_70px_rgba(0,0,0,.45),0_0_35px_rgba(34,197,94,.10)]">
-                <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-200/70 to-transparent" />
-                <div className="mb-5 flex items-center justify-between"><span className="font-mono text-[10px] tracking-[.24em] text-emerald-200/65">THE CLARIVO FLOW</span><span className="rounded-full border border-emerald-300/25 px-2 py-1 text-[9px] text-emerald-200/70">01 — 03</span></div>
-                <div className="grid grid-cols-3 items-center gap-2">
-                  <div className="rounded-2xl border border-amber-200/35 bg-amber-200/[.06] px-2 py-5 text-center"><div className="mb-2 text-3xl text-amber-200">✦</div><div className="text-xs font-semibold">Idea</div></div>
-                  <div className="text-center text-2xl text-emerald-200">→</div>
-                  <div className="rounded-2xl border border-emerald-200/35 bg-emerald-200/[.06] px-2 py-5 text-center"><div className="mb-2 text-3xl text-emerald-200">▤</div><div className="text-xs font-semibold">Clarify</div></div>
-                </div>
-                <div className="my-3 flex items-center justify-center text-2xl text-emerald-200">↓</div>
-                <div className="mx-auto max-w-[190px] rounded-2xl border border-emerald-200/35 bg-emerald-200/[.06] px-3 py-4 text-center"><div className="mb-2 text-3xl text-emerald-200">▧</div><div className="text-xs font-semibold">Project Brief</div><div className="mt-1 text-[10px] text-emerald-100/60">Clear. Structured. Ready.</div></div>
-                <div className="mt-6 grid grid-cols-3 gap-2 text-center text-[10px] text-emerald-100/65"><div className="rounded-xl bg-black/25 p-2">Understand</div><div className="rounded-xl bg-black/25 p-2">Validate</div><div className="rounded-xl bg-black/25 p-2">Create</div></div>
-              </div>
-              <p className="mt-4 text-center text-xs tracking-wide text-emerald-100/55">Turn scattered requests into a shared understanding.</p>
-            </div>
-          </section>
+      {/* Right Auth Card */}
+      <div
+        className={`relative z-10 overflow-hidden w-full max-w-[400px] rounded-[26px] border border-amber-300/50 bg-[#080d0b]/95 backdrop-blur-xl p-4 sm:p-5 lg:scale-90 origin-center shadow-[0_0_16px_rgba(205,169,75,.28),0_0_42px_rgba(72,103,65,.18),inset_0_0_20px_rgba(110,130,76,.08)] transition-all duration-700 delay-100 ${
+          mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
+        }`}
+      >
+        <div className="flex items-center gap-2 p-1 rounded-2xl bg-black/40 border border-white/10 mb-6">
+          <button
+            type="button"
+            onClick={() => { setMode('login'); setError(''); }}
+            className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
+              mode === 'login' ? 'bg-gradient-to-r from-[#526b43] to-[#a58a45] text-white shadow-[0_0_16px_rgba(205,169,75,.35)]' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('signup'); setError(''); }}
+            className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
+              mode === 'signup' ? 'bg-gradient-to-r from-[#526b43] to-[#a58a45] text-white shadow-[0_0_16px_rgba(205,169,75,.35)]' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Create Account
+          </button>
+        </div>
 
-          <section className="relative mx-auto w-full max-w-[510px] rounded-[30px] border border-emerald-200/55 bg-[#06110c]/95 p-5 shadow-[0_0_18px_rgba(74,222,128,.18),0_0_55px_rgba(211,190,77,.13),inset_0_0_24px_rgba(74,222,128,.045)] sm:p-7">
-            <div className="pointer-events-none absolute -inset-px rounded-[30px] bg-gradient-to-br from-emerald-300/20 via-transparent to-amber-200/20" />
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          {mode === 'signup' && (
+            <label className="block space-y-1.5">
+              <span className="text-slate-300 font-medium">Full Name</span>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Aarav Sharma"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#020511] border border-amber-200/25 text-[#f5f0dc] placeholder:text-slate-500 focus:outline-none focus:border-amber-300 focus:shadow-[0_0_12px_rgba(205,169,75,.22)]"
+              />
+            </label>
+          )}
+
+          <label className="block space-y-1.5">
+            <span className="text-slate-300 font-medium">Email Address</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@clarivo.app"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-amber-100/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-300/70"
+            />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-slate-300 font-medium">Password</span>
             <div className="relative">
-              <div className="mb-6 flex items-center gap-2 rounded-2xl border border-white/15 bg-black/45 p-1">
-                <button type="button" onClick={() => { setMode('login'); setError(''); }} className={`flex-1 rounded-xl py-3 text-sm font-semibold transition ${mode === 'login' ? 'bg-gradient-to-r from-[#20b76b] to-[#e4bd4b] text-white shadow-[0_0_18px_rgba(74,222,128,.24)]' : 'text-slate-400 hover:text-white'}`}>Sign In</button>
-                <button type="button" onClick={() => { setMode('signup'); setError(''); }} className={`flex-1 rounded-xl py-3 text-sm font-semibold transition ${mode === 'signup' ? 'bg-gradient-to-r from-[#20b76b] to-[#e4bd4b] text-white shadow-[0_0_18px_rgba(74,222,128,.24)]' : 'text-slate-400 hover:text-white'}`}>Create Account</button>
-              </div>
-              <form onSubmit={handleSubmit} className="space-y-4 text-sm">
-                {mode === 'signup' && <label className="block space-y-2"><span className="font-medium text-emerald-50/85">Full Name</span><input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" className="w-full rounded-xl border border-emerald-100/20 bg-black/45 px-4 py-3 text-white placeholder:text-slate-500 outline-none transition focus:border-emerald-300/70 focus:shadow-[0_0_14px_rgba(74,222,128,.12)]" /></label>}
-                <label className="block space-y-2"><span className="font-medium text-emerald-50/85">Email Address</span><div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-200">✉</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@clarivo.app" className="w-full rounded-xl border border-emerald-100/20 bg-black/45 py-3 pl-11 pr-4 text-white placeholder:text-slate-500 outline-none transition focus:border-emerald-300/70" /></div></label>
-                <label className="block space-y-2"><span className="font-medium text-emerald-50/85">Password</span><div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-200">♙</span><input type={showPwd ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" className="w-full rounded-xl border border-emerald-100/20 bg-black/45 py-3 pl-11 pr-16 text-white placeholder:text-slate-500 outline-none transition focus:border-emerald-300/70" /><button type="button" onClick={() => setShowPwd((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs text-emerald-100/75 hover:bg-white/10 hover:text-white">{showPwd ? 'Hide' : 'Show'}</button></div></label>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-emerald-50/80"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 accent-emerald-400" />Remember session</label>
-                {error && <div className="rounded-xl border border-rose-400/40 bg-rose-500/15 p-3 text-xs text-rose-200">{error}</div>}
-                <button type="submit" disabled={submitting} className="w-full rounded-xl border border-emerald-100/60 bg-gradient-to-r from-[#18b96b] via-[#83bd62] to-[#e7bd4c] py-3.5 font-bold text-[#07170d] shadow-[0_0_20px_rgba(74,222,128,.28)] transition hover:brightness-110 hover:shadow-[0_0_30px_rgba(74,222,128,.4)] active:scale-[.99] disabled:opacity-60">{submitting ? 'Connecting…' : mode === 'login' ? 'Sign In to CLARIVO  →' : 'Create Account & Enter  →'}</button>
-              </form>
-              <div className="my-5 flex items-center gap-3 text-[10px] font-mono uppercase tracking-[.2em] text-slate-400"><div className="h-px flex-1 bg-white/15" /><span>or continue with</span><div className="h-px flex-1 bg-white/15" /></div>
-              <button type="button" onClick={handleGoogleLogin} className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-100/25 bg-[#020a07] py-3 text-sm font-semibold text-white transition hover:border-emerald-200/55 hover:bg-emerald-500/10"><span className="text-lg font-bold text-[#4285F4]">G</span>Google</button>
-              <button type="button" onClick={() => onAuthSuccess({ fullName: 'Clarivo Demo User', email: 'demo@clarivo.app', remember: false })} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-100/20 bg-[#020a07] py-3 text-xs font-semibold text-emerald-50/85 transition hover:border-amber-200/50 hover:bg-amber-300/[.06]"><span className="text-base text-amber-300">⚡</span>Instant Demo Sign-In</button>
-              <p className="mt-5 text-center text-[10px] text-emerald-100/45">By continuing, you agree to use Clarivo to turn ideas into clear requirements.</p>
+              <input
+                type={showPwd ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-black/45 border border-amber-100/15 text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-300/70"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPwd((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-[11px] font-mono text-slate-300 hover:text-white hover:bg-white/10"
+              >
+                {showPwd ? 'Hide' : 'Show'}
+              </button>
             </div>
-          </section>
+          </label>
 
-          <aside className="hidden items-center justify-center lg:flex">
-            <div className="w-full max-w-[270px] rotate-[1deg] rounded-[22px] border border-emerald-200/50 bg-[#092018]/85 p-5 shadow-[0_0_28px_rgba(74,222,128,.13)]">
-              <div className="mb-5 font-mono text-[9px] tracking-[.2em] text-emerald-200/60">YOUR WORKFLOW</div>
-              {[['▢','Discuss Idea'],['◎','Clarify Requirements'],['▱','Generate Brief'],['✓','Start with Clarity']].map(([symbol,label],index) => <div key={label} className="mb-5 flex items-center gap-3 last:mb-0"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-300/55 text-2xl text-emerald-300 shadow-[0_0_13px_rgba(74,222,128,.12)]">{symbol}</span><span className="text-xs font-semibold text-emerald-50/90">{label}</span></div>)}
+          <div className="flex items-center justify-between pt-0.5">
+            <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="rounded border-white/20 bg-black/40"
+              />
+              <span>Remember session</span>
+            </label>
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200">
+              {error}
             </div>
-          </aside>
-        </main>
-        <footer className="mt-6 text-center text-[10px] tracking-[.12em] text-emerald-100/35">CLARIVO · CLARITY BEFORE CREATION</footer>
+          )}
+
+          <button
+            type="submit"
+            className="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-[#526b43] via-[#8a8b4d] to-[#b18b43] border border-amber-200/60 text-[#10170f] shadow-[0_0_18px_rgba(205,169,75,.38)] transition hover:brightness-110 hover:shadow-[0_0_28px_rgba(205,169,75,.58)] active:scale-[0.99]"
+            style={{}}
+          >
+            {submitting ? 'Connecting…' : mode === 'login' ? 'Sign In to CLARIVO' : 'Create Account & Enter'}
+          </button>
+        </form>
+
+        <div className="my-5 flex items-center gap-3 text-[10px] font-mono uppercase tracking-widest text-slate-400">
+          <div className="flex-1 h-px bg-white/10" />
+          <span>or continue with</span>
+          <div className="flex-1 h-px bg-white/10" />
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5 text-xs">
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            className="py-2.5 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-amber-200/35 text-white font-medium transition"
+          >
+            Google
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onAuthSuccess({ fullName: 'Clarivo Demo User', email: 'demo@clarivo.app', remember: false })}
+          className="mt-3 w-full py-2 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-amber-200/25 text-[11px] font-mono text-slate-300 transition"
+        >
+          Instant Demo Sign-In
+        </button>
       </div>
     </div>
   );
