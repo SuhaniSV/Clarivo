@@ -8,6 +8,7 @@ import AnimatedBackground, { ATMOSPHERE_PALETTES } from './components/AnimatedBa
 const STORAGE_KEY = 'clarivo_platform_v1';
 const SETTINGS_KEY = 'clarivo_settings_v1';
 const AUTH_KEY = 'clarivo_auth_v1';
+const API_BASE = 'https://clarivo-ly2n.onrender.com';
 
 const WORKSPACES = CLARIVO_MODULES;
 
@@ -286,44 +287,38 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const handleSubmit = (e) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (mode === 'signup' && fullName.trim().length < 2) {
-      setError('Please enter your full name.');
-      return;
+    if (mode === 'signup' && fullName.trim().length < 2) return setError('Please enter your full name.');
+    if (!email.includes('@') || !email.includes('.')) return setError('Please enter a valid email address.');
+    if (password.length < 8) return setError('Password must be at least 8 characters.');
+    setSubmitting(true);
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/${mode === 'signup' ? 'register' : 'login'}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ name: fullName.trim(), email: email.trim(), password }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || 'Authentication failed.');
+      onAuthSuccess({ fullName: result.user?.name, email: result.user?.email, remember: true });
+    } catch (err) {
+      setError(err.message || 'Could not connect to Clarivo server. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
-    if (!email.includes('@') || !email.includes('.')) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-    onAuthSuccess({
-      fullName: mode === 'signup' ? fullName.trim() : null,
-      email: email.trim(),
-      remember,
-    });
-  };
-
-  const handleDemoLogin = () => {
-    onAuthSuccess({
-      fullName: 'Aarav Sharma',
-      email: 'aarav@clarivo.app',
-      remember: true,
-    });
   };
 
   const handleOAuthLogin = (provider) => {
-    const profiles = {
-      Google: { fullName: 'Aarav Sharma', email: 'aarav.google@clarivo.app' },
-      Fiverr: { fullName: 'Aarav Freelancer', email: 'aarav.fiverr@clarivo.app' },
-      GitHub: { fullName: 'aarav-dev', email: 'aarav.github@clarivo.app' },
-    };
-    const chosen = profiles[provider] || { fullName: 'Aarav Sharma', email: 'aarav@clarivo.app' };
-    onAuthSuccess({ ...chosen, remember: true });
+    if (provider === 'Google') {
+      window.location.href = `${API_BASE}/api/auth/google`;
+      return;
+    }
+    setError('Fiverr sign-in is not available yet because approved Fiverr API access is required.');
   };
 
   return (
@@ -474,7 +469,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
             className="w-full py-3 rounded-xl font-bold text-white bg-gradient-to-r from-violet-700 via-fuchsia-600 to-indigo-600 border border-violet-300/60 shadow-[0_0_18px_rgba(168,85,247,.5)] transition hover:brightness-125 hover:shadow-[0_0_28px_rgba(168,85,247,.75)] active:scale-[0.99]"
             style={{}}
           >
-            {mode === 'login' ? 'Sign In to CLARIVO' : 'Create Account & Enter'}
+            {submitting ? 'Connecting…' : mode === 'login' ? 'Sign In to CLARIVO' : 'Create Account & Enter'}
           </button>
         </form>
 
@@ -503,7 +498,7 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
 
         <button
           type="button"
-          onClick={handleDemoLogin}
+          onClick={() => setError('Demo sign-in is disabled. Please create an account or sign in.')}
           className="mt-3 w-full py-2 rounded-xl bg-[#050b19] hover:bg-violet-500/10 border border-violet-300/25 text-[11px] font-mono text-slate-300 transition"
         >
           Instant Demo Sign-In
@@ -765,13 +760,35 @@ export default function App() {
     }
   });
 
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    try {
-      return localStorage.getItem(AUTH_KEY) === 'true';
-    } catch {
-      return false;
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const authResult = params.get('auth');
+    if (authResult === 'failed') {
+      window.history.replaceState({}, '', window.location.pathname);
+      return;
     }
-  });
+    const verifySession = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
+        if (!response.ok) throw new Error('No active session');
+        const result = await response.json();
+        if (!active || !result.user) return;
+        setSettings((p) => ({ ...p, profile: { ...p.profile, fullName: result.user.name || p.profile.fullName, email: result.user.email || p.profile.email } }));
+        setIsAuthenticated(true);
+        if (authResult === 'success') setShowPostLoginLoader(true);
+        if (authResult) window.history.replaceState({}, '', window.location.pathname);
+      } catch {
+        if (active && authResult === 'success') {
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      }
+    };
+    verifySession();
+    return () => { active = false; };
+  }, []);
 
   const [showPostLoginLoader, setShowPostLoginLoader] = useState(false);
   const [workspaceInitialized, setWorkspaceInitialized] = useState(false);
@@ -911,7 +928,7 @@ export default function App() {
   const activeWsMeta = WORKSPACES.find((w) => w.id === activeWs);
   const activeModuleStatus = activeWs ? moduleStatuses[activeWs] : null;
 
-  const handleAuthSuccess = ({ fullName, email, remember }) => {
+  const handleAuthSuccess = ({ fullName, email }) => {
     setSettings((p) => ({
       ...p,
       profile: {
@@ -923,10 +940,7 @@ export default function App() {
     setWorkspaceInitialized(false);
     setShowPostLoginLoader(true);
     setIsAuthenticated(true);
-    try {
-      if (remember) localStorage.setItem(AUTH_KEY, 'true');
-      else localStorage.removeItem(AUTH_KEY);
-    } catch {}
+    try { localStorage.removeItem(AUTH_KEY); } catch {}
   };
 
   if (!isAuthenticated) {
@@ -1167,6 +1181,7 @@ export default function App() {
                   setLogoutModalOpen(false);
                   setActiveWs(null);
                   setActiveSettingsSection(null);
+                  fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
                   setIsAuthenticated(false);
                   try { localStorage.removeItem(AUTH_KEY); } catch {}
                   showToast('Logged out successfully');
