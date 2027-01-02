@@ -941,15 +941,16 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       // A strong dolly-in makes the selected sign feel like it travels toward the viewer.
       const desiredDist = currentActiveId
         ? (window.innerWidth >= 1024 ? 10.8 : window.innerWidth >= 640 ? 12.6 : 15.2)
-        : targetDist + cameraDolly;
-      // Keep hover zoom optical rather than aggressively dollying the camera.
-      // A smaller, steady zoom prevents the board from sliding out from under the pointer.
-      camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : 0.035);
+        : hoveredMesh
+          ? targetDist * 0.72 + cameraDolly
+          : targetDist + cameraDolly;
+      camera.position.z += (desiredDist - camera.position.z) * (currentActiveId ? 0.055 : hoveredMesh ? 0.065 : 0.035);
 
+      // Open at 1.5x; selected boards may zoom in slightly further.
       const desiredZoom = currentActiveId
         ? SELECTED_CAMERA_ZOOM
         : hoveredMesh
-          ? 1.42
+          ? 2.35
           : Math.max(MIN_CAMERA_ZOOM, OVERVIEW_CAMERA_ZOOM);
       camera.zoom += (desiredZoom - camera.zoom) * (currentActiveId ? 0.045 : 0.035);
       camera.updateProjectionMatrix();
