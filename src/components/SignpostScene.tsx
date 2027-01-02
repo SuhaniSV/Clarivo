@@ -739,45 +739,64 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
     let rotationAudioContext = null;
     let rotationAudioGain = null;
     let rotationOscillator = null;
+    let rotationNoiseSource = null;
+    let rotationSoundStarted = false;
     const startRotationSound = () => {
+      if (rotationSoundStarted) return;
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass || rotationAudioContext) return;
-        rotationAudioContext = new AudioContextClass();
-        rotationAudioGain = rotationAudioContext.createGain();
-        rotationAudioGain.gain.setValueAtTime(0.0001, rotationAudioContext.currentTime);
-        rotationAudioGain.gain.linearRampToValueAtTime(0.028, rotationAudioContext.currentTime + 0.12);
-        const filter = rotationAudioContext.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 520;
-        rotationOscillator = rotationAudioContext.createOscillator();
-        rotationOscillator.type = 'sawtooth';
-        rotationOscillator.frequency.value = 74;
-        rotationOscillator.connect(filter);
+        if (!AudioContextClass) return;
+        const context = new AudioContextClass();
+        rotationAudioContext = context;
+        rotationAudioGain = context.createGain();
+        rotationAudioGain.gain.setValueAtTime(0.0001, context.currentTime);
+        rotationAudioGain.gain.linearRampToValueAtTime(0.16, context.currentTime + 0.08);
+        const filter = context.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 420;
+        filter.Q.value = 0.7;
+        const noiseBuffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < noiseData.length; i++) noiseData[i] = (Math.random() * 2 - 1) * 0.6;
+        rotationNoiseSource = context.createBufferSource();
+        rotationNoiseSource.buffer = noiseBuffer;
+        rotationNoiseSource.loop = true;
+        rotationNoiseSource.connect(filter);
         filter.connect(rotationAudioGain);
-        rotationAudioGain.connect(rotationAudioContext.destination);
+        rotationAudioGain.connect(context.destination);
+        rotationOscillator = context.createOscillator();
+        const toneGain = context.createGain();
+        rotationOscillator.type = 'sawtooth';
+        rotationOscillator.frequency.value = 92;
+        toneGain.gain.value = 0.035;
+        rotationOscillator.connect(toneGain);
+        toneGain.connect(context.destination);
+        rotationNoiseSource.start();
         rotationOscillator.start();
-        rotationAudioContext.resume().catch(() => {});
+        context.resume().then(() => { rotationSoundStarted = true; }).catch(() => {});
       } catch {}
     };
     const stopRotationSound = () => {
-      if (!rotationAudioContext) return;
       const context = rotationAudioContext;
+      if (!context) return;
       try {
         rotationAudioGain.gain.cancelScheduledValues(context.currentTime);
-        rotationAudioGain.gain.setTargetAtTime(0.0001, context.currentTime, 0.08);
-        rotationOscillator.stop(context.currentTime + 0.32);
+        rotationAudioGain.gain.setTargetAtTime(0.0001, context.currentTime, 0.12);
+        rotationNoiseSource?.stop(context.currentTime + 0.45);
+        rotationOscillator?.stop(context.currentTime + 0.45);
       } catch {}
       rotationAudioContext = null;
       rotationAudioGain = null;
       rotationOscillator = null;
-      window.setTimeout(() => context.close().catch(() => {}), 420);
+      rotationNoiseSource = null;
+      rotationSoundStarted = false;
+      window.setTimeout(() => context.close().catch(() => {}), 550);
     };
 
     const onPointerDown = (e) => {
       if (e.target !== renderer.domElement) return;
       isDragging = true;
-      startRotationSound();
+      rotationSoundStarted = false;
       prevX = e.clientX;
       prevY = e.clientY;
     };
@@ -802,6 +821,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       }
 
       if (isDragging) {
+        if (Math.abs(e.clientX - prevX) + Math.abs(e.clientY - prevY) > 2) startRotationSound();
         targetRotY += (e.clientX - prevX) * 0.008;
         targetCamY = Math.max(-2.6, Math.min(4.6, targetCamY + (e.clientY - prevY) * 0.012));
         prevX = e.clientX;
