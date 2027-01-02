@@ -1201,7 +1201,7 @@ export default function App() {
                 {activeWs === 'ai' && <WorkspaceAI data={data} setData={setData} logActivity={logActivity} showToast={showToast} onJump={openWorkspace} />}
                 {activeWs === 'requirements' && <WorkspaceRequirements data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
                 {activeWs === 'client' && <WorkspaceClient data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
-                {activeWs === 'brief' && <WorkspaceBrief data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
+                {activeWs === 'brief' && <WorkspaceBrief data={data} setData={setData} logActivity={logActivity} showToast={showToast} accentColor={activeWsMeta.color} />}
                 {activeWs === 'scope' && <WorkspaceScope data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
                 {activeWs === 'tasks' && <WorkspaceTasks data={data} setData={setData} logActivity={logActivity} showToast={showToast} />}
                 {activeWs === 'export' && <WorkspaceExport data={data} showToast={showToast} />}
@@ -1466,24 +1466,24 @@ function WorkspaceClient({ data, setData, logActivity, showToast }) {
 /* -------------------------------------------------------------------------- */
 /* WORKSPACE 04 — BRIEF STUDIO                                                */
 /* -------------------------------------------------------------------------- */
-function WorkspaceBrief({ data, setData }) {
+function WorkspaceBrief({ data, setData, logActivity, showToast, accentColor = '#e2b857' }) {
   const [activeSec, setActiveSec] = useState(BRIEF_SECTION_KEYS[0]);
   return (
-    <div className="grid md:grid-cols-3 gap-4 text-xs">
-      <div className="space-y-1 max-h-[60vh] overflow-y-auto">
+    <div className="grid md:grid-cols-3 gap-4 text-xs" style={{ '--brief-accent': accentColor }}>
+      <div className="space-y-1 max-h-[60vh] overflow-y-auto rounded-2xl p-2 border" style={{ borderColor: `${accentColor}30`, background: `linear-gradient(145deg, ${accentColor}0d, rgba(2,10,18,.28))` }}>
         {BRIEF_SECTION_KEYS.map((sec) => (
-          <button key={sec} onClick={() => setActiveSec(sec)} className={`w-full text-left px-3 py-2 rounded-xl ${activeSec === sec ? 'bg-[#e2b857]/20 text-[#e2b857]' : 'hover:bg-white/5 text-slate-300'}`}>
+          <button key={sec} onClick={() => setActiveSec(sec)} className="w-full text-left px-3 py-2 rounded-xl transition-all duration-200" style={activeSec === sec ? { background: `${accentColor}27`, color: accentColor, border: `1px solid ${accentColor}75`, boxShadow: `0 0 18px ${accentColor}20, inset 3px 0 0 ${accentColor}` } : { color: '#cbd5e1', border: '1px solid transparent' }}>
             {sec}
           </button>
         ))}
       </div>
-      <div className="md:col-span-2">
-        <h3 className="font-bold text-sm text-white mb-2">{activeSec}</h3>
+      <div className="md:col-span-2 rounded-2xl p-3 sm:p-4 border" style={{ borderColor: `${accentColor}38`, background: `radial-gradient(circle at 100% 0%, ${accentColor}12, transparent 48%), rgba(2,10,18,.24)`, boxShadow: `0 0 28px ${accentColor}0b` }}>
+        <h3 className="font-bold text-sm mb-3" style={{ color: accentColor }}>{activeSec}</h3>
         <textarea
           value={data.briefSections[activeSec] || ''}
           onChange={(e) => setData((p) => ({ ...p, briefSections: { ...p.briefSections, [activeSec]: e.target.value } }))}
           rows={14}
-          className="w-full rounded-xl bg-black/40 border border-white/10 p-3.5 font-mono text-slate-100"
+          className="w-full rounded-xl bg-black/50 p-3.5 font-mono text-slate-100 outline-none transition-shadow" style={{ border: `1px solid ${accentColor}55`, boxShadow: `inset 0 0 24px ${accentColor}0b, 0 0 16px ${accentColor}12`, caretColor: accentColor }}
         />
       </div>
     </div>
