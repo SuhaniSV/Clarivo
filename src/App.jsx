@@ -133,7 +133,7 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
     <div className="fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[84vh] rounded-3xl border border-white/15 bg-[#07161b] text-slate-100 shadow-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-3xl max-h-[84vh] rounded-3xl border border-violet-400/25 bg-[#080611] text-slate-100 shadow-[0_24px_90px_rgba(0,0,0,.65),0_0_38px_rgba(124,58,237,.14)] overflow-hidden flex flex-col"
       >
         <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
           <div className="font-bold text-sm tracking-wide">Profile &amp; Settings</div>
@@ -160,38 +160,37 @@ function ProfileSettingsModal({ section, setSection, settings, setSettings, onCl
           <div className="flex-1 p-5 overflow-y-auto text-xs space-y-4">
             {section === 'profile' && (
               <div className="space-y-4">
-                <div className="relative overflow-hidden rounded-2xl border border-amber-200/20 bg-gradient-to-br from-[#123344] via-[#0b1c2b] to-[#111827] p-5">
-                  <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full border border-cyan-200/10" />
-                  <div className="pointer-events-none absolute -right-2 -top-6 h-24 w-24 rounded-full border border-amber-200/15" />
+                <div className="relative overflow-hidden rounded-2xl border border-violet-400/25 bg-gradient-to-br from-[#211044] via-[#100b25] to-[#090817] p-5 shadow-[0_0_30px_rgba(124,58,237,.12)]">
+                  <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full border border-violet-300/15" />
+                  <div className="pointer-events-none absolute -right-2 -top-6 h-24 w-24 rounded-full border border-fuchsia-300/15" />
                   <div className="relative flex items-center gap-4">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-amber-200/45 bg-gradient-to-br from-amber-200 to-[#a96d32] text-2xl font-extrabold text-[#10202a] shadow-[0_0_28px_rgba(226,184,87,.22)]">{settings.profile.fullName.slice(0, 1).toUpperCase()}</div>
+                    <div className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-violet-300/50 bg-gradient-to-br from-violet-300 to-fuchsia-500 text-2xl font-extrabold text-white shadow-[0_0_28px_rgba(168,85,247,.32)]">{settings.profile.fullName.slice(0, 1).toUpperCase()}</div>
                     <div className="min-w-0">
-                      <div className="clarivo-mono text-[9px] text-cyan-200/65">ACCOUNT IDENTITY</div>
+                      <div className="clarivo-mono text-[9px] text-violet-200/75">ACCOUNT IDENTITY</div>
                       <h3 className="mt-1 truncate text-lg font-bold text-white">My Profile</h3>
                       <p className="mt-0.5 truncate text-[11px] text-slate-400">Manage your Clarivo identity</p>
                     </div>
                   </div>
-                  <div className="relative mt-4 flex items-center gap-2 text-[10px] text-emerald-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.8)]" /> Local session active</div>
+                  <div className="relative mt-4 flex items-center gap-2 text-[10px] text-violet-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.8)]" /> Local session active</div>
                 </div>
                 <label className="block space-y-1">
                   <span className="text-slate-400">Full Name</span>
                   <input
                     value={settings.profile.fullName}
-                    onChange={(e) => setSettings((p) => ({ ...p, profile: { ...p.profile, fullName: e.target.value } }))}
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-white"
+                    readOnly
+                    aria-readonly="true"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-violet-300/20 text-slate-300 cursor-not-allowed"
                   />
                 </label>
                 <label className="block space-y-1">
                   <span className="text-slate-400">Email</span>
                   <input
                     value={settings.profile.email}
-                    onChange={(e) => setSettings((p) => ({ ...p, profile: { ...p.profile, email: e.target.value } }))}
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-white"
+                    readOnly
+                    aria-readonly="true"
+                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-violet-300/20 text-slate-300 cursor-not-allowed"
                   />
                 </label>
-                <button onClick={() => showToast('Profile saved')} className="px-4 py-2 rounded-xl font-semibold text-[#040d10]" style={{ backgroundColor: activeTheme.accent }}>
-                  Save Profile
-                </button>
               </div>
             )}
             {section === 'appearance' && (
