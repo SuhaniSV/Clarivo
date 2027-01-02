@@ -736,80 +736,11 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
     const focusWhite = new THREE.Color('#ffffff');
     const focusDim = new THREE.Color('#66737a');
     const sideFocusDim = new THREE.Color('#344148');
-    let rotationAudioContext = null;
-    let rotationAudioGain = null;
-    let rotationNoiseSource = null;
-    let rotationOscillator = null;
-    const startRotationSound = () => {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!rotationAudioContext) {
-          const context = new AudioContextClass();
-          rotationAudioContext = context;
-          const master = context.createGain();
-          master.gain.value = 0.0001;
-          master.connect(context.destination);
-          rotationAudioGain = master;
 
-          // A continuous rotating bearing / gear whirr, not a short whoosh.
-          const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
-          const samples = buffer.getChannelData(0);
-          for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * 0.45;
-          const noise = context.createBufferSource();
-          noise.buffer = buffer;
-          noise.loop = true;
-          const band = context.createBiquadFilter();
-          band.type = 'bandpass';
-          band.frequency.value = 680;
-          band.Q.value = 0.8;
-          const noiseLevel = context.createGain();
-          noiseLevel.gain.value = 0.55;
-          noise.connect(band);
-          band.connect(noiseLevel);
-          noiseLevel.connect(master);
-          noise.start();
-          rotationNoiseSource = noise;
-
-          const motor = context.createOscillator();
-          motor.type = 'triangle';
-          motor.frequency.value = 118;
-          const motorLevel = context.createGain();
-          motorLevel.gain.value = 0.22;
-          motor.connect(motorLevel);
-          motorLevel.connect(master);
-          motor.start();
-          rotationOscillator = motor;
-        }
-        const context = rotationAudioContext;
-        context.resume().then(() => {
-          rotationAudioGain.gain.cancelScheduledValues(context.currentTime);
-          rotationAudioGain.gain.setTargetAtTime(0.20, context.currentTime, 0.035);
-        }).catch(() => {});
-      } catch {}
-    };
-    const stopRotationSound = () => {
-      const context = rotationAudioContext;
-      if (!context) return;
-      try {
-        rotationAudioGain.gain.cancelScheduledValues(context.currentTime);
-        rotationAudioGain.gain.setTargetAtTime(0.0001, context.currentTime, 0.16);
-      } catch {}
-      window.setTimeout(() => {
-        if (rotationAudioContext !== context) return;
-        try { rotationNoiseSource?.stop(); rotationOscillator?.stop(); } catch {}
-        context.close().catch(() => {});
-        rotationAudioContext = null;
-        rotationAudioGain = null;
-        rotationNoiseSource = null;
-        rotationOscillator = null;
-      }, 900);
-    };
 
     const onPointerDown = (e) => {
       if (e.target !== renderer.domElement) return;
       isDragging = true;
-      startRotationSound();
       prevX = e.clientX;
       prevY = e.clientY;
     };
@@ -835,7 +766,6 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
 
       if (isDragging) {
         const rotationDelta = Math.abs(e.clientX - prevX);
-        if (rotationDelta > 0.5) startRotationSound();
         targetRotY += (e.clientX - prevX) * 0.008;
         targetCamY = Math.max(-2.6, Math.min(4.6, targetCamY + (e.clientY - prevY) * 0.012));
         prevX = e.clientX;
@@ -874,7 +804,7 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       }
     };
 
-    const onPointerUp = () => { isDragging = false; stopRotationSound(); };
+    const onPointerUp = () => { isDragging = false; };
     const onResetView = (e) => {
       if (e.target !== renderer.domElement || activeWsRef.current) return;
       targetRotY = 0;
@@ -1254,7 +1184,6 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
-      stopRotationSound();
       renderer.domElement.removeEventListener('click', onClick);
       renderer.domElement.removeEventListener('dblclick', onResetView);
       renderer.domElement.removeEventListener('wheel', onWheel);
