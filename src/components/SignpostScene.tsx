@@ -153,6 +153,55 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       rootGroup.add(edge);
     });
 
+    // Blue-red festive jhalar wrapped neatly around the pole.
+    const jhalarBlue = new THREE.MeshStandardMaterial({
+      color: '#168cff',
+      emissive: '#087bff',
+      emissiveIntensity: 1.05,
+      metalness: 0.35,
+      roughness: 0.24,
+    });
+    const jhalarRed = new THREE.MeshStandardMaterial({
+      color: '#ff304f',
+      emissive: '#ff173d',
+      emissiveIntensity: 1.0,
+      metalness: 0.3,
+      roughness: 0.24,
+    });
+    const jhalarPoints = { blue: [], red: [] };
+    const jhalarSegments = 720;
+    for (let i = 0; i <= jhalarSegments; i++) {
+      const progress = i / jhalarSegments;
+      const angle = progress * Math.PI * 2 * 9;
+      const y = -7.15 + progress * 14.3;
+      jhalarPoints.blue.push(new THREE.Vector3(
+        Math.cos(angle) * 0.255, y, Math.sin(angle) * 0.255
+      ));
+      jhalarPoints.red.push(new THREE.Vector3(
+        Math.cos(angle + Math.PI) * 0.255, y, Math.sin(angle + Math.PI) * 0.255
+      ));
+    }
+    const blueJhalar = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(jhalarPoints.blue), jhalarSegments, 0.022, 8, false),
+      jhalarBlue
+    );
+    const redJhalar = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(jhalarPoints.red), jhalarSegments, 0.022, 8, false),
+      jhalarRed
+    );
+    rootGroup.add(blueJhalar, redJhalar);
+
+    // Tiny alternating LEDs make the wrap read as a festive light garland.
+    const ledGeometry = new THREE.SphereGeometry(0.034, 12, 10);
+    for (let i = 0; i < 48; i++) {
+      const progress = i / 47;
+      const angle = progress * Math.PI * 2 * 9;
+      const y = -7.1 + progress * 14.2;
+      const led = new THREE.Mesh(ledGeometry, i % 2 === 0 ? jhalarBlue : jhalarRed);
+      led.position.set(Math.cos(angle) * 0.285, y, Math.sin(angle) * 0.285);
+      rootGroup.add(led);
+    }
+
     // Polished finial caps the upper end of the post.
     const finialStem = new THREE.Mesh(
       new THREE.CylinderGeometry(0.105, 0.16, 0.22, 24),
