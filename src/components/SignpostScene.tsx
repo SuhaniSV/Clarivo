@@ -955,10 +955,15 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       camera.zoom += (desiredZoom - camera.zoom) * (currentActiveId ? 0.045 : 0.035);
       camera.updateProjectionMatrix();
 
-      const lookX = currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
-      const lookY = currentActiveId
-        ? targetLookY
-        : 0.2 + (cinematicIdle ? Math.sin(t * 0.12) * 0.09 : 0);
+      // While hovering, anchor the camera zoom to the exact signboard under the cursor.
+      // This keeps the hovered board in focus instead of zooming toward the scene centre.
+      const hoverFocusPoint = hoveredMesh ? hoveredMesh.getWorldPosition(new THREE.Vector3()) : null;
+      const lookX = hoveredMesh && !currentActiveId
+        ? hoverFocusPoint.x
+        : currentActiveId && isDesktop ? -1.4 : cinematicIdle ? Math.sin(t * 0.15) * 0.12 : 0;
+      const lookY = hoveredMesh && !currentActiveId
+        ? hoverFocusPoint.y
+        : currentActiveId ? targetLookY : 0.2 + (cinematicIdle ? Math.sin(t * 0.12) * 0.09 : 0);
       camera.lookAt(lookX, lookY, 0);
 
       dust.rotation.y = t * 0.015;
