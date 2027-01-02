@@ -1077,6 +1077,7 @@ export default function App() {
           <FlippedModuleCard
             isFlipped={isFlipped}
             onClick={(e) => e.stopPropagation()}
+            accentColor={activeWsMeta.color}
             className="clarivo-workspace-frame relative w-full max-w-[1080px] h-[88vh] max-h-[920px]"
           >
             {/* Front Face */}
