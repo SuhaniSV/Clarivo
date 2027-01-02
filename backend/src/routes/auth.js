@@ -4,6 +4,7 @@ import passport from "passport";
 import User from "../models/User.js";
 
 const router = Router();
+const frontendAppUrl = process.env.FRONTEND_APP_URL || "https://suhanisv.github.io/Clarivo";
 const safeUser = (user) => ({ id: user.id, name: user.name, email: user.email, avatar: user.avatar, provider: user.provider });
 const requireAuth = (req, res, next) => req.isAuthenticated() ? next() : res.status(401).json({ message: "Please sign in first." });
 
@@ -34,8 +35,8 @@ router.get("/google", (req, res, next) => {
   passport.authenticate("google", { scope: ["profile", "email"] })(req, res, next);
 });
 router.get("/google/callback", (req, res, next) => {
-  passport.authenticate("google", { failureRedirect: (process.env.FRONTEND_URL || "https://suhanisv.github.io") + "/?auth=failed" })(req, res, () => {
-    req.session.save(() => res.redirect((process.env.FRONTEND_URL || "https://suhanisv.github.io") + "/?auth=success"));
+  passport.authenticate("google", { failureRedirect: frontendAppUrl + "/?auth=failed" })(req, res, () => {
+    req.session.save(() => res.redirect(frontendAppUrl + "/?auth=success"));
   });
 });
 
