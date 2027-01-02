@@ -1457,7 +1457,16 @@ function WorkspaceRequirements({ data, setData, logActivity, showToast }) {
                 <td className="p-3 font-mono text-cyan-300">{r.id}</td>
                 <td className="p-3 font-medium text-white">{r.title}</td>
                 <td className="p-3 text-slate-300">{r.category}</td>
-                <td className="p-3"><StatusBadge status={r.status} /></td>
+                <td className="p-3">
+                  <select value={r.status} onChange={(e) => {
+                    const status = e.target.value;
+                    setData((p) => ({ ...p, requirements: p.requirements.map((item) => item.id === r.id ? { ...item, status } : item) }));
+                    logActivity('02 REQUIREMENT CLASSIFICATION', `Updated ${r.id} to ${status}`);
+                    showToast(`${r.id} marked ${status}`);
+                  }} className="rounded-lg border border-white/10 bg-[#071521] px-2 py-1 text-[10px] text-white">
+                    {['Confirmed', 'Unclear', 'Missing'].map((status) => <option key={status} value={status}>{status}</option>)}
+                  </select>
+                </td>
                 <td className="p-3 text-slate-300">{r.scope}</td>
               </tr>
             ))}
@@ -1509,10 +1518,37 @@ function WorkspaceClient({ data, setData, logActivity, showToast }) {
         <button type="submit" className="px-4 py-2 rounded-xl bg-[#e2b857] text-[#040d10] font-semibold">Send</button>
       </form>
       <div className="space-y-2 pt-2">
+        <div className="font-mono text-[10px] tracking-[.16em] text-[#e2b857]">PRIORITISED CLARIFICATION QUESTIONS</div>
         {data.questions.map((q) => (
           <div key={q.id} className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">
-            <div className="flex justify-between"><span className="font-mono text-[#e2b857]">{q.id}</span><StatusBadge status={q.status} /></div>
+            <div className="flex justify-between gap-2"><span className="font-mono text-[#e2b857]">{q.id} · {q.priority || 'Normal'} PRIORITY</span><StatusBadge status={q.status} /></div>
             <div className="font-medium text-white">{q.text}</div>
+            <select value={q.status} onChange={(e) => {
+              const status = e.target.value;
+              setData((p) => ({ ...p, questions: p.questions.map((item) => item.id === q.id ? { ...item, status } : item) }));
+              logActivity('03 CLARIFICATION HUB', `Question ${q.id} marked ${status}`);
+            }} className="mt-1 rounded-lg border border-white/10 bg-[#071521] px-2 py-1 text-[10px] text-white">
+              <option>Pending</option><option>Answered</option><option>Resolved</option>
+            </select>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 rounded-2xl border border-emerald-300/20 bg-emerald-400/[0.04] p-4 space-y-3">
+        <div>
+          <div className="font-mono text-[10px] tracking-[.16em] text-emerald-300">CLIENT VERIFICATION CHECKPOINT</div>
+          <p className="mt-1 text-slate-300">Review the AI's understanding and update each requirement after the client confirms or corrects it.</p>
+        </div>
+        {data.requirements.map((r) => (
+          <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-2">
+            <span className="min-w-0 flex-1 text-white">{r.title}</span>
+            <select value={r.status} onChange={(e) => {
+              const status = e.target.value;
+              setData((p) => ({ ...p, requirements: p.requirements.map((item) => item.id === r.id ? { ...item, status } : item) }));
+              logActivity('CLIENT VERIFICATION', `Client status for ${r.id}: ${status}`);
+              showToast(`${r.id} verification updated`);
+            }} className="rounded-lg border border-white/10 bg-[#071521] px-2 py-1 text-[10px] text-white">
+              <option>Confirmed</option><option>Unclear</option><option>Missing</option>
+            </select>
           </div>
         ))}
       </div>
@@ -1587,8 +1623,22 @@ function WorkspaceTasks({ data, setData, logActivity }) {
     setData((p) => ({ ...p, tasks: p.tasks.map((t) => (t.id === id ? { ...t, status } : t)) }));
     logActivity('06 TASK STATION', `Moved ${id} to ${status}`);
   };
+  const generateChecklist = () => {
+    const generated = data.requirements.filter((r) => r.status === 'Confirmed').map((r, index) => ({
+      id: 'DEL-' + String(index + 1).padStart(3, '0'),
+      title: r.title,
+      status: 'Not Started',
+    }));
+    setData((p) => ({ ...p, tasks: generated }));
+    logActivity('06 DELIVERABLES CHECKLIST', `Generated ${generated.length} deliverables from confirmed requirements`);
+  };
   return (
-    <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+    <div className="space-y-4 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/20 bg-amber-300/[0.04] p-4">
+        <div><div className="font-mono text-[10px] tracking-[.16em] text-amber-300">ACTIONABLE DELIVERABLES</div><p className="mt-1 text-slate-300">Build the checklist directly from client-confirmed requirements.</p></div>
+        <button onClick={generateChecklist} className="rounded-xl bg-amber-300 px-3 py-2 font-semibold text-[#171204]">Generate from Confirmed Requirements</button>
+      </div>
+      <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
       {statuses.map((st) => (
         <div key={st} className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 space-y-2.5">
           <div className="font-mono uppercase text-amber-300">{st}</div>
@@ -1602,6 +1652,7 @@ function WorkspaceTasks({ data, setData, logActivity }) {
           ))}
         </div>
       ))}
+      </div>
     </div>
   );
 }
