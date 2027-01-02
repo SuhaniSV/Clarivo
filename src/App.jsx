@@ -357,29 +357,30 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
     >
       <AnimatedBackground paletteId={paletteId} />
       {introVisible && (
-        <div className="fixed inset-0 z-[120] overflow-hidden bg-[#101010] text-[#f0443e]" aria-label="Scroll to enter Clarivo">
-          <div className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)', backgroundSize: '54px 54px' }} />
+        <div className="fixed inset-0 z-[120] overflow-hidden bg-[#030403] text-[#eee9d7]" aria-label="Scroll to enter Clarivo">
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 48%, rgba(92,105,61,.20), transparent 58%), radial-gradient(ellipse at 50% 100%, rgba(24,39,28,.28), transparent 60%)' }} />
+          <div className="absolute inset-0 opacity-35" style={{ backgroundImage: 'radial-gradient(rgba(232,222,180,.55) .7px, transparent .9px)', backgroundSize: '47px 47px' }} />
           <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
             <div
-              className="w-full px-[3vw] text-left font-black uppercase leading-[.76] tracking-[-.085em] will-change-transform"
+              className="w-full px-[4vw] text-left font-black uppercase leading-[.78] tracking-[-.075em] will-change-transform"
               style={{
-                transform: `scale(${1 + introProgress * 2.9})`,
+                transform: `scale(${1 + introProgress * 3.1})`,
                 opacity: Math.max(0, 1 - introProgress * 1.12),
                 transition: 'transform 80ms linear, opacity 180ms ease-out',
                 fontFamily: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
               }}
             >
-              <div className="whitespace-nowrap" style={{ fontSize: 'clamp(5.4rem, 22vw, 23rem)' }}>PIXEL-</div>
-              <div className="whitespace-nowrap" style={{ fontSize: 'clamp(5.4rem, 22vw, 23rem)' }}>PAIR</div>
-              <div className="mt-[2vh] whitespace-nowrap text-[#eee9d7]" style={{ fontSize: 'clamp(3.6rem, 13vw, 14rem)' }}>CLARIVO</div>
+              <div className="whitespace-nowrap" style={{ fontSize: 'clamp(4.6rem, 19vw, 20rem)', color: '#d8c98e', textShadow: '0 0 24px rgba(190,165,91,.20)' }}>PIXEL PAIR</div>
+              <div className="mt-[2.5vh] whitespace-nowrap" style={{ fontSize: 'clamp(4.2rem, 16vw, 17rem)', color: '#eee9d7', textShadow: '0 0 18px rgba(205,169,75,.12)' }}>CLARIVO</div>
+              <div className="mt-5 text-[clamp(10px,1.2vw,17px)] font-mono font-medium tracking-[.42em] text-[#b8c58b]">TURN UNCLEAR IDEAS INTO CLEAR PROJECT BRIEFS</div>
             </div>
           </div>
-          <div className="absolute right-6 top-6 border border-white/25 px-3 py-2 text-xs font-mono tracking-widest text-white/75">01 / 08</div>
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] font-mono uppercase tracking-[.38em] text-white/65" style={{ opacity: 1 - introProgress }}>
+          <div className="absolute right-6 top-6 border border-amber-200/25 px-3 py-2 text-xs font-mono tracking-widest text-[#d8c98e]/75">PIXEL PAIR · 01 / 08</div>
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] font-mono uppercase tracking-[.38em] text-[#d8c98e]/75" style={{ opacity: 1 - introProgress }}>
             <span>Scroll to enter</span>
             <span className="text-2xl leading-none animate-bounce">↓</span>
           </div>
-          <button type="button" onClick={() => setIntroVisible(false)} className="absolute bottom-7 right-7 border border-white/25 px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-white/65 hover:text-white hover:border-white/60">Skip intro ↗</button>
+          <button type="button" onClick={() => setIntroVisible(false)} className="absolute bottom-7 right-7 border border-amber-200/25 px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-[#d8c98e]/70 hover:text-[#eee9d7] hover:border-amber-200/60">Skip intro ↗</button>
         </div>
       )}
       <style>{`
@@ -395,41 +396,6 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
       <div className={`pointer-events-none absolute bottom-5 left-1/2 z-20 -translate-x-1/2 flex flex-col items-center gap-1 text-[9px] font-mono uppercase tracking-[.32em] text-[#d8c98e]/65 transition-opacity duration-700 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
         <span>Scroll to explore Clarivo</span>
         <span className="text-lg leading-none animate-bounce">⌄</span>
-      </div>
-
-      {/* Left Showcase Panel */}
-      <div
-        className={`relative z-10 overflow-hidden w-full max-w-[540px] border-0 bg-transparent p-2 sm:p-3 lg:scale-100 origin-center space-y-6 transition-all duration-700 ${
-          mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
-        }`}
-      >
-        <div
-          className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent"
-          style={{ animation: 'clarivoSweep 5.5s ease-in-out infinite' }}
-        />
-        <div className="space-y-1.5 relative">
-          <div
-            className="clarivo-display text-5xl sm:text-6xl lg:text-7xl leading-none"
-            style={{ color: '#d8c98e', textShadow: '0 0 18px rgba(190,165,91,.35)' }}
-          >
-            PIXEL PAIR
-          </div>
-          <div className="text-[11px] font-mono uppercase tracking-[0.34em] text-slate-300/90 py-0.5">
-            PRESENTS
-          </div>
-          <div
-            className="clarivo-display text-5xl sm:text-6xl lg:text-7xl tracking-wide leading-none text-[#eee9d7] italic drop-shadow-[0_0_18px_rgba(205,169,75,.18)]"
-          >
-            CLARIVO
-          </div>
-        </div>
-        <h1 className="clarivo-display text-3xl sm:text-4xl leading-tight relative">
-          Turn Unclear Ideas
-          <span className="clarivo-italic-accent mt-1 block" style={{ color: '#b8c58b', textShadow: '0 0 16px rgba(139,164,102,.3)' }}>Into Clear Project Briefs.</span>
-        </h1>
-        <p className="text-sm sm:text-base text-slate-300 leading-relaxed relative max-w-[34rem]">
-          Explore all 8 interactive workspaces on a 3D signpost, detect contradictions, and export client-ready briefs.
-        </p>
       </div>
 
       {/* Right Auth Card */}
