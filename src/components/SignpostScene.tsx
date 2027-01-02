@@ -77,12 +77,12 @@ export default function SignpostScene({ activeWorkspace, onOpenWorkspace, onHove
       window.innerWidth >= 640 ? 21.2 : 24.5
     );
 
-    const MIN_CAMERA_ZOOM = 1.5;
-    const OVERVIEW_CAMERA_ZOOM = 1.5;
-    const SELECTED_CAMERA_ZOOM = 1.6;
+    const MIN_CAMERA_ZOOM = 1.0;
+    const OVERVIEW_CAMERA_ZOOM = 1.0;
+    const SELECTED_CAMERA_ZOOM = 1.12;
 
     const camera = new THREE.PerspectiveCamera(getCameraFov(), (el.clientWidth || window.innerWidth) / (el.clientHeight || window.innerHeight), 0.1, 100);
-    // Open at 1.5x. All zoom-out interactions are capped so the signpost never drops below 1.5x.
+    // Open at a comfortable 1x overview so every signboard and navigation control stays accessible.
     camera.zoom = OVERVIEW_CAMERA_ZOOM;
     camera.updateProjectionMatrix();
     camera.position.set(0.15, 1.35, getOverviewDistance());
