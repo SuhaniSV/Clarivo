@@ -281,15 +281,52 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
   const [error, setError] = useState('');
   const [mounted, setMounted] = useState(false);
   const [introFinished, setIntroFinished] = useState(false);
+  const [scrollZoom, setScrollZoom] = useState(0);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
-    const introTimer = window.setTimeout(() => setIntroFinished(true), 2300);
-    return () => {
-      cancelAnimationFrame(id);
-      window.clearTimeout(introTimer);
-    };
+    return () => cancelAnimationFrame(id);
   }, []);
+
+  useEffect(() => {
+    if (introFinished) return undefined;
+    let touchStartY = null;
+    const advance = (amount) => {
+      setScrollZoom((current) => {
+        const next = Math.max(0, Math.min(1, current + amount));
+        if (next >= 1) window.setTimeout(() => setIntroFinished(true), 360);
+        return next;
+      });
+    };
+    const onWheel = (event) => {
+      if (event.deltaY > 0) {
+        event.preventDefault();
+        advance(Math.min(0.24, event.deltaY / 950));
+      } else if (event.deltaY < 0) {
+        event.preventDefault();
+        advance(Math.max(-0.18, event.deltaY / 950));
+      }
+    };
+    const onTouchStart = (event) => { touchStartY = event.touches?.[0]?.clientY ?? null; };
+    const onTouchMove = (event) => {
+      if (touchStartY === null) return;
+      const nextY = event.touches?.[0]?.clientY ?? touchStartY;
+      const delta = touchStartY - nextY;
+      if (Math.abs(delta) > 2) {
+        event.preventDefault();
+        advance(delta / 520);
+        touchStartY = nextY;
+      }
+    };
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+    };
+  }, [introFinished]);
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -328,6 +365,30 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
       }`}
     >
       <AnimatedBackground paletteId={paletteId} />
+      {!introFinished && (
+        <div className="fixed inset-0 z-[140] overflow-hidden bg-[#030403] text-[#eee9d7]" aria-label="Scroll to enter Clarivo">
+          <div className="absolute inset-0 opacity-45" style={{ background: 'radial-gradient(ellipse at 50% 55%, rgba(80,91,48,.22), transparent 58%), radial-gradient(circle at 15% 20%, rgba(255,255,255,.08) 1px, transparent 1.5px)' }} />
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center will-change-transform"
+            style={{
+              transform: `scale(${1 + scrollZoom * 2.7})`,
+              opacity: Math.max(0, 1 - scrollZoom * 1.12),
+              transition: 'transform 90ms linear, opacity 180ms ease-out',
+            }}
+          >
+            <div className="clarivo-display font-black uppercase leading-[.78] tracking-[-.075em] whitespace-nowrap" style={{ fontSize: 'clamp(4.4rem, 17vw, 16rem)', color: '#d8c98e', textShadow: '0 0 28px rgba(190,165,91,.18)' }}>
+              PIXEL PAIR
+            </div>
+            <div className="mt-5 clarivo-display font-black uppercase leading-[.78] tracking-[-.075em] whitespace-nowrap" style={{ fontSize: 'clamp(4.8rem, 19vw, 18rem)', color: '#eee9d7' }}>
+              CLARIVO
+            </div>
+          </div>
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] font-mono uppercase tracking-[.38em] text-[#d8c98e]/75" style={{ opacity: 1 - scrollZoom }}>
+            <span>Scroll to enter</span>
+            <span className="text-xl leading-none animate-bounce">↓</span>
+          </div>
+        </div>
+      )}
       {!introFinished && (
         <div className="clarivo-login-ignition pointer-events-none fixed inset-0 z-[150] overflow-hidden" aria-hidden="true">
           <div className="clarivo-ignition-vignette absolute inset-0" />
