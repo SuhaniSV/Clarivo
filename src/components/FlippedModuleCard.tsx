@@ -1,11 +1,12 @@
 import React from 'react';
 
-export default function FlippedModuleCard({ isFlipped, onClick, className = '', children }) {
+export default function FlippedModuleCard({ isFlipped, onClick, className = '', accentColor = '#a78bfa', children }) {
   return (
     <div
       onClick={onClick}
       className={`clarivo-flip-card ${className}`}
       style={{
+        '--workspace-accent': accentColor,
         perspective: '1600px',
         transformStyle: 'preserve-3d',
         WebkitTransformStyle: 'preserve-3d',
@@ -13,7 +14,7 @@ export default function FlippedModuleCard({ isFlipped, onClick, className = '', 
         willChange: 'transform, filter',
         backfaceVisibility: 'visible',
         filter: isFlipped
-          ? 'drop-shadow(0 28px 46px rgba(0,0,0,.30))'
+          ? `drop-shadow(0 28px 46px rgba(0,0,0,.30)) drop-shadow(0 0 24px ${accentColor}55)`
           : 'drop-shadow(0 12px 24px rgba(0,0,0,.18))',
         transform: isFlipped
           ? 'translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)'
