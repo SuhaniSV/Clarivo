@@ -224,27 +224,35 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
       pulseRef.current.startedAt = -100;
       pulseRef.current.pending = true;
     };
-
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    return (
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, []);
+
+  const pulseBridge = useMemo(() => ({
+    get current() { return pulseRef.current; },
+    set current(value) { pulseRef.current = value; },
+  }), []);
+
+  return (
     <div
       aria-hidden="true"
       className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
       style={{
-        background: 'radial-gradient(ellipse at 14% 82%, rgba(0, 190, 210, .10), transparent 34%), radial-gradient(ellipse at 88% 12%, rgba(116, 55, 190, .12), transparent 34%), #02030a',
+        background: 'radial-gradient(ellipse at 12% 82%, rgba(0, 190, 210, .075), transparent 34%), radial-gradient(ellipse at 88% 10%, rgba(116, 55, 190, .085), transparent 34%), #02030a',
       }}
     >
       <div
         className="absolute inset-0"
-        style={{
-          background: 'radial-gradient(ellipse at center, transparent 22%, rgba(0,0,0,.35) 100%)',
-        }}
+        style={{ background: 'radial-gradient(ellipse at center, transparent 24%, rgba(0,0,0,.42) 100%)' }}
       />
       <BackgroundCanvasBoundary>
         <Canvas
           className="absolute inset-0 z-[2]"
-          style={{ pointerEvents: 'none', opacity: 0.5 }}
+          style={{ pointerEvents: 'none', opacity: 0.52 }}
           camera={{ position: [0, 0, 30], fov: 58, near: 0.1, far: 100 }}
           dpr={[1, 1.15]}
           gl={{ alpha: true, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false }}
@@ -259,5 +267,4 @@ export default function AnimatedBackground({ paletteId = 'cyanGold' }) {
       </BackgroundCanvasBoundary>
     </div>
   );
-
 }
