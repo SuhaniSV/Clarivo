@@ -281,6 +281,43 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
   const [error, setError] = useState('');
   // Render the login content immediately; avoid a hidden first frame if animation timing stalls.
   const [mounted] = useState(true);
+  const [introVisible, setIntroVisible] = useState(true);
+  const [introProgress, setIntroProgress] = useState(0);
+
+  useEffect(() => {
+    if (!introVisible) return undefined;
+    let touchY = null;
+    const move = (delta) => {
+      setIntroProgress((value) => {
+        const next = Math.max(0, Math.min(1, value + delta));
+        if (next >= 1) window.setTimeout(() => setIntroVisible(false), 260);
+        return next;
+      });
+    };
+    const wheel = (event) => {
+      event.preventDefault();
+      move(event.deltaY > 0 ? Math.min(0.22, event.deltaY / 900) : Math.max(-0.16, event.deltaY / 900));
+    };
+    const touchStart = (event) => { touchY = event.touches?.[0]?.clientY ?? null; };
+    const touchMove = (event) => {
+      if (touchY === null) return;
+      const y = event.touches?.[0]?.clientY ?? touchY;
+      const delta = touchY - y;
+      if (Math.abs(delta) > 2) {
+        event.preventDefault();
+        move(delta / 520);
+        touchY = y;
+      }
+    };
+    window.addEventListener('wheel', wheel, { passive: false });
+    window.addEventListener('touchstart', touchStart, { passive: true });
+    window.addEventListener('touchmove', touchMove, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', wheel);
+      window.removeEventListener('touchstart', touchStart);
+      window.removeEventListener('touchmove', touchMove);
+    };
+  }, [introVisible]);
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -319,6 +356,32 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
       }`}
     >
       <AnimatedBackground paletteId={paletteId} />
+      {introVisible && (
+        <div className="fixed inset-0 z-[120] overflow-hidden bg-[#101010] text-[#f0443e]" aria-label="Scroll to enter Clarivo">
+          <div className="absolute inset-0 opacity-[0.12]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)', backgroundSize: '54px 54px' }} />
+          <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+            <div
+              className="w-full px-[3vw] text-left font-black uppercase leading-[.76] tracking-[-.085em] will-change-transform"
+              style={{
+                transform: `scale(${1 + introProgress * 2.9})`,
+                opacity: Math.max(0, 1 - introProgress * 1.12),
+                transition: 'transform 80ms linear, opacity 180ms ease-out',
+                fontFamily: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif',
+              }}
+            >
+              <div className="whitespace-nowrap" style={{ fontSize: 'clamp(5.4rem, 22vw, 23rem)' }}>PIXEL-</div>
+              <div className="whitespace-nowrap" style={{ fontSize: 'clamp(5.4rem, 22vw, 23rem)' }}>PAIR</div>
+              <div className="mt-[2vh] whitespace-nowrap text-[#eee9d7]" style={{ fontSize: 'clamp(3.6rem, 13vw, 14rem)' }}>CLARIVO</div>
+            </div>
+          </div>
+          <div className="absolute right-6 top-6 border border-white/25 px-3 py-2 text-xs font-mono tracking-widest text-white/75">01 / 08</div>
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[10px] font-mono uppercase tracking-[.38em] text-white/65" style={{ opacity: 1 - introProgress }}>
+            <span>Scroll to enter</span>
+            <span className="text-2xl leading-none animate-bounce">↓</span>
+          </div>
+          <button type="button" onClick={() => setIntroVisible(false)} className="absolute bottom-7 right-7 border border-white/25 px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-white/65 hover:text-white hover:border-white/60">Skip intro ↗</button>
+        </div>
+      )}
       <style>{`
         @keyframes clarivoFloat {
           0%, 100% { transform: translate3d(0px, 0px, 0px) scale(1); }
