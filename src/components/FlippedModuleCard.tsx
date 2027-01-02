@@ -4,17 +4,21 @@ export default function FlippedModuleCard({ isFlipped, onClick, className = '', 
   return (
     <div
       onClick={onClick}
-      className={className}
+      className={`clarivo-flip-card ${className}`}
       style={{
+        perspective: '1600px',
         transformStyle: 'preserve-3d',
         WebkitTransformStyle: 'preserve-3d',
-        transformOrigin: '50% 50%',
-        willChange: 'transform',
+        transformOrigin: '50% 48%',
+        willChange: 'transform, filter',
         backfaceVisibility: 'visible',
+        filter: isFlipped
+          ? 'drop-shadow(0 28px 46px rgba(0,0,0,.30))'
+          : 'drop-shadow(0 12px 24px rgba(0,0,0,.18))',
         transform: isFlipped
           ? 'translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)'
-          : 'translate3d(0, 28px, -190px) rotateX(-10deg) rotateY(180deg) rotateZ(-1.5deg) scale(0.76)',
-        transition: 'transform 1050ms cubic-bezier(0.16, 1, 0.3, 1)',
+          : 'translate3d(0, 42px, -240px) rotateX(-13deg) rotateY(180deg) rotateZ(-2deg) scale(.82)',
+        transition: 'transform 880ms cubic-bezier(.18,.88,.22,1), filter 650ms ease',
       }}
     >
       {children}
