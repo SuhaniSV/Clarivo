@@ -1233,21 +1233,21 @@ function WorkspaceAI({ data, setData, logActivity, showToast, onJump }) {
     if (!raw) return showToast('Please enter a project request.', 'error');
 
     const res = runHeuristicAnalysis(raw);
-    const sentences = raw.split(/(?<=[.!?])\\s+|\\n+/).map((line) => line.trim()).filter((line) => line.length > 6);
+    const sentences = raw.split(/(?<=[.!?])\s+|\n+/).map((line) => line.trim()).filter((line) => line.length > 6);
     const requirementRows = sentences.slice(0, 16).map((sentence, index) => {
       const lower = sentence.toLowerCase();
-      const isVague = VAGUE_WORDS.some((word) => new RegExp('\\\\b' + word + '\\\\b', 'i').test(sentence));
-      const category = /\\b(api|database|hosting|security|performance|browser|server|cloud)\\b/i.test(lower)
+      const isVague = VAGUE_WORDS.some((word) => new RegExp('\\b' + word + '\\b', 'i').test(sentence));
+      const category = /\b(api|database|hosting|security|performance|browser|server|cloud)\b/i.test(lower)
         ? 'Technical'
-        : /\\b(customer|user|client|admin|business|price|budget|launch|deadline)\\b/i.test(lower)
+        : /\b(customer|user|client|admin|business|price|budget|launch|deadline)\b/i.test(lower)
           ? 'Business' : 'Functional';
-      const title = sentence.split(/\\s+/).slice(0, 9).join(' ').replace(/[.,;:!?]+$/, '');
+      const title = sentence.split(/\s+/).slice(0, 9).join(' ').replace(/[.,;:!?]+$/, '');
       return {
         id: 'REQ-' + String(index + 1).padStart(3, '0'),
         title: title.length > 58 ? title.slice(0, 55) + '…' : title,
         description: sentence,
         category,
-        priority: /\\b(payment|checkout|security|critical|launch|deadline)\\b/i.test(lower) ? 'High' : 'Medium',
+        priority: /\b(payment|checkout|security|critical|launch|deadline)\b/i.test(lower) ? 'High' : 'Medium',
         status: isVague ? 'Unclear' : 'Confirmed',
         scope: 'Included',
       };
@@ -1269,7 +1269,7 @@ function WorkspaceAI({ data, setData, logActivity, showToast, onJump }) {
     ];
 
     const featureSentences = sentences.filter((line) =>
-      /\\b(feature|allow|enable|support|include|provide|integrate|manage|track|create|build|send|upload|download|search|filter|login|payment|dashboard|report|notification|booking|cart|checkout)\\b/i.test(line)
+      /\b(feature|allow|enable|support|include|provide|integrate|manage|track|create|build|send|upload|download|search|filter|login|payment|dashboard|report|notification|booking|cart|checkout)\b/i.test(line)
     );
     const taskRows = (featureSentences.length ? featureSentences : res.objectives).slice(0, 12).map((line, index) => ({
       id: 'TSK-' + String(index + 1).padStart(3, '0'),
@@ -1280,11 +1280,11 @@ function WorkspaceAI({ data, setData, logActivity, showToast, onJump }) {
     const briefSections = {
       ...data.briefSections,
       'Project Overview': sentences[0] || 'Project overview to be confirmed.',
-      'Objectives': res.objectives.join('\\n') || 'Objectives to be confirmed.',
-      'Functional Requirements': requirementRows.filter((r) => r.category === 'Functional').map((r) => '- ' + r.description).join('\\n') || 'No functional requirements identified yet.',
-      'Technical Requirements': requirementRows.filter((r) => r.category === 'Technical').map((r) => '- ' + r.description).join('\\n') || 'Technical requirements to be confirmed.',
-      'Scope': 'Included\\n' + requirementRows.map((r) => '- ' + r.title).join('\\n'),
-      'Open Questions': questionRows.map((q) => '- ' + q.text).join('\\n') || 'No open questions detected by the local heuristic scan.',
+      'Objectives': res.objectives.join('\n') || 'Objectives to be confirmed.',
+      'Functional Requirements': requirementRows.filter((r) => r.category === 'Functional').map((r) => '- ' + r.description).join('\n') || 'No functional requirements identified yet.',
+      'Technical Requirements': requirementRows.filter((r) => r.category === 'Technical').map((r) => '- ' + r.description).join('\n') || 'Technical requirements to be confirmed.',
+      'Scope': 'Included\n' + requirementRows.map((r) => '- ' + r.title).join('\n'),
+      'Open Questions': questionRows.map((q) => '- ' + q.text).join('\n') || 'No open questions detected by the local heuristic scan.',
     };
 
     setAnalysis(res);
