@@ -1229,32 +1229,105 @@ function WorkspaceAI({ data, setData, logActivity, showToast, onJump }) {
   const [analysis, setAnalysis] = useState(() => runHeuristicAnalysis(data.rawRequestText));
 
   const handleAnalyze = () => {
-    if (!data.rawRequestText.trim()) return showToast('Please enter a project request.', 'error');
-    const res = runHeuristicAnalysis(data.rawRequestText);
+    const raw = data.rawRequestText.trim();
+    if (!raw) return showToast('Please enter a project request.', 'error');
+
+    const res = runHeuristicAnalysis(raw);
+    const sentences = raw.split(/(?<=[.!?])\\s+|\\n+/).map((line) => line.trim()).filter((line) => line.length > 6);
+    const requirementRows = sentences.slice(0, 16).map((sentence, index) => {
+      const lower = sentence.toLowerCase();
+      const isVague = VAGUE_WORDS.some((word) => new RegExp('\\\\b' + word + '\\\\b', 'i').test(sentence));
+      const category = /\\b(api|database|hosting|security|performance|browser|server|cloud)\\b/i.test(lower)
+        ? 'Technical'
+        : /\\b(customer|user|client|admin|business|price|budget|launch|deadline)\\b/i.test(lower)
+          ? 'Business' : 'Functional';
+      const title = sentence.split(/\\s+/).slice(0, 9).join(' ').replace(/[.,;:!?]+$/, '');
+      return {
+        id: 'REQ-' + String(index + 1).padStart(3, '0'),
+        title: title.length > 58 ? title.slice(0, 55) + '…' : title,
+        description: sentence,
+        category,
+        priority: /\\b(payment|checkout|security|critical|launch|deadline)\\b/i.test(lower) ? 'High' : 'Medium',
+        status: isVague ? 'Unclear' : 'Confirmed',
+        scope: 'Included',
+      };
+    });
+
+    const questionRows = [
+      ...res.vagueHits.map((hit, index) => ({
+        id: 'Q-' + String(index + 1).padStart(3, '0'),
+        text: 'Please define "' + hit.word + '" more precisely in: ' + hit.quote,
+        priority: 'Medium',
+        status: 'Pending',
+      })),
+      ...res.contradictions.map((item, index) => ({
+        id: 'Q-' + String(res.vagueHits.length + index + 1).padStart(3, '0'),
+        text: 'Resolve the contradiction: ' + item.title,
+        priority: 'Critical',
+        status: 'Pending',
+      })),
+    ];
+
+    const featureSentences = sentences.filter((line) =>
+      /\\b(feature|allow|enable|support|include|provide|integrate|manage|track|create|build|send|upload|download|search|filter|login|payment|dashboard|report|notification|booking|cart|checkout)\\b/i.test(line)
+    );
+    const taskRows = (featureSentences.length ? featureSentences : res.objectives).slice(0, 12).map((line, index) => ({
+      id: 'TSK-' + String(index + 1).padStart(3, '0'),
+      title: line.length > 76 ? line.slice(0, 73) + '…' : line,
+      status: 'Not Started',
+    }));
+
+    const briefSections = {
+      ...data.briefSections,
+      'Project Overview': sentences[0] || 'Project overview to be confirmed.',
+      'Objectives': res.objectives.join('\\n') || 'Objectives to be confirmed.',
+      'Functional Requirements': requirementRows.filter((r) => r.category === 'Functional').map((r) => '- ' + r.description).join('\\n') || 'No functional requirements identified yet.',
+      'Technical Requirements': requirementRows.filter((r) => r.category === 'Technical').map((r) => '- ' + r.description).join('\\n') || 'Technical requirements to be confirmed.',
+      'Scope': 'Included\\n' + requirementRows.map((r) => '- ' + r.title).join('\\n'),
+      'Open Questions': questionRows.map((q) => '- ' + q.text).join('\\n') || 'No open questions detected by the local heuristic scan.',
+    };
+
     setAnalysis(res);
-    logActivity('01 AI INTELLIGENCE', `Ran local heuristic analysis (${res.sentenceCount} sentences)`);
-    showToast('Heuristic analysis updated');
+    setData((previous) => ({
+      ...previous,
+      requirements: requirementRows,
+      questions: questionRows,
+      tasks: taskRows,
+      briefSections,
+      auditLog: [{
+        id: uid('LOG'),
+        workspace: '01 AI INTELLIGENCE',
+        action: 'Generated ' + requirementRows.length + ' requirements, ' + questionRows.length + ' clarification questions and ' + taskRows.length + ' tasks from request text',
+        timestamp: nowISO(),
+      }, ...previous.auditLog].slice(0, 60),
+      project: { ...previous.project, updatedAt: nowISO() },
+    }));
+    showToast('Analysis synced to all workspaces');
   };
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/30">
-        <span className="text-xs text-cyan-200"><strong>Local Heuristic Demo Mode</strong> — Analysis derives directly from your text.</span>
-        <button onClick={handleAnalyze} className="px-4 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#040d10] font-semibold text-xs">Analyze Request</button>
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-300/30">
+        <span className="text-xs text-amber-100"><strong>Local Analysis</strong> — findings are synced to Requirements, Scope, Tasks and Brief Studio.</span>
+        <button onClick={handleAnalyze} className="px-4 py-1.5 rounded-lg bg-[#d8c98e] hover:bg-[#eee0a9] text-[#10170f] font-semibold text-xs">Analyze &amp; Sync</button>
       </div>
       <textarea
         value={data.rawRequestText}
         onChange={(e) => setData((p) => ({ ...p, rawRequestText: e.target.value }))}
         rows={8}
-        className="w-full rounded-xl bg-black/40 border border-white/10 p-3.5 text-sm text-slate-100"
+        placeholder="Describe the project, required features, users, deadlines and constraints..."
+        className="w-full rounded-xl bg-black/40 border border-amber-200/20 p-3.5 text-sm text-slate-100 focus:border-amber-300/60 focus:outline-none"
       />
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10"><div className="text-slate-400">Objectives</div><div className="text-2xl font-bold text-cyan-300">{analysis.objectives.length}</div></div>
+        <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10"><div className="text-slate-400">Objectives</div><div className="text-2xl font-bold text-[#d8c98e]">{analysis.objectives.length}</div></div>
         <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10"><div className="text-slate-400">Features</div><div className="text-2xl font-bold text-emerald-300">{analysis.features.length}</div></div>
         <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10"><div className="text-slate-400">Contradictions</div><div className="text-2xl font-bold text-rose-300">{analysis.contradictions.length}</div></div>
         <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10"><div className="text-slate-400">Vague Flags</div><div className="text-2xl font-bold text-amber-300">{analysis.vagueHits.length}</div></div>
       </div>
-      <button onClick={() => onJump('requirements')} className="text-xs font-mono text-cyan-300 hover:underline">Open 02 Requirements →</button>
+      <div className="flex flex-wrap gap-2 text-[11px] text-slate-400">
+        <span>{data.requirements.length} requirements</span><span>·</span><span>{data.questions.length} open questions</span><span>·</span><span>{data.tasks.length} tasks</span>
+      </div>
+      <button onClick={() => onJump('requirements')} className="text-xs font-mono text-[#d8c98e] hover:underline">Open 02 Requirements →</button>
     </div>
   );
 }
