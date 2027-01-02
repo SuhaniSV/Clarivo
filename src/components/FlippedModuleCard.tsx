@@ -1,9 +1,10 @@
 import React from 'react';
 
-export default function FlippedModuleCard({ isFlipped, onClick, className = '', accentColor = '#a78bfa', children }) {
+export default function FlippedModuleCard({ isFlipped, onClick, onMouseEnter, className = '', accentColor = '#a78bfa', children }) {
   return (
     <div
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
       className={`clarivo-flip-card ${className}`}
       style={{
         '--workspace-accent': accentColor,
