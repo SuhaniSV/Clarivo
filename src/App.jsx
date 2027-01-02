@@ -279,12 +279,8 @@ function LoginPage({ theme, paletteId = 'cyanGold', onAuthSuccess, defaultEmail 
   const [showPwd, setShowPwd] = useState(false);
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  // Render the login content immediately; avoid a hidden first frame if animation timing stalls.
+  const [mounted] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
 
